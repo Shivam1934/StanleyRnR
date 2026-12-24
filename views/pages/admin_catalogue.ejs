@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+  <% vendors.forEach(v => { %>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-slate-900"><%= v.name %></span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full <%= v.simulateFailure ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700' %>"><%= v.simulateFailure ? 'SIMULATED 500' : 'HEALTHY' %></span>
+        </div>
+        <div class="text-xs text-slate-500 mt-1">Priority: #<%= v.priority %> • Prepaid Escrow: <strong>₹<%= v.escrowBalanceInr.toLocaleString('en-IN') %></strong></div>
+      </div>
+      <div class="flex flex-col gap-2">
+        <button onclick="toggleVendor('<%= v.id %>', <%= !v.simulateFailure %>)" class="px-3 py-1.5 rounded-lg text-xs font-semibold <%= v.simulateFailure ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white' %>">
+          <%= v.simulateFailure ? 'Restore Vendor' : 'Simulate HTTP 500' %>
+        </button>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b">
+      <tr><th class="px-4 py-3">SKU</th><th class="px-4 py-3">Brand / Item</th><th class="px-4 py-3">Category</th><th class="px-4 py-3 text-right">Pts</th><th class="px-4 py-3">Tax Exempt</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Toggle</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% items.forEach(item => { %>
+        <tr>
+          <td class="px-4 py-2 font-mono text-xs"><%= item.sku %></td>
+          <td class="px-4 py-2"><%= item.imageEmoji %> <strong><%= item.brandName %></strong> — <%= item.title %></td>
+          <td class="px-4 py-2 text-xs"><%= item.category %></td>
+          <td class="px-4 py-2 text-right font-semibold"><%= item.pointsRequired %></td>
+          <td class="px-4 py-2 text-xs"><%= item.isTaxExempt ? 'Yes' : 'No' %></td>
+          <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' %>"><%= item.isActive ? 'ACTIVE' : 'DISABLED' %></span></td>
+          <td class="px-4 py-2 text-right">
+            <button onclick="toggleItem('<%= item.id %>', <%= !item.isActive %>)" class="text-xs px-2.5 py-1 rounded border hover:bg-slate-50"><%= item.isActive ? 'Disable' : 'Enable' %></button>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script>
+  async function toggleVendor(id, fail) {
+    await apiFetch(`/api/v1/admin/vendors/${id}`, { method: 'PUT', body: JSON.stringify({ simulateFailure: fail }) });
+    showToast(fail ? 'Vendor set to simulate HTTP 500 failover' : 'Vendor restored to HEALTHY');
+    setTimeout(() => location.reload(), 400);
+  }
+  async function toggleItem(id, active) {
+    await apiFetch(`/api/v1/admin/catalogue/${id}`, { method: 'PUT', body: JSON.stringify({ isActive: active }) });
+    location.reload();
+  }
+</script>
+<%- include('../partials/footer') %>

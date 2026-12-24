@@ -1,0 +1,74 @@
+<%- include('../partials/header') %>
+<div class="max-w-3xl bg-white rounded-2xl border border-slate-200 p-6">
+  <h2 class="font-semibold text-slate-900 mb-1">Global Point Conversion & Program Policies</h2>
+  <p class="text-xs text-slate-500 mb-5">Every change is appended to the immutable Audit Log with before/after JSON diff.</p>
+
+  <form onsubmit="savePolicies(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Point-to-INR Conversion Ratio (1 Pt = ₹?)</label>
+      <input id="p-ratio" type="number" step="0.1" value="<%= policies.point_to_inr_ratio %>" class="w-full border rounded-lg px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Wallet Expiry (Days)</label>
+      <input id="p-expiry" type="number" value="<%= policies.wallet_expiry_days %>" class="w-full border rounded-lg px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">FY Carry-Forward (%)</label>
+      <input id="p-cf" type="number" min="0" max="100" value="<%= policies.carry_forward_pct %>" class="w-full border rounded-lg px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Monthly Peer Kudos Giver Cap (Pts)</label>
+      <input id="p-cap" type="number" value="<%= policies.peer_monthly_cap_pts %>" class="w-full border rounded-lg px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Leaver Balance Policy</label>
+      <select id="p-leaver" class="w-full border rounded-lg px-3 py-2">
+        <option value="FORFEIT" <%= policies.leaver_policy === 'FORFEIT' ? 'selected' : '' %>>FORFEIT (Burn on exit)</option>
+        <option value="ENCASH" <%= policies.leaver_policy === 'ENCASH' ? 'selected' : '' %>>ENCASH (Payroll payout)</option>
+        <option value="TRANSFER" <%= policies.leaver_policy === 'TRANSFER' ? 'selected' : '' %>>TRANSFER (Move to Manager)</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Annual FY Tax-Exempt Threshold (₹)</label>
+      <input id="p-tax" type="number" value="<%= policies.tax_exempt_limit_inr %>" class="w-full border rounded-lg px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Birthday Milestone Points</label>
+      <input id="p-bday" type="number" value="<%= policies.milestone_birthday_pts %>" class="w-full border rounded-lg px-3 py-2" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Work Anniversary Pts (Per Year)</label>
+      <input id="p-anniv" type="number" value="<%= policies.milestone_anniversary_pts_per_year %>" class="w-full border rounded-lg px-3 py-2" />
+    </div>
+    <div class="md:col-span-2 flex items-center gap-2 pt-2">
+      <input id="p-self" type="checkbox" <%= policies.self_kudos_blocked ? 'checked' : '' %> />
+      <label for="p-self" class="text-sm font-medium text-slate-700">Block self-kudos & self-nomination</label>
+    </div>
+    <div class="md:col-span-2 pt-2">
+      <button type="submit" class="px-5 py-2 rounded-lg bg-brand-700 text-white font-semibold hover:bg-brand-800">Save Policies</button>
+    </div>
+  </form>
+</div>
+<script>
+  async function savePolicies(e) {
+    e.preventDefault();
+    try {
+      await apiFetch('/api/v1/admin/policies', {
+        method: 'PUT',
+        body: JSON.stringify({
+          point_to_inr_ratio: Number(document.getElementById('p-ratio').value),
+          wallet_expiry_days: Number(document.getElementById('p-expiry').value),
+          carry_forward_pct: Number(document.getElementById('p-cf').value),
+          peer_monthly_cap_pts: Number(document.getElementById('p-cap').value),
+          leaver_policy: document.getElementById('p-leaver').value,
+          tax_exempt_limit_inr: Number(document.getElementById('p-tax').value),
+          milestone_birthday_pts: Number(document.getElementById('p-bday').value),
+          milestone_anniversary_pts_per_year: Number(document.getElementById('p-anniv').value),
+          self_kudos_blocked: document.getElementById('p-self').checked,
+        }),
+      });
+      showToast('Policies updated and audit logged!');
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+<div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+  <h2 class="font-semibold text-slate-900 mb-3">Create Award Definition</h2>
+  <form onsubmit="createAward(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+    <input id="a-code" required placeholder="Code (AWD-GOLD)" class="border rounded-lg px-3 py-1.5" />
+    <input id="a-title" required placeholder="Award Title" class="border rounded-lg px-3 py-1.5" />
+    <select id="a-cat" class="border rounded-lg px-3 py-1.5">
+      <option value="MONETARY">MONETARY</option>
+      <option value="NON_MONETARY">NON_MONETARY</option>
+    </select>
+    <select id="a-scope" class="border rounded-lg px-3 py-1.5">
+      <option value="INDIVIDUAL">INDIVIDUAL</option>
+      <option value="TEAM">TEAM</option>
+    </select>
+    <input id="a-pts" type="number" required value="500" placeholder="Points Value" class="border rounded-lg px-3 py-1.5" />
+    <select id="a-val" class="border rounded-lg px-3 py-1.5">
+      <% values.forEach(v => { %><option value="<%= v.name %>"><%= v.name %></option><% }) %>
+    </select>
+    <label class="flex items-center gap-2 text-xs px-2">
+      <input id="a-appr" type="checkbox" /> Requires L2/HR Approval
+    </label>
+    <button type="submit" class="px-4 py-1.5 rounded-lg bg-brand-700 text-white font-medium">+ Add Award</button>
+  </form>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b">
+      <tr>
+        <th class="px-4 py-3">Code</th>
+        <th class="px-4 py-3">Award Title</th>
+        <th class="px-4 py-3">Category / Scope</th>
+        <th class="px-4 py-3 text-right">Points</th>
+        <th class="px-4 py-3">Approval</th>
+        <th class="px-4 py-3">Value Tag</th>
+        <th class="px-4 py-3">Status</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% awards.forEach(a => { %>
+        <tr>
+          <td class="px-4 py-2.5 font-mono text-xs"><%= a.awardCode %></td>
+          <td class="px-4 py-2.5 font-medium"><%= a.title %></td>
+          <td class="px-4 py-2.5 text-xs"><%= a.category %> • <%= a.scope %></td>
+          <td class="px-4 py-2.5 text-right font-bold"><%= a.pointsValue %></td>
+          <td class="px-4 py-2.5 text-xs"><%= a.approvalRequired ? `Yes (${a.approverType || 'HR_ADMIN'})` : 'Auto-Approved' %></td>
+          <td class="px-4 py-2.5 text-xs"><%= a.valueTag || '-' %></td>
+          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= a.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' %>"><%= a.isActive ? 'ACTIVE' : 'INACTIVE' %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script>
+  async function createAward(e) {
+    e.preventDefault();
+    try {
+      await apiFetch('/api/v1/awards', {
+        method: 'POST',
+        body: JSON.stringify({
+          awardCode: document.getElementById('a-code').value,
+          title: document.getElementById('a-title').value,
+          category: document.getElementById('a-cat').value,
+          scope: document.getElementById('a-scope').value,
+          pointsValue: document.getElementById('a-pts').value,
+          valueTag: document.getElementById('a-val').value,
+          approvalRequired: document.getElementById('a-appr').checked,
+          approverType: document.getElementById('a-appr').checked ? 'L2_MANAGER' : null,
+        }),
+      });
+      showToast('Award created');
+      setTimeout(() => location.reload(), 500);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+</script>
+<%- include('../partials/footer') %>

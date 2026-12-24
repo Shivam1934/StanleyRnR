@@ -1,0 +1,112 @@
+<%- include('../partials/header') %>
+
+<% if (showNudge) { %>
+  <div class="mb-5 p-3 rounded bg-amber-50 border border-amber-300 flex items-center justify-between gap-3 text-sm">
+    <div>
+      <strong>30-Day Recognition Nudge:</strong> It has been <strong><%= daysSinceLastNom %> days</strong> since your last nomination. Recognize a teammate to maintain team engagement.
+    </div>
+    <a href="/manager/nominate" class="btn btn-primary" style="padding: 4px 10px; font-size: 13px;">Nominate Now</a>
+  </div>
+<% } %>
+
+<div class="mb-6">
+  <h1 style="font-size: 20px; font-weight: 600; margin: 0 0 4px 0;">Manager Dashboard</h1>
+  <p style="color: var(--color-text-muted); font-size: 13px; margin: 0;">Budget allocation, team approvals, and recent recognition summary.</p>
+</div>
+
+<!-- Budget Summary Table / Widget -->
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 16px; margin-bottom: 24px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <h2 style="font-size: 15px; font-weight: 600; margin: 0;">FY Budget Allocation</h2>
+    <span style="font-size: 12px; color: var(--color-text-muted);">Currency: INR Points</span>
+  </div>
+
+  <% const allocated = budget ? budget.allocatedPts : 0; %>
+  <% const committed = budget ? budget.committedPts : 0; %>
+  <% const debited = budget ? budget.debitedPts : 0; %>
+  <% const remaining = budget ? budget.remainingPts : 0; %>
+  <% const pctCommitted = allocated > 0 ? (committed / allocated) * 100 : 0; %>
+  <% const pctDebited = allocated > 0 ? (debited / allocated) * 100 : 0; %>
+  <% const pctRemaining = allocated > 0 ? (remaining / allocated) * 100 : 100; %>
+
+  <div class="budget-bar-container">
+    <div class="budget-segment-committed" style="width: <%= pctCommitted %>%" title="Committed: <%= committed %> pts"></div>
+    <div class="budget-segment-debited" style="width: <%= pctDebited %>%" title="Debited: <%= debited %> pts"></div>
+    <div class="budget-segment-remaining" style="width: <%= pctRemaining %>%" title="Remaining: <%= remaining %> pts"></div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-top: 16px;">
+    <div style="border-left: 3px solid #94A3B8; padding-left: 10px;">
+      <div style="font-size: 12px; color: var(--color-text-muted);">Allocated Pool</div>
+      <div class="tabular-nums" style="font-size: 18px; font-weight: 600;"><%= allocated.toLocaleString('en-IN') %></div>
+    </div>
+    <div style="border-left: 3px solid #D97706; padding-left: 10px;">
+      <div style="font-size: 12px; color: var(--color-text-muted);">Committed (Pending)</div>
+      <div class="tabular-nums" style="font-size: 18px; font-weight: 600; color: #D97706;"><%= committed.toLocaleString('en-IN') %></div>
+    </div>
+    <div style="border-left: 3px solid #059669; padding-left: 10px;">
+      <div style="font-size: 12px; color: var(--color-text-muted);">Debited (Approved)</div>
+      <div class="tabular-nums" style="font-size: 18px; font-weight: 600; color: #059669;"><%= debited.toLocaleString('en-IN') %></div>
+    </div>
+    <div style="border-left: 3px solid #2563EB; padding-left: 10px;">
+      <div style="font-size: 12px; color: var(--color-text-muted);">Remaining Available</div>
+      <div class="tabular-nums" style="font-size: 18px; font-weight: 600; color: #2563EB;"><%= remaining.toLocaleString('en-IN') %></div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Action Bar -->
+<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px;">
+  <a href="/manager/nominate" class="btn btn-primary">Nominate employee</a>
+  <a href="/manager/nominate/bulk" class="btn btn-secondary">Bulk nomination upload</a>
+  <a href="/manager/approvals" class="btn btn-secondary">
+    Approvals queue <span class="badge badge-warning" style="margin-left: 4px;"><%= pendingApprovals %></span>
+  </a>
+  <a href="/manager/budget" class="btn btn-secondary">View budget statement</a>
+</div>
+
+<!-- Recent Team Nominations Table -->
+<div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden;">
+  <div style="padding: 14px 16px; border-bottom: 1px solid var(--color-border-subtle); display: flex; justify-content: space-between; align-items: center;">
+    <h2 style="font-size: 15px; font-weight: 600; margin: 0;">Recent Team Nominations</h2>
+    <a href="/manager/team" style="font-size: 13px; color: var(--color-accent); text-decoration: none;">View full team history →</a>
+  </div>
+
+  <table class="enterprise-table">
+    <thead>
+      <tr>
+        <th>Award</th>
+        <th>Recipients</th>
+        <th>Citation</th>
+        <th>Points</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!recentNominations.length) { %>
+        <tr>
+          <td colspan="5" style="text-align: center; color: var(--color-text-muted); padding: 24px;">No team nominations found.</td>
+        </tr>
+      <% } %>
+      <% recentNominations.forEach(n => { %>
+        <tr>
+          <td style="font-weight: 500;"><%= n.award.title %></td>
+          <td><%= n.recipients.map(r => r.employee.fullName).join(', ') %></td>
+          <td style="color: var(--color-text-muted); max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<%= n.citationText %>"><%= n.citationText %></td>
+          <td class="tabular-nums" style="font-weight: 600;"><%= n.totalPts.toLocaleString('en-IN') %></td>
+          <td>
+            <% if (n.status === 'APPROVED') { %>
+              <span class="badge badge-success">Approved</span>
+            <% } else if (n.status === 'REJECTED') { %>
+              <span class="badge badge-danger">Rejected</span>
+            <% } else { %>
+              <span class="badge badge-warning">Pending</span>
+            <% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/footer') %>

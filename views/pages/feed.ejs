@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 space-y-4">
+    <% if (!posts.length) { %>
+      <div class="bg-white rounded-2xl border p-10 text-center text-slate-500 text-sm">No recognition posts yet. Give the first kudos!</div>
+    <% } %>
+    <% posts.forEach(p => { %>
+      <article class="bg-white rounded-2xl border border-slate-200 p-5">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= p.postType === 'BIRTHDAY' ? 'bg-pink-100 text-pink-700' : p.postType === 'ANNIVERSARY' ? 'bg-purple-100 text-purple-700' : p.postType === 'AWARD' ? 'bg-amber-100 text-amber-800' : 'bg-brand-50 text-brand-700' %>"><%= p.postType %></span>
+            <% if (p.valueTag) { %><span class="text-xs text-slate-500">#<%= p.valueTag %></span><% } %>
+          </div>
+          <% if (p.pointsShown > 0) { %><span class="text-xs font-bold text-emerald-700">+<%= p.pointsShown %> pts</span><% } %>
+        </div>
+        <h3 class="font-bold text-slate-900"><%= p.title %></h3>
+        <p class="text-sm text-slate-700 mt-1.5"><%= p.body %></p>
+        <div class="text-[11px] text-slate-400 mt-2"><%= new Date(p.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></div>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+          <% ['👏', '🎉', '❤️'].forEach(em => {
+            const count = p.reactions.filter(r => r.emoji === em).length;
+          %>
+            <button onclick="reactPost('<%= p.id %>', '<%= em %>')" class="px-2.5 py-1 rounded-full border border-slate-200 hover:bg-slate-50 text-xs">
+              <%= em %> <%= count > 0 ? count : '' %>
+            </button>
+          <% }) %>
+        </div>
+
+        <div class="mt-3 space-y-1.5">
+          <% p.comments.forEach(c => { %>
+            <div class="text-xs bg-slate-50 rounded-lg px-3 py-1.5"><strong><%= c.employee.fullName %>:</strong> <%= c.body %></div>
+          <% }) %>
+          <form onsubmit="addComment(event, '<%= p.id %>')" class="flex gap-2 mt-2">
+            <input id="c-<%= p.id %>" placeholder="Write a congratulatory comment…" class="flex-1 border rounded-lg px-3 py-1 text-xs" />
+            <button class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs">Post</button>
+          </form>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+
+  <div class="space-y-4">
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <div class="text-xs text-slate-500 uppercase font-semibold">My Wallet</div>
+      <div class="text-3xl font-bold text-brand-700 mt-1"><%= user.walletBalancePts.toLocaleString('en-IN') %> <span class="text-sm font-normal text-slate-500">pts</span></div>
+      <div class="mt-4 flex flex-col gap-2 text-sm">
+        <a href="/kudos/new" class="w-full py-2 text-center rounded-lg bg-brand-700 text-white font-semibold hover:bg-brand-800">🙌 Give Peer Kudos</a>
+        <a href="/rewards" class="w-full py-2 text-center rounded-lg border border-slate-300 hover:bg-slate-50 font-medium">🎁 Redeem Rewards</a>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <div class="text-xs text-slate-500 uppercase font-semibold mb-2">Stanley Core Values</div>
+      <div class="flex flex-wrap gap-1.5">
+        <% values.forEach(v => { %>
+          <span class="px-2.5 py-1 rounded-full text-xs text-white font-medium" style="background:<%= v.colorHex %>"><%= v.name %></span>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  async function reactPost(id, emoji) {
+    await apiFetch(`/api/v1/feed/${id}/react`, { method: 'POST', body: JSON.stringify({ emoji }) });
+    location.reload();
+  }
+  async function addComment(e, id) {
+    e.preventDefault();
+    const input = document.getElementById(`c-${id}`);
+    if (!input.value.trim()) return;
+    await apiFetch(`/api/v1/feed/${id}/comments`, { method: 'POST', body: JSON.stringify({ body: input.value.trim() }) });
+    location.reload();
+  }
+</script>
+<%- include('../partials/footer') %>

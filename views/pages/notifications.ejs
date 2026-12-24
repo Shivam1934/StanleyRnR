@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <div class="flex gap-2 text-sm">
+    <a href="/notifications?filter=all" class="px-3 py-1.5 rounded-lg <%= filter === 'all' ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700' %>">All</a>
+    <a href="/notifications?filter=unread" class="px-3 py-1.5 rounded-lg <%= filter === 'unread' ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700' %>">Unread</a>
+    <a href="/notifications?filter=read" class="px-3 py-1.5 rounded-lg <%= filter === 'read' ? 'bg-brand-700 text-white' : 'bg-white border border-slate-200 text-slate-700' %>">Read</a>
+  </div>
+  <button onclick="markAllRead()" class="px-3.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm font-medium">Mark all read</button>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100">
+  <% if (!notifications.length) { %>
+    <div class="p-10 text-center text-slate-500 text-sm">No notifications found for this filter.</div>
+  <% } %>
+  <% notifications.forEach(n => { %>
+    <div class="p-4 flex items-start justify-between gap-4 <%= n.isRead ? 'bg-white' : 'bg-brand-50/40' %>">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700"><%= n.type %></span>
+          <span class="font-semibold text-sm text-slate-900"><%= n.title %></span>
+        </div>
+        <p class="text-sm text-slate-600 mt-1"><%= n.body %></p>
+        <div class="text-xs text-slate-400 mt-1"><%= new Date(n.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <% if (n.linkUrl) { %>
+          <a href="<%= n.linkUrl %>" class="text-xs text-brand-700 font-medium hover:underline">Open</a>
+        <% } %>
+        <% if (!n.isRead) { %>
+          <button onclick="markOne('<%= n.id %>')" class="text-xs px-2 py-1 rounded bg-brand-700 text-white">Read</button>
+        <% } %>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<script>
+  async function markAllRead() {
+    await apiFetch('/api/v1/notifications/read-all', { method: 'POST' });
+    showToast('All notifications marked read');
+    setTimeout(() => location.reload(), 400);
+  }
+  async function markOne(id) {
+    await apiFetch(`/api/v1/notifications/${id}/read`, { method: 'POST' });
+    location.reload();
+  }
+</script>
+<%- include('../partials/footer') %>

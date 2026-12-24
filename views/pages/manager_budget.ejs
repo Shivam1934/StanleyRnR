@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<div class="flex justify-between items-center mb-4">
+  <p class="text-sm text-slate-600">4-bucket ledger statement for <strong><%= fy %></strong> (Allocated, Committed, Debited, Remaining).</p>
+  <a href="/api/v1/reports/budget-statement" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800">Export XLSX</a>
+</div>
+
+<% if (!budgets.length) { %>
+  <div class="bg-white rounded-2xl border p-8 text-center text-slate-500 text-sm">No budget allocated to your account for <%= fy %>.</div>
+<% } %>
+
+<% budgets.forEach(mb => { %>
+  <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+      <div>
+        <h2 class="font-bold text-slate-900"><%= mb.manager.fullName %> (<%= mb.manager.empCode %>)</h2>
+        <div class="text-xs text-slate-500">Status: <%= mb.isFrozen ? 'FROZEN' : 'ACTIVE' %></div>
+      </div>
+      <div class="flex gap-4 text-sm">
+        <div>Allocated: <strong><%= mb.allocatedPts %></strong></div>
+        <div class="text-amber-600">Committed: <strong><%= mb.committedPts %></strong></div>
+        <div>Debited: <strong><%= mb.debitedPts %></strong></div>
+        <div class="text-emerald-700">Remaining: <strong><%= mb.remainingPts %></strong></div>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs text-left">
+        <thead class="uppercase text-slate-500 border-b">
+          <tr><th class="py-2">Date</th><th class="py-2">Type</th><th class="py-2">Note</th><th class="py-2 text-right">Committed Δ</th><th class="py-2 text-right">Debited Δ</th><th class="py-2 text-right">Remaining After</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% mb.budgetLedger.forEach(entry => { %>
+            <tr>
+              <td class="py-2 text-slate-500"><%= new Date(entry.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+              <td class="py-2"><span class="px-2 py-0.5 rounded bg-slate-100 font-medium"><%= entry.txType %></span></td>
+              <td class="py-2"><%= entry.note || entry.referenceId %></td>
+              <td class="py-2 text-right"><%= entry.committedDelta || '-' %></td>
+              <td class="py-2 text-right"><%= entry.debitedDelta || '-' %></td>
+              <td class="py-2 text-right font-semibold"><%= entry.remainingAfter %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% }) %>
+<%- include('../partials/footer') %>

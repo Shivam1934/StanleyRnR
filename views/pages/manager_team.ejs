@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <h2 class="font-semibold text-slate-900">Nomination History</h2>
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <% ['ALL', 'AUTO_APPROVED', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED'].forEach(st => { %>
+          <a href="/manager/team?status=<%= st %>" class="px-2.5 py-1 rounded-lg <%= statusFilter === st ? 'bg-brand-700 text-white' : 'border border-slate-200 text-slate-600' %>"><%= st %></a>
+        <% }) %>
+      </div>
+    </div>
+    <div class="divide-y divide-slate-100">
+      <% if (!nominations.length) { %><div class="py-8 text-center text-sm text-slate-400">No nominations match this filter.</div><% } %>
+      <% nominations.forEach(n => { %>
+        <div class="py-3 text-sm">
+          <div class="flex justify-between">
+            <div class="font-semibold"><%= n.award.title %> → <%= n.recipients.map(r => r.employee.fullName).join(', ') %></div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100"><%= n.status %></span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1"><%= n.citationText %></p>
+          <% if (n.decisionComment) { %><div class="text-xs text-rose-600 mt-1">Reviewer note: <%= n.decisionComment %></div><% } %>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Team Leaderboard</h2>
+    <div class="space-y-2 text-sm">
+      <% if (!leaderboard.length) { %><div class="text-xs text-slate-400">No direct reports assigned yet.</div><% } %>
+      <% leaderboard.forEach((e, idx) => { %>
+        <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50">
+          <div><span class="font-bold text-slate-400 mr-2">#<%= idx + 1 %></span><%= e.fullName %></div>
+          <span class="font-bold text-brand-700"><%= e.walletBalancePts %> pts</span>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

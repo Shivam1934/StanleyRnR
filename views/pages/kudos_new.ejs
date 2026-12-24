@@ -1,0 +1,68 @@
+<%- include('../partials/header') %>
+<div class="max-w-2xl bg-white rounded-2xl border border-slate-200 p-6">
+  <h2 class="font-semibold text-slate-900">Give Peer Kudos</h2>
+  <p class="text-xs text-slate-500 mb-5">Self-recognition is <%= policies.self_kudos_blocked ? 'blocked' : 'allowed' %> • Monthly giver cap: <strong><%= policies.peer_monthly_cap_pts %> pts</strong>.</p>
+
+  <form onsubmit="submitKudos(event)" class="space-y-4 text-sm">
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Select Colleague</label>
+      <select id="k-rec" required class="w-full border rounded-lg px-3 py-2">
+        <% employees.forEach(e => { %>
+          <option value="<%= e.id %>"><%= e.fullName %> (<%= e.empCode %>) <%= e.id === user.id ? '— (You)' : '' %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Company Value</label>
+        <select id="k-val" class="w-full border rounded-lg px-3 py-2">
+          <% values.forEach(v => { %><option value="<%= v.name %>"><%= v.name %></option><% }) %>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Points (Optional)</label>
+        <input id="k-pts" type="number" min="0" value="50" class="w-full border rounded-lg px-3 py-2" />
+      </div>
+    </div>
+
+    <div>
+      <div class="flex justify-between items-center mb-1">
+        <label class="text-xs font-medium text-slate-600">Appreciation Message</label>
+        <button type="button" onclick="aiPolish()" class="text-xs px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">✨ AI Co-Writer</button>
+      </div>
+      <textarea id="k-msg" rows="3" required placeholder="Share why this colleague deserves appreciation…" class="w-full border rounded-lg p-3"></textarea>
+    </div>
+
+    <button type="submit" class="px-5 py-2.5 rounded-lg bg-brand-700 text-white font-semibold hover:bg-brand-800">Send Kudos</button>
+  </form>
+</div>
+<script>
+  async function aiPolish() {
+    try {
+      const res = await apiFetch('/api/v1/ai/rewrite-citation', {
+        method: 'POST',
+        body: JSON.stringify({ text: document.getElementById('k-msg').value, valueTag: document.getElementById('k-val').value }),
+      });
+      document.getElementById('k-msg').value = res.rewritten;
+      showToast('Message polished with AI Co-Writer');
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+  async function submitKudos(e) {
+    e.preventDefault();
+    try {
+      await apiFetch('/api/v1/kudos', {
+        method: 'POST',
+        body: JSON.stringify({
+          receiverId: document.getElementById('k-rec').value,
+          valueTag: document.getElementById('k-val').value,
+          points: Number(document.getElementById('k-pts').value || 0),
+          message: document.getElementById('k-msg').value,
+        }),
+      });
+      showToast('Kudos sent to the Social Feed!');
+      setTimeout(() => window.location.href = '/feed', 600);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+</script>
+<%- include('../partials/footer') %>

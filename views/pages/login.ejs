@@ -1,0 +1,120 @@
+<%- include('../partials/header') %>
+<div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900">
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-11 h-11 rounded-xl bg-brand-700 flex items-center justify-center text-white text-xl font-bold">S</div>
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">Stanley RnR</h1>
+        <p class="text-xs text-slate-500">Single-Client Rewards & Recognition</p>
+      </div>
+    </div>
+
+    <% if (reason === 'auth_required') { %>
+      <div class="mb-4 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+        Your session expired or you need to sign in to continue.
+      </div>
+    <% } %>
+
+    <!-- Tabs -->
+    <div class="flex border-b border-slate-200 mb-5 text-sm font-medium">
+      <button type="button" id="tab-sso" onclick="showTab('sso')" class="flex-1 pb-2.5 border-b-2 border-brand-700 text-brand-700">Corporate SSO</button>
+      <button type="button" id="tab-otp" onclick="showTab('otp')" class="flex-1 pb-2.5 border-b-2 border-transparent text-slate-500">Mobile OTP</button>
+    </div>
+
+    <!-- SSO Panel -->
+    <div id="panel-sso" class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Corporate Email</label>
+        <input id="sso-email" type="email" value="hr@stanley.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
+      </div>
+      <button onclick="loginSso()" class="w-full py-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm transition">
+        Sign in with Stanley SSO (Mock Entra ID)
+      </button>
+      <% if (enableDemoSwitcher) { %>
+        <div class="pt-3 border-t border-slate-100">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick Demo Personas (Local Only)</div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="demoQuick('hr@stanley.com')" class="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <div class="font-semibold">HR Admin</div>
+              <div class="text-slate-500">hr@stanley.com</div>
+            </button>
+            <button onclick="demoQuick('mgr1@stanley.com')" class="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <div class="font-semibold">L1 Manager</div>
+              <div class="text-slate-500">mgr1@stanley.com</div>
+            </button>
+            <button onclick="demoQuick('dir@stanley.com')" class="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <div class="font-semibold">L2 Approver</div>
+              <div class="text-slate-500">dir@stanley.com</div>
+            </button>
+            <button onclick="demoQuick('employee@stanley.com')" class="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <div class="font-semibold">Employee</div>
+              <div class="text-slate-500">employee@stanley.com</div>
+            </button>
+            <button onclick="demoQuick('finance@stanley.com')" class="col-span-2 px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <div class="font-semibold">Finance / Auditor</div>
+              <div class="text-slate-500">finance@stanley.com (Read & Export Only)</div>
+            </button>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- OTP Panel -->
+    <div id="panel-otp" class="space-y-4 hidden">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Registered Mobile Number</label>
+        <input id="otp-mobile" type="text" value="9800000101" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <button type="button" onclick="requestOtp()" class="w-full py-2 rounded-lg border border-brand-700 text-brand-700 hover:bg-brand-50 text-sm font-medium">
+        Send OTP
+      </button>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">OTP Code (Demo: 123456)</label>
+        <input id="otp-code" type="text" placeholder="123456" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+      </div>
+      <button type="button" onclick="verifyOtp()" class="w-full py-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm">
+        Verify OTP & Sign In
+      </button>
+    </div>
+
+    <div class="mt-6 text-center text-xs text-slate-400">
+      Need help signing in? Contact HR Helpdesk • FY Apr–Mar (IST)
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(tab) {
+    document.getElementById('panel-sso').classList.toggle('hidden', tab !== 'sso');
+    document.getElementById('panel-otp').classList.toggle('hidden', tab !== 'otp');
+    document.getElementById('tab-sso').className = tab === 'sso' ? 'flex-1 pb-2.5 border-b-2 border-brand-700 text-brand-700' : 'flex-1 pb-2.5 border-b-2 border-transparent text-slate-500';
+    document.getElementById('tab-otp').className = tab === 'otp' ? 'flex-1 pb-2.5 border-b-2 border-brand-700 text-brand-700' : 'flex-1 pb-2.5 border-b-2 border-transparent text-slate-500';
+  }
+  async function loginSso() {
+    const email = document.getElementById('sso-email').value.trim();
+    try {
+      const res = await apiFetch('/api/v1/auth/sso/callback', { method: 'POST', body: JSON.stringify({ email }) });
+      window.location.href = res.redirect;
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+  async function demoQuick(email) {
+    document.getElementById('sso-email').value = email;
+    await loginSso();
+  }
+  async function requestOtp() {
+    const mobile = document.getElementById('otp-mobile').value.trim();
+    try {
+      const res = await apiFetch('/api/v1/auth/otp/send', { method: 'POST', body: JSON.stringify({ mobile }) });
+      showToast(`OTP sent! Demo code: ${res.demoOtpHint}`, 'success');
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+  async function verifyOtp() {
+    const mobile = document.getElementById('otp-mobile').value.trim();
+    const otp = document.getElementById('otp-code').value.trim();
+    try {
+      const res = await apiFetch('/api/v1/auth/otp/verify', { method: 'POST', body: JSON.stringify({ mobile, otp }) });
+      window.location.href = res.redirect;
+    } catch (e) { showToast(e.message, 'error'); }
+  }
+</script>
+<%- include('../partials/footer') %>

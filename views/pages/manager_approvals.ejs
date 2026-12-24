@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<div class="space-y-4">
+  <% if (!queue.length) { %>
+    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
+      🎉 All caught up! No pending nominations awaiting your approval.
+    </div>
+  <% } %>
+  <% queue.forEach(n => { %>
+    <div class="bg-white rounded-2xl border border-slate-200 p-5">
+      <div class="flex flex-wrap justify-between items-start gap-3">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[11px] font-semibold">PENDING APPROVAL</span>
+          <h3 class="font-bold text-slate-900 mt-1"><%= n.award.title %> — <%= n.totalPts %> pts committed</h3>
+          <div class="text-xs text-slate-500 mt-0.5">Nominated by <strong><%= n.nominator.fullName %></strong> for <strong><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong></div>
+          <p class="text-sm text-slate-700 mt-3 bg-slate-50 border rounded-xl p-3"><%= n.citationText %></p>
+        </div>
+        <div class="w-full md:w-72 space-y-2">
+          <textarea id="cmt-<%= n.id %>" rows="2" placeholder="Comment (mandatory on Reject)…" class="w-full border rounded-lg p-2 text-xs"></textarea>
+          <div class="flex gap-2">
+            <button onclick="decide('<%= n.id %>', 'APPROVE')" class="flex-1 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">Approve & Credit</button>
+            <button onclick="decide('<%= n.id %>', 'REJECT')" class="flex-1 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">Reject & Release</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+<script>
+  async function decide(id, decision) {
+    const comment = document.getElementById(`cmt-${id}`).value.trim();
+    try {
+      await apiFetch(`/api/v1/nominations/${id}/decision`, {
+        method: 'POST',
+        body: JSON.stringify({ decision, comment }),
+      });
+      showToast(decision === 'APPROVE' ? 'Approved and credited to wallet!' : 'Rejected and committed points released!');
+      setTimeout(() => location.reload(), 600);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+</script>
+<%- include('../partials/footer') %>

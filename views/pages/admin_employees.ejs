@@ -1,0 +1,277 @@
+<%- include('../partials/header') %>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+  <form id="emp-search-form" onsubmit="searchEmployees(event)" class="flex gap-2">
+    <input id="emp-search-q" name="q" value="<%= q %>" placeholder="Search code, name, or email…" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-64" />
+    <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-sm">Search</button>
+    <button type="button" onclick="resetSearch()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm">Reset</button>
+  </form>
+  <div class="flex gap-2 text-sm">
+    <a href="/api/v1/employees/template" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Download Template</a>
+    <button onclick="document.getElementById('bulk-box').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg border border-brand-700 text-brand-700 hover:bg-brand-50">Bulk Excel Import</button>
+    <button onclick="document.getElementById('add-emp-box').classList.toggle('hidden')" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white hover:bg-brand-800">+ Add Employee</button>
+  </div>
+</div>
+
+<!-- Bulk Import Panel -->
+<div id="bulk-box" class="hidden bg-white rounded-2xl border border-slate-200 p-5 mb-5">
+  <h3 class="font-semibold text-sm mb-2">Bulk Employee Excel Import (Dry Run → Error Sheet → Commit)</h3>
+  <div class="flex flex-wrap items-center gap-3">
+    <input id="emp-file" type="file" accept=".xlsx,.xls" class="text-sm" />
+    <button onclick="dryRunEmp()" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white text-sm">Validate (Dry Run)</button>
+  </div>
+  <div id="emp-dry-run-out" class="mt-3 text-sm"></div>
+</div>
+
+<!-- Add Employee Panel -->
+<div id="add-emp-box" class="hidden bg-white rounded-2xl border border-slate-200 p-5 mb-5">
+  <h3 class="font-semibold text-sm mb-3">Add New Employee</h3>
+  <form onsubmit="addEmployee(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+    <input id="e-code" required placeholder="Emp Code (e.g. STN-250)" class="border rounded-lg px-3 py-1.5" />
+    <input id="e-name" required placeholder="Full Name" class="border rounded-lg px-3 py-1.5" />
+    <input id="e-email" type="email" required placeholder="Email" class="border rounded-lg px-3 py-1.5" />
+    <input id="e-mobile" placeholder="Mobile" class="border rounded-lg px-3 py-1.5" />
+    <select id="e-dept" class="border rounded-lg px-3 py-1.5">
+      <% departments.forEach(d => { %><option value="<%= d.id %>"><%= d.name %></option><% }) %>
+    </select>
+    <select id="e-loc" class="border rounded-lg px-3 py-1.5">
+      <% locations.forEach(l => { %><option value="<%= l.id %>"><%= l.name %></option><% }) %>
+    </select>
+    <select id="e-role" class="border rounded-lg px-3 py-1.5">
+      <% roles.forEach(r => { %><option value="<%= r.id %>"><%= r.roleCode %></option><% }) %>
+    </select>
+    <input id="e-desig" placeholder="Designation" value="Associate" class="border rounded-lg px-3 py-1.5" />
+    <button type="submit" class="px-4 py-1.5 rounded-lg bg-brand-700 text-white font-medium">Create Employee</button>
+  </form>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+  <!-- Edit Employee Modal -->
+  <div id="edit-modal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
+      <h3 class="text-lg font-semibold mb-4">Edit Employee</h3>
+      <input type="hidden" id="edit-emp-id">
+      <div class="space-y-4 text-sm">
+        <input type="text" id="edit-full-name" placeholder="Full Name" class="w-full border rounded-lg p-2">
+        <input type="text" id="edit-designation" placeholder="Designation" class="w-full border rounded-lg p-2">
+        <input type="text" id="edit-grade" placeholder="Grade" class="w-full border rounded-lg p-2">
+        <select id="edit-department-id" class="w-full border rounded-lg p-2">
+          <option value="">Select Dept</option>
+          <% departments.forEach(d => { %> <option value="<%= d.id %>"><%= d.name %></option> <% }) %>
+        </select>
+        <select id="edit-manager-id" class="w-full border rounded-lg p-2">
+          <option value="">No Manager</option>
+          <% employees.forEach(e => { %> <option value="<%= e.id %>"><%= e.fullName %></option> <% }) %>
+        </select>
+        <select id="edit-status" class="w-full border rounded-lg p-2">
+          <option value="ACTIVE">ACTIVE</option>
+          <option value="EXITED">EXITED</option>
+        </select>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 border rounded-lg text-sm">Cancel</button>
+        <button onclick="handleEditEmployee()" class="px-4 py-2 bg-brand-700 text-white rounded-lg text-sm">Save Changes</button>
+      </div>
+    </div>
+  </div>
+  <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
+    <span id="emp-count">Loading employees…</span>
+    <span class="font-mono">GET /api/v1/employees</span>
+  </div>
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="px-4 py-3">Code</th>
+        <th class="px-4 py-3">Name & Email</th>
+        <th class="px-4 py-3">Dept / Grade</th>
+        <th class="px-4 py-3">Manager</th>
+        <th class="px-4 py-3">Role</th>
+        <th class="px-4 py-3">DOB / DOJ</th>
+        <th class="px-4 py-3 text-right">Wallet</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3 text-right">Action</th>
+      </tr>
+    </thead>
+    <tbody id="emp-tbody" class="divide-y divide-slate-100">
+      <tr>
+        <td colspan="9" class="px-4 py-8 text-center text-slate-400 text-sm">Loading employees via API…</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  const currentUserId = '<%= user.id %>';
+  let lastBatchId = null;
+
+  function esc(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderEmployees(list) {
+    const tbody = document.getElementById('emp-tbody');
+    const countEl = document.getElementById('emp-count');
+    countEl.textContent = `Showing ${list.length} employee${list.length === 1 ? '' : 's'}`;
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400 text-sm">No employees found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map((emp) => {
+      const deptName = emp.department ? emp.department.name : '-';
+      const mgrName = emp.manager ? emp.manager.fullName : '—';
+      const roleCode = emp.role ? emp.role.roleCode : '-';
+      const statusBadge = emp.status === 'ACTIVE'
+        ? 'bg-emerald-50 text-emerald-700'
+        : 'bg-rose-50 text-rose-700';
+      const actionBtn = emp.status === 'ACTIVE' && emp.id !== currentUserId
+        ? `<button onclick="openEditEmployeeModal(${JSON.stringify(emp).replace(/"/g, '&quot;')})" class="text-xs text-brand-600 hover:underline mr-3">Edit</button>
+           <button onclick="exitEmployee('${esc(emp.id)}', '${esc(emp.fullName)}')" class="text-xs text-rose-600 hover:underline">Exit</button>`
+        : '';
+
+      return `
+        <tr>
+          <td class="px-4 py-2.5 font-mono text-xs">${esc(emp.empCode)}</td>
+          <td class="px-4 py-2.5">
+            <div class="font-medium">${esc(emp.fullName)}</div>
+            <div class="text-xs text-slate-500">${esc(emp.email)}</div>
+          </td>
+          <td class="px-4 py-2.5 text-xs">${esc(deptName)} • ${esc(emp.grade)}</td>
+          <td class="px-4 py-2.5 text-xs">${esc(mgrName)}</td>
+          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-[11px] font-medium">${esc(roleCode)}</span></td>
+          <td class="px-4 py-2.5 text-xs text-slate-500">${esc(emp.dob || '-')} / ${esc(emp.doj || '-')}</td>
+          <td class="px-4 py-2.5 text-right font-semibold">${esc(emp.walletBalancePts)}</td>
+          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge}">${esc(emp.status)}</span></td>
+          <td class="px-4 py-2.5 text-right">${actionBtn}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  async function loadEmployees(query = '') {
+    const tbody = document.getElementById('emp-tbody');
+    const url = query
+      ? `/api/v1/employees?q=${encodeURIComponent(query)}`
+      : '/api/v1/employees';
+    try {
+      const res = await apiFetch(url);
+      renderEmployees(res.data || []);
+    } catch (err) {
+      tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-rose-600 text-sm">${esc(err.message)}</td></tr>`;
+      showToast(err.message, 'error');
+    }
+  }
+
+  async function searchEmployees(e) {
+    e.preventDefault();
+    const q = document.getElementById('emp-search-q').value.trim();
+    await loadEmployees(q);
+  }
+
+  async function resetSearch() {
+    document.getElementById('emp-search-q').value = '';
+    await loadEmployees('');
+  }
+
+  async function addEmployee(e) {
+    e.preventDefault();
+    try {
+      await apiFetch('/api/v1/employees', {
+        method: 'POST',
+        body: JSON.stringify({
+          empCode: document.getElementById('e-code').value,
+          fullName: document.getElementById('e-name').value,
+          email: document.getElementById('e-email').value,
+          mobile: document.getElementById('e-mobile').value,
+          departmentId: document.getElementById('e-dept').value,
+          locationId: document.getElementById('e-loc').value,
+          roleId: document.getElementById('e-role').value,
+          designation: document.getElementById('e-desig').value,
+        }),
+      });
+      showToast('Employee created');
+      e.target.reset();
+      document.getElementById('add-emp-box').classList.add('hidden');
+      await loadEmployees(document.getElementById('emp-search-q').value.trim());
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  async function exitEmployee(id, name) {
+    if (!confirm(`Mark ${name} as EXITED and apply the configured leaver balance policy?`)) return;
+    try {
+      const res = await apiFetch(`/api/v1/employees/${id}/exit`, { method: 'POST' });
+      showToast(`Exited. Policy ${res.policyResult.policy} applied (${res.policyResult.adjustedPts} pts).`);
+      await loadEmployees(document.getElementById('emp-search-q').value.trim());
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  // Edit Employee Modal
+  function openEditEmployeeModal(emp) {
+    document.getElementById('edit-emp-id').value = emp.id;
+    document.getElementById('edit-full-name').value = emp.fullName;
+    document.getElementById('edit-designation').value = emp.designation || '';
+    document.getElementById('edit-grade').value = emp.grade || '';
+    document.getElementById('edit-department-id').value = emp.departmentId || '';
+    document.getElementById('edit-manager-id').value = emp.managerId || '';
+    document.getElementById('edit-status').value = emp.status;
+    document.getElementById('edit-modal').classList.remove('hidden');
+  }
+
+  async function handleEditEmployee() {
+    const id = document.getElementById('edit-emp-id').value;
+    const data = {
+      fullName: document.getElementById('edit-full-name').value,
+      designation: document.getElementById('edit-designation').value,
+      grade: document.getElementById('edit-grade').value,
+      departmentId: document.getElementById('edit-department-id').value || null,
+      managerId: document.getElementById('edit-manager-id').value || null,
+      status: document.getElementById('edit-status').value
+    };
+    try {
+      await apiFetch(`/api/v1/employees/${id}`, { method: 'PUT', body: JSON.stringify(data) });
+      showToast('Employee updated successfully');
+      document.getElementById('edit-modal').classList.add('hidden');
+      await loadEmployees(document.getElementById('emp-search-q').value.trim());
+    } catch (e) {
+      showToast(e.message, 'error');
+    }
+  }
+
+  async function dryRunEmp() {
+    const file = document.getElementById('emp-file').files[0];
+    if (!file) return showToast('Select an Excel file first', 'error');
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const res = await apiFetch('/api/v1/employees/bulk-import', { method: 'POST', body: fd });
+      lastBatchId = res.batchId;
+      document.getElementById('emp-dry-run-out').innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border">
+          Valid rows: <strong class="text-emerald-700">${res.validCount}</strong> • Error rows: <strong class="text-rose-600">${res.errorCount}</strong>
+          <div class="mt-2 flex gap-2">
+            ${res.errorCount > 0 ? `<a href="/api/v1/employees/bulk-import/${res.batchId}/errors" class="px-3 py-1 rounded bg-rose-600 text-white text-xs">Download Error XLSX</a>` : ''}
+            ${res.validCount > 0 ? `<button onclick="commitEmp()" class="px-3 py-1 rounded bg-brand-700 text-white text-xs">Confirm & Commit ${res.validCount} Rows</button>` : ''}
+          </div>
+        </div>`;
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  async function commitEmp() {
+    try {
+      const res = await apiFetch(`/api/v1/employees/bulk-import/${lastBatchId}/commit`, { method: 'POST' });
+      showToast(`Committed ${res.createdCount} employees!`);
+      document.getElementById('emp-dry-run-out').innerHTML = '';
+      await loadEmployees(document.getElementById('emp-search-q').value.trim());
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+
+  // Wait for footer scripts (apiFetch, showToast) before initial fetch
+  document.addEventListener('DOMContentLoaded', () => {
+    loadEmployees(document.getElementById('emp-search-q').value.trim());
+  });
+</script>
+<%- include('../partials/footer') %>

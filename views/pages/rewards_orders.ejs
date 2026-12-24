@@ -1,0 +1,57 @@
+<%- include('../partials/header') %>
+<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b">
+      <tr>
+        <th class="px-4 py-3">Date</th>
+        <th class="px-4 py-3">Reward</th>
+        <th class="px-4 py-3">Vendor</th>
+        <th class="px-4 py-3 text-right">Pts / INR</th>
+        <th class="px-4 py-3">Tax</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3 text-right">Voucher Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% if (!orders.length) { %>
+        <tr><td colspan="7" class="py-10 text-center text-slate-400">No orders yet. Visit the <a href="/rewards" class="text-brand-700 underline">Rewards Catalogue</a>.</td></tr>
+      <% } %>
+      <% orders.forEach(o => { %>
+        <tr>
+          <td class="px-4 py-3 text-xs text-slate-500 whitespace-nowrap"><%= new Date(o.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+          <td class="px-4 py-3"><div class="font-semibold"><%= o.brandName %></div><div class="text-xs text-slate-500"><%= o.itemTitle %></div></td>
+          <td class="px-4 py-3 text-xs"><%= o.vendor ? o.vendor.name : '—' %></td>
+          <td class="px-4 py-3 text-right"><strong><%= o.ptsDebited %> pts</strong><div class="text-[11px] text-slate-500">₹<%= o.inrValue %> (@₹<%= o.lockedInrRate %>)</div></td>
+          <td class="px-4 py-3 text-xs"><%= o.isTaxable ? 'Taxable' : 'Exempt' %></td>
+          <td class="px-4 py-3">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= o.status === 'ISSUED' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' %>"><%= o.status %></span>
+            <% if (o.failureReason) { %><div class="text-[10px] text-rose-600 mt-1 max-w-xs"><%= o.failureReason %></div><% } %>
+          </td>
+          <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+            <% if (o.status === 'ISSUED') { %>
+              <button onclick="revealCode('<%= o.id %>')" class="px-2.5 py-1 rounded bg-brand-700 text-white text-xs font-medium">Reveal Code</button>
+              <button onclick="resendOrder('<%= o.id %>')" class="px-2.5 py-1 rounded border text-xs">Resend</button>
+            <% } %>
+          </td>
+        </tr>
+        <tr id="row-code-<%= o.id %>" class="hidden bg-brand-50">
+          <td colspan="7" class="px-4 py-3 text-xs font-mono" id="val-code-<%= o.id %>"></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<script>
+  async function revealCode(id) {
+    try {
+      const res = await apiFetch(`/api/v1/redemptions/${id}/reveal`, { method: 'POST' });
+      document.getElementById(`row-code-${id}`).classList.remove('hidden');
+      document.getElementById(`val-code-${id}`).innerHTML = `Voucher Code: <strong>${res.voucherCode}</strong> &nbsp;|&nbsp; PIN: <strong>${res.voucherPin}</strong> (Decrypted from AES-256-GCM)`;
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+  async function resendOrder(id) {
+    await apiFetch(`/api/v1/redemptions/${id}/resend`, { method: 'POST' });
+    showToast('Voucher email resent (mock)');
+  }
+</script>
+<%- include('../partials/footer') %>

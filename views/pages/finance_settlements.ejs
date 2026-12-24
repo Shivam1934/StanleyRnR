@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<div class="mb-4 flex flex-wrap justify-between items-center gap-3">
+  <div class="text-sm text-slate-600">FY <strong><%= fy %></strong> Vendor Settlements & Taxable Perquisite Payroll Export</div>
+  <div class="flex gap-2">
+    <a href="/api/v1/reports/redemptions" class="px-3 py-1.5 rounded-lg border bg-white text-xs font-medium hover:bg-slate-50">Export Settlements XLSX</a>
+    <a href="/api/v1/reports/tax-perquisite" class="px-3 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800">Export Payroll Tax XLSX</a>
+  </div>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+  <h2 class="font-semibold text-slate-900 mb-3">FY Employee Taxable Perquisite Summary</h2>
+  <table class="w-full text-xs text-left">
+    <thead class="uppercase text-slate-500 border-b"><tr><th class="py-2">Emp Code</th><th class="py-2">Employee</th><th class="py-2 text-right">Total Issued (₹)</th><th class="py-2 text-right">Taxable Value (₹)</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      <% if (!taxSummary.length) { %><tr><td colspan="4" class="py-6 text-center text-slate-400">No issued redemptions yet.</td></tr><% } %>
+      <% taxSummary.forEach(t => { %>
+        <tr>
+          <td class="py-2 font-mono"><%= t.empCode %></td>
+          <td class="py-2 font-medium"><%= t.fullName %></td>
+          <td class="py-2 text-right">₹<%= t.totalInr.toLocaleString('en-IN') %></td>
+          <td class="py-2 text-right font-bold <%= t.taxableInr > 0 ? 'text-rose-600' : 'text-emerald-700' %>">₹<%= t.taxableInr.toLocaleString('en-IN') %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+  <table class="w-full text-xs text-left">
+    <thead class="uppercase text-slate-500 bg-slate-50 border-b"><tr><th class="px-4 py-2.5">Date</th><th class="px-4 py-2.5">Employee</th><th class="px-4 py-2.5">Brand / Item</th><th class="px-4 py-2.5">Vendor</th><th class="px-4 py-2.5 text-right">INR Value</th><th class="px-4 py-2.5">Taxable</th><th class="px-4 py-2.5">Status</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+      <% if (!orders.length) { %><tr><td colspan="7" class="py-8 text-center text-slate-400">No redemption transactions logged yet.</td></tr><% } %>
+      <% orders.forEach(o => { %>
+        <tr>
+          <td class="px-4 py-2 whitespace-nowrap text-slate-500"><%= new Date(o.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+          <td class="px-4 py-2"><%= o.employee.fullName %> (<%= o.employee.empCode %>)</td>
+          <td class="px-4 py-2"><%= o.brandName %> — <%= o.itemTitle %></td>
+          <td class="px-4 py-2"><%= o.vendor ? o.vendor.name : '—' %></td>
+          <td class="px-4 py-2 text-right font-semibold">₹<%= o.inrValue %></td>
+          <td class="px-4 py-2"><%= o.isTaxable ? 'YES' : 'NO' %></td>
+          <td class="px-4 py-2 font-semibold"><%= o.status %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/footer') %>

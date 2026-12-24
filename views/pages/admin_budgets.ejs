@@ -1,0 +1,107 @@
+<%- include('../partials/header') %>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Create Annual Program Budget (FY Apr–Mar)</h2>
+    <form onsubmit="createAnnual(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+      <input id="pb-name" required placeholder="Budget Name" class="border rounded-lg px-3 py-1.5 sm:col-span-2" />
+      <input id="pb-fy" required value="FY26-27" class="border rounded-lg px-3 py-1.5" />
+      <input id="pb-pts" type="number" required placeholder="Total Points" class="border rounded-lg px-3 py-1.5" />
+      <input id="pb-alert" type="number" value="80" class="border rounded-lg px-3 py-1.5" />
+      <button type="submit" class="px-4 py-1.5 rounded-lg bg-brand-700 text-white font-medium">Create Pool</button>
+    </form>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Allocate / Top-up Manager Budget</h2>
+    <form onsubmit="allocateBudget(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+      <select id="al-pb" class="border rounded-lg px-3 py-1.5">
+        <% programBudgets.forEach(pb => { %><option value="<%= pb.id %>"><%= pb.name %> (<%= pb.remainingUnallocatedPts %> unallocated)</option><% }) %>
+      </select>
+      <select id="al-mgr" class="border rounded-lg px-3 py-1.5">
+        <% managers.forEach(m => { %><option value="<%= m.id %>"><%= m.fullName %> (<%= m.empCode %>)</option><% }) %>
+      </select>
+      <input id="al-pts" type="number" required placeholder="Points to allocate" class="border rounded-lg px-3 py-1.5" />
+      <button type="submit" class="px-4 py-1.5 rounded-lg bg-brand-700 text-white font-medium">Allocate Points</button>
+    </form>
+  </div>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+  <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+    <h2 class="font-semibold text-slate-900">Manager 4-Bucket Budget Allocations</h2>
+    <a href="/api/v1/reports/budget-statement" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50">Export XLSX</a>
+  </div>
+  <table class="w-full text-sm text-left">
+    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+      <tr>
+        <th class="px-4 py-3">Manager</th>
+        <th class="px-4 py-3">FY</th>
+        <th class="px-4 py-3 text-right">Allocated</th>
+        <th class="px-4 py-3 text-right">Committed</th>
+        <th class="px-4 py-3 text-right">Debited</th>
+        <th class="px-4 py-3 text-right">Remaining</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3 text-right">Action</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% managerBudgets.forEach(mb => { %>
+        <tr>
+          <td class="px-4 py-2.5"><div class="font-medium"><%= mb.manager.fullName %></div><div class="text-xs text-slate-500"><%= mb.manager.department ? mb.manager.department.name : '' %></div></td>
+          <td class="px-4 py-2.5 text-xs"><%= mb.fiscalYear %></td>
+          <td class="px-4 py-2.5 text-right"><%= mb.allocatedPts.toLocaleString('en-IN') %></td>
+          <td class="px-4 py-2.5 text-right text-amber-700 font-medium"><%= mb.committedPts.toLocaleString('en-IN') %></td>
+          <td class="px-4 py-2.5 text-right text-slate-700"><%= mb.debitedPts.toLocaleString('en-IN') %></td>
+          <td class="px-4 py-2.5 text-right font-bold text-emerald-700"><%= mb.remainingPts.toLocaleString('en-IN') %></td>
+          <td class="px-4 py-2.5">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= mb.isFrozen ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700' %>"><%= mb.isFrozen ? 'FROZEN' : 'ACTIVE' %></span>
+          </td>
+          <td class="px-4 py-2.5 text-right">
+            <button onclick="toggleFreeze('<%= mb.id %>')" class="text-xs px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50"><%= mb.isFrozen ? 'Unfreeze' : 'Freeze' %></button>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<script>
+  async function createAnnual(e) {
+    e.preventDefault();
+    try {
+      await apiFetch('/api/v1/budgets/annual', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: document.getElementById('pb-name').value,
+          fiscalYear: document.getElementById('pb-fy').value,
+          totalAmountPts: document.getElementById('pb-pts').value,
+          alertThresholdPct: document.getElementById('pb-alert').value,
+        }),
+      });
+      showToast('Annual program budget created');
+      setTimeout(() => location.reload(), 500);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+  async function allocateBudget(e) {
+    e.preventDefault();
+    try {
+      await apiFetch('/api/v1/budgets/allocate', {
+        method: 'POST',
+        body: JSON.stringify({
+          programBudgetId: document.getElementById('al-pb').value,
+          managerId: document.getElementById('al-mgr').value,
+          amountPts: document.getElementById('al-pts').value,
+        }),
+      });
+      showToast('Points allocated via ledger');
+      setTimeout(() => location.reload(), 500);
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+  async function toggleFreeze(id) {
+    try {
+      await apiFetch(`/api/v1/budgets/${id}/freeze`, { method: 'POST' });
+      location.reload();
+    } catch (err) { showToast(err.message, 'error'); }
+  }
+</script>
+<%- include('../partials/footer') %>

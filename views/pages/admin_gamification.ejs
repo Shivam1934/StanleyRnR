@@ -1,0 +1,77 @@
+<%- include('../partials/header') %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Company Values -->
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Company Values</h2>
+    <div class="space-y-2 mb-4">
+      <% values.forEach(v => { %>
+        <div class="p-2.5 rounded-lg border border-slate-100 flex items-center justify-between text-sm">
+          <div><div class="font-medium"><%= v.name %></div><div class="text-xs text-slate-500"><%= v.description || '' %></div></div>
+          <span class="w-4 h-4 rounded-full" style="background:<%= v.colorHex %>"></span>
+        </div>
+      <% }) %>
+    </div>
+    <form onsubmit="addValue(event)" class="space-y-2 text-xs">
+      <input id="v-code" required placeholder="Code (e.g. INTEGRITY)" class="w-full border rounded px-2.5 py-1.5" />
+      <input id="v-name" required placeholder="Display Name" class="w-full border rounded px-2.5 py-1.5" />
+      <button class="w-full py-1.5 rounded bg-brand-700 text-white font-medium">+ Add Value</button>
+    </form>
+  </div>
+
+  <!-- Badges -->
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Badges & Level Thresholds</h2>
+    <div class="space-y-2 mb-4">
+      <% badges.forEach(b => { %>
+        <div class="p-2.5 rounded-lg border border-slate-100 flex items-center gap-2.5 text-sm">
+          <span class="text-xl"><%= b.icon %></span>
+          <div><div class="font-medium"><%= b.name %> (<%= b.minPoints %> pts)</div><div class="text-xs text-slate-500"><%= b.criteria %></div></div>
+        </div>
+      <% }) %>
+    </div>
+    <form onsubmit="addBadge(event)" class="space-y-2 text-xs">
+      <input id="b-code" required placeholder="Code (BDG-HERO)" class="w-full border rounded px-2.5 py-1.5" />
+      <input id="b-name" required placeholder="Badge Name" class="w-full border rounded px-2.5 py-1.5" />
+      <input id="b-pts" type="number" value="1500" class="w-full border rounded px-2.5 py-1.5" />
+      <button class="w-full py-1.5 rounded bg-brand-700 text-white font-medium">+ Add Badge</button>
+    </form>
+  </div>
+
+  <!-- Challenges -->
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Active Challenges</h2>
+    <div class="space-y-2 mb-4">
+      <% challenges.forEach(c => { %>
+        <div class="p-2.5 rounded-lg border border-slate-100 text-sm">
+          <div class="font-medium"><%= c.title %></div>
+          <div class="text-xs text-slate-500"><%= c.description %></div>
+          <div class="text-[11px] text-brand-700 mt-1">Target: <%= c.targetPts %> pts • Ends <%= c.endDate %></div>
+        </div>
+      <% }) %>
+    </div>
+    <form onsubmit="addChallenge(event)" class="space-y-2 text-xs">
+      <input id="c-title" required placeholder="Challenge Title" class="w-full border rounded px-2.5 py-1.5" />
+      <input id="c-desc" required placeholder="Description" class="w-full border rounded px-2.5 py-1.5" />
+      <input id="c-pts" type="number" value="1000" class="w-full border rounded px-2.5 py-1.5" />
+      <button class="w-full py-1.5 rounded bg-brand-700 text-white font-medium">+ Launch Challenge</button>
+    </form>
+  </div>
+</div>
+<script>
+  async function addValue(e) {
+    e.preventDefault();
+    await apiFetch('/api/v1/admin/values', { method: 'POST', body: JSON.stringify({ code: document.getElementById('v-code').value, name: document.getElementById('v-name').value }) });
+    location.reload();
+  }
+  async function addBadge(e) {
+    e.preventDefault();
+    await apiFetch('/api/v1/admin/badges', { method: 'POST', body: JSON.stringify({ code: document.getElementById('b-code').value, name: document.getElementById('b-name').value, minPoints: document.getElementById('b-pts').value, criteria: 'Configured by HR' }) });
+    location.reload();
+  }
+  async function addChallenge(e) {
+    e.preventDefault();
+    await apiFetch('/api/v1/admin/challenges', { method: 'POST', body: JSON.stringify({ title: document.getElementById('c-title').value, description: document.getElementById('c-desc').value, targetPts: document.getElementById('c-pts').value }) });
+    location.reload();
+  }
+</script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <div class="text-xs text-slate-500 uppercase font-semibold">My Level & Streak</div>
+    <div class="text-3xl font-bold mt-1 <%= level.color %>"><%= level.name %></div>
+    <div class="text-xs text-slate-500 mt-1"><%= lifetimePts %> / <%= level.next %> lifetime points</div>
+    <div class="w-full bg-slate-100 rounded-full h-2.5 mt-3"><div class="bg-brand-600 h-2.5 rounded-full" style="width:<%= level.pct %>%"></div></div>
+    <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+      🔥 Active Recognition Streak: <strong><%= user.streakCount %></strong>
+    </div>
+  </div>
+
+  <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Badges (Earned & Locked)</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <% badges.forEach(b => { const unlocked = earnedIds.has(b.id); %>
+        <div class="p-3 rounded-xl border <%= unlocked ? 'border-brand-200 bg-brand-50/40' : 'border-slate-200 opacity-50' %> text-center">
+          <div class="text-2xl"><%= b.icon %></div>
+          <div class="font-semibold text-xs mt-1"><%= b.name %></div>
+          <div class="text-[10px] text-slate-500"><%= b.criteria %></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Open Challenges & Quests</h2>
+    <div class="space-y-3">
+      <% challenges.forEach(c => { %>
+        <div class="p-3 rounded-xl border border-slate-200">
+          <div class="font-semibold text-sm"><%= c.title %></div>
+          <p class="text-xs text-slate-600 mt-0.5"><%= c.description %></p>
+          <div class="text-[11px] text-brand-700 font-medium mt-1">Goal: <%= c.targetPts %> pts • Ends <%= c.endDate %></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+    <h2 class="font-semibold text-slate-900 mb-3">Company Leaderboard</h2>
+    <div class="space-y-2 text-sm">
+      <% leaderboard.forEach((e, i) => { %>
+        <div class="flex items-center justify-between p-2.5 rounded-lg bg-slate-50">
+          <div><span class="font-bold text-slate-400 mr-2">#<%= i + 1 %></span><span class="font-medium"><%= e.fullName %></span> <span class="text-xs text-slate-400">(<%= e.department ? e.department.name : '' %>)</span></div>
+          <span class="font-bold text-brand-700"><%= e.walletBalancePts.toLocaleString('en-IN') %> pts</span>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

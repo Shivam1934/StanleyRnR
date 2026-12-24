@@ -1,0 +1,39 @@
+<%- include('../partials/header') %>
+<div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
+  <h2 class="font-semibold text-slate-900 mb-3">Role Permission Matrix (RBAC)</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <% roles.forEach(r => { %>
+      <div class="p-4 rounded-xl border border-slate-200 text-xs">
+        <div class="font-bold text-sm text-slate-900 mb-1"><%= r.roleName %> (<%= r.roleCode %>)</div>
+        <pre class="bg-slate-50 p-2 rounded overflow-x-auto text-[11px]"><%= JSON.stringify(JSON.parse(r.permissionsJson || '{}'), null, 2) %></pre>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+  <div class="px-5 py-3 border-b flex items-center justify-between">
+    <h2 class="font-semibold text-slate-900">Immutable Audit Log (Append-Only)</h2>
+    <form method="GET" action="/admin/security" class="flex gap-2">
+      <input name="q" value="<%= q %>" placeholder="Filter module/action…" class="border rounded-lg px-2.5 py-1 text-xs" />
+      <button class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs">Filter</button>
+    </form>
+  </div>
+  <table class="w-full text-xs text-left">
+    <thead class="uppercase text-slate-500 bg-slate-50 border-b">
+      <tr><th class="px-3 py-2">Time (IST)</th><th class="px-3 py-2">Actor</th><th class="px-3 py-2">IP</th><th class="px-3 py-2">Module / Action</th><th class="px-3 py-2">Old / New JSON</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      <% auditLogs.forEach(log => { %>
+        <tr>
+          <td class="px-3 py-2 whitespace-nowrap text-slate-500"><%= new Date(log.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+          <td class="px-3 py-2"><%= log.actor ? `${log.actor.fullName} (${log.actorRole})` : log.actorRole || 'SYSTEM' %></td>
+          <td class="px-3 py-2 font-mono"><%= log.ipAddress || '-' %></td>
+          <td class="px-3 py-2 font-semibold"><%= log.module %> • <%= log.action %></td>
+          <td class="px-3 py-2 font-mono text-[10px] max-w-md truncate"><%= log.newValueJson || log.oldValueJson || '-' %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<%- include('../partials/footer') %>
