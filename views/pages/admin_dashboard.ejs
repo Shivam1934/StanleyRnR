@@ -1,35 +1,38 @@
 <%- include('../partials/header') %>
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-  <div class="bg-white rounded-2xl border border-slate-200 p-4">
-    <div class="text-xs text-slate-500">Total FY Budget (<%= fy %>)</div>
-    <div class="text-2xl font-bold text-slate-900 mt-1"><%= kpis.totalBudget.toLocaleString('en-IN') %> <span class="text-xs font-normal text-slate-500">pts</span></div>
+
+<!-- Budget KPI Cards -->
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition-all">
+    <div class="text-xs text-slate-500 uppercase tracking-wider mb-3">Total FY Budget (<%= fy %>)</div>
+    <div class="text-2xl font-bold text-slate-900"><%= kpis.totalBudget.toLocaleString('en-IN') %> <span class="text-xs font-normal text-slate-500">pts</span></div>
   </div>
-  <div class="bg-white rounded-2xl border border-slate-200 p-4">
-    <div class="text-xs text-slate-500">Allocated to Managers</div>
-    <div class="text-2xl font-bold text-brand-700 mt-1"><%= kpis.totalAllocated.toLocaleString('en-IN') %></div>
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition-all">
+    <div class="text-xs text-slate-500 uppercase tracking-wider mb-3">Allocated to Managers</div>
+    <div class="text-2xl font-bold text-indigo-600"><%= kpis.totalAllocated.toLocaleString('en-IN') %></div>
   </div>
-  <div class="bg-white rounded-2xl border border-slate-200 p-4">
-    <div class="text-xs text-slate-500">Debited / Committed</div>
-    <div class="text-2xl font-bold text-slate-900 mt-1"><%= kpis.totalDebited.toLocaleString('en-IN') %> <span class="text-xs font-medium text-amber-600">/ <%= kpis.totalCommitted %></span></div>
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition-all">
+    <div class="text-xs text-slate-500 uppercase tracking-wider mb-3">Debited / Committed</div>
+    <div class="text-2xl font-bold text-amber-600"><%= kpis.totalDebited.toLocaleString('en-IN') %> <span class="text-xs font-medium text-slate-400">/ <%= kpis.totalCommitted %></span></div>
   </div>
-  <div class="bg-white rounded-2xl border border-slate-200 p-4">
-    <div class="text-xs text-slate-500">Remaining Pool</div>
-    <div class="text-2xl font-bold text-emerald-600 mt-1"><%= kpis.totalRemaining.toLocaleString('en-IN') %></div>
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-lg transition-all">
+    <div class="text-xs text-slate-500 uppercase tracking-wider mb-3">Remaining Pool</div>
+    <div class="text-2xl font-bold text-emerald-600"><%= kpis.totalRemaining.toLocaleString('en-IN') %></div>
   </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-  <div class="bg-white rounded-2xl border border-slate-200 p-5">
-    <div class="text-xs text-slate-500 uppercase font-semibold">Participation & Activity</div>
-    <div class="mt-4 space-y-3 text-sm">
+<!-- Participation & Department Spend -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+    <div class="text-xs text-slate-500 uppercase font-semibold mb-4">Participation &amp; Activity</div>
+    <div class="space-y-4 text-sm">
       <div class="flex justify-between"><span>Active Employees</span><strong><%= kpis.activeEmployees %></strong></div>
       <div class="flex justify-between"><span>Participation %</span><strong><%= kpis.participationPct %>%</strong></div>
       <div class="flex justify-between"><span>Active Award Types</span><strong><%= kpis.activeAwards %></strong></div>
-      <div class="flex justify-between"><span>Pending Approvals</span><strong class="text-amber-600"><%= kpis.pendingApprovals %></strong></div>
+      <div class="flex justify-between"><span>Pending Approvals</span><strong class="text-indigo-600"><%= kpis.pendingApprovals %></strong></div>
     </div>
   </div>
 
-  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
     <div class="text-xs text-slate-500 uppercase font-semibold mb-3">Department Spend</div>
     <% const entries = Object.entries(deptSpend); %>
     <% if (!entries.length) { %>
@@ -37,22 +40,25 @@
     <% } %>
     <div class="space-y-3">
       <% entries.forEach(([dept, pts]) => { %>
-        <div>
-          <div class="flex justify-between text-xs mb-1"><span><%= dept %></span><span class="font-semibold"><%= pts.toLocaleString('en-IN') %> pts</span></div>
-          <div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-brand-600 h-2 rounded-full" style="width:<%= Math.min(100, Math.round((pts / Math.max(1, kpis.totalAllocated)) * 100)) %>%"></div></div>
+        <div class="flex items-baseline justify-between">
+          <span class="text-sm font-medium text-slate-700"><%= dept %></span>
+          <span class="text-sm font-semibold"><%= pts.toLocaleString('en-IN') %> pts</span>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-3 mt-2">
+          <div class="bg-indigo-600 h-3 rounded-full" style="width:<%= Math.min(100, Math.round((pts / Math.max(1, kpis.totalAllocated)) * 100)) %>%"></div>
         </div>
       <% }) %>
     </div>
   </div>
 
-  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+  <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
     <div class="text-xs text-slate-500 uppercase font-semibold mb-3">Budget Alerts (80% / 95%)</div>
     <% if (!alerts.length) { %>
-      <div class="text-sm text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-xl p-3">All manager budgets are healthy and below 80% utilisation.</div>
+      <div class="text-sm text-indigo-600 bg-indigo-50 border border-indigo-200 rounded-xl p-3">All manager budgets are healthy and below 80% utilisation.</div>
     <% } else { %>
       <div class="space-y-2">
         <% alerts.forEach(a => { %>
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
             <strong><%= a.manager %></strong> — <%= a.pct %>% used (<%= a.remaining %> pts left) <%= a.isFrozen ? '• FROZEN' : '' %>
           </div>
         <% }) %>
@@ -61,14 +67,25 @@
   </div>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-200 p-5">
-  <div class="text-xs text-slate-500 uppercase font-semibold mb-3">Quick Actions</div>
-  <div class="flex flex-wrap gap-2 text-sm">
-    <a href="/admin/employees" class="px-4 py-2 rounded-lg bg-brand-700 text-white hover:bg-brand-800">Manage Employees</a>
-    <a href="/admin/budgets" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50">Allocate Budgets</a>
-    <a href="/admin/awards" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50">Configure Awards</a>
-    <a href="/admin/cron" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50">Run Milestone Cron</a>
-    <a href="/admin/reports" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50">Export Reports</a>
+<!-- Quick Actions -->
+<div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm mb-8">
+  <div class="text-xs text-slate-500 uppercase font-semibold mb-4">Quick Actions</div>
+  <div class="flex flex-wrap gap-3">
+    <a href="/admin/employees" class="px-5 py-3 rounded-2xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition flex items-center gap-3">
+      <span>👥</span> Manage Employees
+    </a>
+    <a href="/admin/budgets" class="px-5 py-3 rounded-2xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition flex items-center gap-3">
+      <span>💰</span> Allocate Budgets
+    </a>
+    <a href="/admin/awards" class="px-5 py-3 rounded-2xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition flex items-center gap-3">
+      <span>🏆</span> Configure Awards
+    </a>
+    <a href="/admin/cron" class="px-5 py-3 rounded-2xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition flex items-center gap-3">
+      <span>⏰</span> Run Milestone Cron
+    </a>
+    <a href="/admin/reports" class="px-5 py-3 rounded-2xl border border-slate-300 text-slate-700 font-bold hover:bg-slate-50 transition flex items-center gap-3">
+      <span>📊</span> Export Reports
+    </a>
   </div>
 </div>
 <%- include('../partials/footer') %>

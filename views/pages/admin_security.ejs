@@ -1,39 +1,92 @@
 <%- include('../partials/header') %>
-<div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
-  <h2 class="font-semibold text-slate-900 mb-3">Role Permission Matrix (RBAC)</h2>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <% roles.forEach(r => { %>
-      <div class="p-4 rounded-xl border border-slate-200 text-xs">
-        <div class="font-bold text-sm text-slate-900 mb-1"><%= r.roleName %> (<%= r.roleCode %>)</div>
-        <pre class="bg-slate-50 p-2 rounded overflow-x-auto text-[11px]"><%= JSON.stringify(JSON.parse(r.permissionsJson || '{}'), null, 2) %></pre>
+<div class="bg-white rounded-3xl border border-slate-200 p-6 mb-8 shadow-sm">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <span class="text-xs font-black uppercase tracking-widest text-blue-600">Access Control & Security</span>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight mt-1">Role Permission Matrix (RBAC)</h2>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% roles.forEach(r => { 
+      let perms = {};
+      try { perms = JSON.parse(r.permissionsJson || '{}'); } catch(e){}
+      const permKeys = Object.keys(perms);
+    %>
+      <div class="p-6 rounded-2xl border border-slate-200 bg-slate-50/50 shadow-2xs hover:shadow-xs transition-all">
+        <div class="flex items-center justify-between mb-4">
+          <div class="font-bold text-base text-slate-900"><%= r.roleName %></div>
+          <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-extrabold font-mono"><%= r.roleCode %></span>
+        </div>
+        
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Granted Permissions</div>
+          <% if (permKeys.length === 0) { %>
+            <div class="text-xs text-slate-400 italic">No explicit permissions assigned</div>
+          <% } else { %>
+            <div class="flex flex-wrap gap-1.5">
+              <% permKeys.forEach(k => { 
+                const isAllowed = perms[k];
+              %>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold <%= isAllowed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-400 line-through' %>">
+                  <span><%= isAllowed ? '✓' : '✕' %></span>
+                  <span><%= k %></span>
+                </span>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
       </div>
     <% }) %>
   </div>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
-  <div class="px-5 py-3 border-b flex items-center justify-between">
-    <h2 class="font-semibold text-slate-900">Immutable Audit Log (Append-Only)</h2>
+<div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="px-6 py-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <span class="text-xs font-black uppercase tracking-widest text-blue-600">Security Audit</span>
+      <h2 class="text-xl font-bold text-slate-900 tracking-tight mt-0.5">Immutable Audit Log (Append-Only)</h2>
+    </div>
     <form method="GET" action="/admin/security" class="flex gap-2">
-      <input name="q" value="<%= q %>" placeholder="Filter module/action…" class="border rounded-lg px-2.5 py-1 text-xs" />
-      <button class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs">Filter</button>
+      <input name="q" value="<%= q %>" placeholder="Filter module/action…" class="border border-slate-300 rounded-xl px-4 py-2 text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white font-medium shadow-2xs" />
+      <button class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-blue-600 text-white text-xs font-bold transition-all shadow-xs">Filter</button>
     </form>
   </div>
-  <table class="w-full text-xs text-left">
-    <thead class="uppercase text-slate-500 bg-slate-50 border-b">
-      <tr><th class="px-3 py-2">Time (IST)</th><th class="px-3 py-2">Actor</th><th class="px-3 py-2">IP</th><th class="px-3 py-2">Module / Action</th><th class="px-3 py-2">Old / New JSON</th></tr>
-    </thead>
-    <tbody class="divide-y divide-slate-100">
-      <% auditLogs.forEach(log => { %>
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs text-left">
+      <thead class="uppercase text-slate-400 bg-slate-50 border-b border-slate-200 font-extrabold tracking-wider">
         <tr>
-          <td class="px-3 py-2 whitespace-nowrap text-slate-500"><%= new Date(log.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
-          <td class="px-3 py-2"><%= log.actor ? `${log.actor.fullName} (${log.actorRole})` : log.actorRole || 'SYSTEM' %></td>
-          <td class="px-3 py-2 font-mono"><%= log.ipAddress || '-' %></td>
-          <td class="px-3 py-2 font-semibold"><%= log.module %> • <%= log.action %></td>
-          <td class="px-3 py-2 font-mono text-[10px] max-w-md truncate"><%= log.newValueJson || log.oldValueJson || '-' %></td>
+          <th class="px-6 py-3.5">Time (IST)</th>
+          <th class="px-6 py-3.5">Actor</th>
+          <th class="px-6 py-3.5">IP Address</th>
+          <th class="px-6 py-3.5">Module / Action</th>
+          <th class="px-6 py-3.5">Log Details</th>
         </tr>
-      <% }) %>
-    </tbody>
-  </table>
+      </thead>
+      <tbody class="divide-y divide-slate-100 font-medium">
+        <% auditLogs.forEach(log => { %>
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="px-6 py-4 whitespace-nowrap text-slate-500 font-mono text-[11px]"><%= new Date(log.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+            <td class="px-6 py-4 text-slate-900 font-bold"><%= log.actor ? `${log.actor.fullName} (${log.actorRole})` : log.actorRole || 'SYSTEM' %></td>
+            <td class="px-6 py-4 font-mono text-slate-500"><%= log.ipAddress || '-' %></td>
+            <td class="px-6 py-4">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold border border-blue-100 text-[11px]"><%= log.module %></span>
+              <span class="text-slate-600 font-semibold ml-1.5"><%= log.action %></span>
+            </td>
+            <td class="px-6 py-4 font-mono text-slate-600 text-[11px] max-w-xs" title="<%= log.newValueJson || log.oldValueJson || '-' %>">
+              <% try { 
+                const data = JSON.parse(log.newValueJson || log.oldValueJson); 
+                Object.entries(data).forEach(([key, val]) => { %>
+                  <div class="truncate"><span class="font-bold text-slate-800"><%= key %>:</span> <%= val %></div>
+                <% });
+              } catch(e) { %>
+                <%= log.newValueJson || log.oldValueJson || '-' %>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
 </div>
 <%- include('../partials/footer') %>
