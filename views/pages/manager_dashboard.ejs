@@ -161,7 +161,14 @@
     <% wallOfFame.forEach((item) => { %>
       <div class="rnr-card-gold p-4">
         <div class="flex items-center gap-2.5">
-          <span class="rnr-avatar rnr-avatar-gold w-9 h-9 text-xs"><%= makeInitials(item.actor ? item.actor.fullName : item.title) %></span>
+          <div class="relative flex-shrink-0 group/award">
+            <span class="rnr-avatar rnr-avatar-gold w-9 h-9 text-xs"><%= makeInitials(item.actor ? item.actor.fullName : item.title) %></span>
+            <% if (item.postType === 'AWARD') { %>
+              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-[#E2B13C]/70 shadow-sm flex items-center justify-center p-0.5 overflow-hidden">
+                <img src="<%= resolveAwardImage(item.award) %>" alt="<%= item.award ? item.award.title + ' illustration' : 'Recognition Award illustration' %>" class="w-full h-full object-contain transition-transform duration-300 group-hover/award:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
+              </span>
+            <% } %>
+          </div>
           <div class="min-w-0">
             <div class="text-xs font-bold text-[#0F2544] truncate"><%= item.actor ? item.actor.fullName : 'Team Stanley' %></div>
             <div class="text-[11px] text-[#93680C] font-semibold truncate"><%= item.title %></div>

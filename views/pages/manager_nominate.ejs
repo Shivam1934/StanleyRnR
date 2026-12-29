@@ -15,13 +15,19 @@
   <form onsubmit="submitNomination(event)" novalidate class="rnr-card p-6 sm:p-7 space-y-5 text-sm">
     <div>
       <label for="nom-award" class="block text-xs font-bold text-[#0F2544] uppercase tracking-wider mb-1.5">Select Award</label>
-      <select id="nom-award" required onchange="updatePreview()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-sm">
-        <% awards.forEach(a => { %>
-          <option value="<%= a.id %>" data-pts="<%= a.pointsValue %>" data-appr="<%= a.approvalRequired %>" data-val="<%= a.valueTag || 'Excellence' %>">
-            <%= a.title %> — <%= a.pointsValue.toLocaleString('en-IN') %> pts (<%= a.approvalRequired ? 'Approval Required' : 'Auto-Approved' %>) [<%= a.scope %>]
-          </option>
-        <% }) %>
-      </select>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <% const firstAward = awards[0]; %>
+        <div class="w-full sm:w-20 h-20 rounded-xl bg-gradient-to-br from-[#FEF9EB] to-[#F4DFA0] border border-[#E2B13C]/35 flex items-center justify-center p-2 flex-shrink-0 overflow-hidden">
+          <img id="nom-award-img" src="<%= resolveAwardImage(firstAward) %>" alt="<%= firstAward ? firstAward.title + ' illustration' : 'Award illustration' %>" class="w-14 h-14 object-contain transition-transform duration-300 hover:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
+        </div>
+        <select id="nom-award" required onchange="updatePreview()" class="flex-1 w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-sm">
+          <% awards.forEach(a => { %>
+            <option value="<%= a.id %>" data-pts="<%= a.pointsValue %>" data-appr="<%= a.approvalRequired %>" data-val="<%= a.valueTag || 'Excellence' %>" data-img="<%= resolveAwardImage(a) %>" data-title="<%= a.title %>">
+              <%= a.title %> — <%= a.pointsValue.toLocaleString('en-IN') %> pts (<%= a.approvalRequired ? 'Approval Required' : 'Auto-Approved' %>) [<%= a.scope %>]
+            </option>
+          <% }) %>
+        </select>
+      </div>
     </div>
 
     <div>
@@ -62,6 +68,11 @@
 
   function updatePreview() {
     const awd = document.getElementById('nom-award').selectedOptions[0];
+    const imgEl = document.getElementById('nom-award-img');
+    if (imgEl && awd.dataset.img) {
+      imgEl.src = awd.dataset.img;
+      imgEl.alt = (awd.dataset.title || 'Award') + ' illustration';
+    }
     const count = document.getElementById('nom-recipients').selectedOptions.length;
     const ptsEach = Number(awd.dataset.pts || 0);
     const total = ptsEach * count;

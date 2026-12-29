@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="spotGold" x1="16" y1="8" x2="48" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="45%" stop-color="#E2B13C"/>
+      <stop offset="100%" stop-color="#B38112"/>
+    </linearGradient>
+    <linearGradient id="spotNavy" x1="20" y1="44" x2="44" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1B3B6F"/>
+      <stop offset="100%" stop-color="#0F2544"/>
+    </linearGradient>
+  </defs>
+  <!-- Left & right trophy handles -->
+  <path d="M18 14H12c0 9 3.5 14 9.5 15" stroke="#C8941A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M46 14h6c0 9-3.5 14-9.5 15" stroke="#C8941A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Trophy stem -->
+  <rect x="28" y="39" width="8" height="9" rx="1.5" fill="#C8941A"/>
+  <!-- Trophy cup body -->
+  <path d="M17 10h30v12c0 10.5-6.7 19-15 19s-15-8.5-15-19V10z" fill="url(#spotGold)" stroke="#93680C" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Subtle top rim highlight -->
+  <rect x="15" y="8" width="34" height="5" rx="2.5" fill="#FDE68A" stroke="#93680C" stroke-width="1.8"/>
+  <!-- Navy pedestal base -->
+  <rect x="21" y="47" width="22" height="5" rx="2" fill="url(#spotNavy)"/>
+  <rect x="17" y="52" width="30" height="5" rx="2.5" fill="#0F2544"/>
+  <rect x="22" y="50" width="20" height="1.8" rx="0.9" fill="#E2B13C"/>
+  <!-- Crisp lightning bolt on cup -->
+  <path d="M34.5 15.5L25.5 27.5h6l-2 9 9.5-12h-6.2l1.7-9z" fill="#0F2544" stroke="#FEF9EB" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

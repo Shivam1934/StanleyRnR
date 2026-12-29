@@ -151,23 +151,23 @@
       <!-- Main Column -->
       <div class="flex-1 flex flex-col min-w-0">
         <!-- Sticky Topbar -->
-        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3 min-w-0">
-            <button type="button" onclick="toggleSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+            <button type="button" onclick="toggleSidebar()" aria-label="Open navigation menu" class="lg:hidden flex-shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
-            <h1 class="text-base sm:text-lg font-bold text-[#0F2544] tracking-tight truncate"><%= title %></h1>
+            <h1 class="text-sm sm:text-lg font-bold text-[#0F2544] tracking-tight truncate"><%= title %></h1>
           </div>
 
-          <div class="flex items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
             <!-- Wallet Pill -->
-            <a href="/profile" title="My wallet balance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FEF9EB] border border-[#F4DFA0] text-[#93680C] text-xs sm:text-sm font-bold tabular-nums hover:bg-[#FBF1D0] transition">
-              <svg class="w-3.5 h-3.5 text-[#C8941A]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+            <a href="/profile" title="My wallet balance" class="whitespace-nowrap flex-shrink-0 inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#FEF9EB] border border-[#F4DFA0] text-[#93680C] text-xs sm:text-sm font-bold tabular-nums hover:bg-[#FBF1D0] transition">
+              <svg class="w-3.5 h-3.5 text-[#C8941A] flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
               <span><%= (user.walletBalancePts || 0).toLocaleString('en-IN') %> pts</span>
             </a>
 
             <!-- Notifications Bell -->
-            <a href="/notifications" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F2544] hover:bg-slate-50 transition">
+            <a href="/notifications" aria-label="Notifications" class="relative flex-shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F2544] hover:bg-slate-50 transition">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
               <% if (typeof unreadNotifications !== 'undefined' && unreadNotifications > 0) { %>
                 <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"><%= unreadNotifications > 9 ? '9+' : unreadNotifications %></span>
@@ -194,11 +194,130 @@
               </span>
             </a>
 
-            <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-semibold transition">
-              Sign out
+            <button type="button" onclick="logoutUser()" aria-label="Sign out" title="Sign out" class="whitespace-nowrap flex-shrink-0 inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-semibold transition">
+              <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/></svg>
+              <span class="hidden sm:inline">Sign out</span>
             </button>
           </div>
         </header>
+
+        <!-- Sticky Quick Actions Tab Bar -->
+        <% if (currentPath && ['/kudos/new', '/rewards', '/rewards/orders', '/surveys'].includes(currentPath)) { %>
+        <div id="quick-actions-sticky-tab-bar" class="sticky top-16 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+          <div class="overflow-x-auto -mx-3 sm:-mx-3 sm:px-6">
+            <div class="inline-flex flex-wrap bg-slate-50 rounded-xl border border-slate-200 shadow-sm" role="tablist" aria-label="Quick Actions tabs">
+              <% const tabNames = [
+  { key: 'kudos', label: 'Give Peer Kudos', icon: '🏆', path: '/kudos/new' },
+  { key: 'rewards', label: 'Redeem Points', icon: '💰', path: '/rewards' },
+  { key: 'orders', label: 'My Vouchers & Orders', icon: '📋', path: '/rewards/orders' },
+  { key: 'surveys', label: 'Pulse Surveys & eNPS', icon: '📊', path: '/surveys' }
+]; %>
+              <% tabNames.forEach((tab, idx) => { %>
+                <button
+                  type="button"
+                  data-tab-key="<%= tab.key %>"
+                  data-tab-path="<%= tab.path %>"
+                  class="inline-flex items-center justify-center rounded-t-xl sm:rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
+                  :class="currentPath === tab.path ? 'text-[#0F2544] bg-[#FEF9EB] border-b-2 border-[#C8941A]' : 'text-slate-400 hover:text-[#0F2544] hover:bg-white'"
+                  aria-selected="<%= currentPath === tab.path %>"
+                  aria-controls="quick-actions-panel-<%= tab.key %>"
+                >
+                  <span class="flex items-center gap-1.5">
+                    <span class="w-4 h-4 rounded-md"><%= tab.icon %></span>
+                    <span><%= tab.label %></span>
+                  </span>
+                </button>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+
+<!-- Associated panels for each tab (hidden by default, shown when tab is active) -->
+<div id="quick-actions-sticky-panels" class="mt-4 space-y-4">
+  <% tabNames.forEach((tab) => { %>
+    <div
+      id="quick-actions-panel-<%= tab.key %>"
+      class="rnr-card panel <%= currentPath === tab.path ? 'block' : 'hidden' %>"
+    >
+      <div class="p-4">
+        <a href="<%= tab.path %>" class="btn-gold text-sm font-semibold w-full text-center">Go to <%= tab.label %></a>
+        <p class="text-xs text-slate-500 mt-2 mt-auto">
+          Quick access from the tab bar
+        </p>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const tabButtons = document.querySelectorAll('#quick-actions-sticky-tab-bar button[data-tab-key]');
+  const panelIds = ['kudos', 'rewards', 'orders', 'surveys'];
+  
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', function() {
+      // Remove active class from all buttons and hide all panels
+      tabButtons.forEach(b => {
+        b.classList.remove('text-[#0F2544]', 'bg-[#FEF9EB]', 'border-b-2', 'border-[#C8941A]');
+        b.classList.add('text-slate-400', 'hover:text-[#0F2544]', 'hover:bg-white');
+        const panelId = b.dataset.tabKey;
+        document.getElementById('quick-actions-panel-' + panelId).classList.add('hidden');
+        document.getElementById('quick-actions-panel-' + panelId).classList.remove('block');
+      });
+      
+      // Add active class to clicked button
+      this.classList.add('text-[#0F2544]', 'bg-[#FEF9EB]', 'border-b-2', 'border-[#C8941A]');
+      this.classList.remove('text-slate-400', 'hover:text-[#0F2544]', 'hover:bg-white');
+      
+      // Show the corresponding panel
+      const panelId = this.dataset.tabKey;
+      document.getElementById('quick-actions-panel-' + panelId).classList.remove('hidden');
+      document.getElementById('quick-actions-panel-' + panelId).classList.add('block');
+    });
+  });
+  
+  // Mobile swipe functionality
+  let startX = 0;
+  let currentX = 0;
+  const tabBar = document.getElementById('quick-actions-sticky-tab-bar');
+  
+  if (tabBar) {
+    tabBar.addEventListener('touchstart', function(e) {
+      startX = e.touches[0].clientX;
+    });
+    
+    tabBar.addEventListener('touchend', function(e) {
+      currentX = e.changedTouches[0].clientX;
+      const diff = currentX - startX;
+      
+      // Swipe left - next tab
+      if (diff > 50) {
+        const activeBtn = document.querySelector('#quick-actions-sticky-tab-bar button.text-[#0F2544]');
+        if (activeBtn) {
+          const currentIndex = Array.from(tabButtons).indexOf(activeBtn);
+          const nextIndex = currentIndex + 1;
+          if (nextIndex < tabButtons.length) {
+            tabButtons[nextIndex].click();
+          }
+        }
+      }
+      // Swipe right - previous tab
+      else if (diff < -50) {
+        const activeBtn = document.querySelector('#quick-actions-sticky-tab-bar button.text-[#0F2544]');
+        if (activeBtn) {
+          const currentIndex = Array.from(tabButtons).indexOf(activeBtn);
+          const prevIndex = currentIndex - 1;
+          if (prevIndex >= 0) {
+            tabButtons[prevIndex].click();
+          }
+        }
+      }
+    });
+  }
+});
+</script>
+<% } else { %>
+        <% } %>
 
         <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto rnr-enter">
   <% } %>

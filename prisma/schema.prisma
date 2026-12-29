@@ -79,7 +79,8 @@ model Employee {
   redemptions         Redemption[]
   kudosGiven          Kudos[]               @relation("KudosGiven")
   kudosReceived       Kudos[]               @relation("KudosReceived")
-  feedPosts           FeedPost[]
+  feedPosts           FeedPost[]            @relation("FeedActor")
+  feedNominations     FeedPost[]            @relation("FeedNominator")
   feedReactions       FeedReaction[]
   feedComments        FeedComment[]
   wishlists           Wishlist[]
@@ -176,10 +177,12 @@ model AwardMaster {
   approverType     String?      @map("approver_type") // L2_MANAGER, DESIGNATION, HR_ADMIN
   approverRef      String?      @map("approver_ref")
   valueTag         String?      @map("value_tag")
+  imagePath        String?      @map("image_path")
   isActive         Boolean      @default(true) @map("is_active")
   createdAt        DateTime     @default(now()) @map("created_at")
   updatedAt        DateTime     @updatedAt @map("updated_at")
   nominations      Nomination[]
+  feedPosts        FeedPost[]
 
   @@map("awards_master")
 }
@@ -407,6 +410,8 @@ model FeedPost {
   id          String         @id @default(uuid())
   postType    String         @map("post_type") // AWARD, KUDOS, BIRTHDAY, ANNIVERSARY, SYSTEM
   actorId     String?        @map("actor_id")
+  awardId     String?        @map("award_id")
+  nominatorId String?        @map("nominator_id")
   title       String
   body        String
   valueTag    String?        @map("value_tag")
@@ -414,7 +419,9 @@ model FeedPost {
   refId       String?        @unique @map("ref_id")
   createdAt   DateTime       @default(now()) @map("created_at")
 
-  actor       Employee?      @relation(fields: [actorId], references: [id])
+  actor       Employee?      @relation("FeedActor", fields: [actorId], references: [id])
+  award       AwardMaster?   @relation(fields: [awardId], references: [id])
+  nominator   Employee?      @relation("FeedNominator", fields: [nominatorId], references: [id])
   reactions   FeedReaction[]
   comments    FeedComment[]
 

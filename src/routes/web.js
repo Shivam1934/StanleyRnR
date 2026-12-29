@@ -116,7 +116,10 @@ router.get(
         where: { postType: { in: ['AWARD', 'KUDOS'] } },
         orderBy: { createdAt: 'desc' },
         take: 6,
-        include: { actor: { select: { fullName: true, designation: true, department: { select: { name: true } } } } },
+        include: { 
+          actor: { select: { fullName: true, designation: true, department: { select: { name: true } } } },
+          award: true 
+        },
       }),
     ]);
 
@@ -315,7 +318,10 @@ router.get(
         where: { postType: { in: ['AWARD', 'KUDOS'] } },
         orderBy: { createdAt: 'desc' },
         take: 4,
-        include: { actor: { select: { fullName: true, designation: true, department: { select: { name: true } } } } },
+        include: { 
+          actor: { select: { fullName: true, designation: true, department: { select: { name: true } } } },
+          award: true 
+        },
       }),
     ]);
 
@@ -445,6 +451,8 @@ router.get(
         orderBy: { createdAt: 'desc' },
         include: {
           actor: { select: { fullName: true, designation: true, department: { select: { name: true } } } },
+          award: true,
+          nominator: { select: { fullName: true, empCode: true } },
           reactions: true,
           comments: {
             include: { employee: { select: { fullName: true } } },

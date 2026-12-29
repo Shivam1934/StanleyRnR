@@ -416,6 +416,30 @@ textarea:focus-visible {
   box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.1) !important;
 }
 
+/* ---------- Global Mobile Responsiveness ---------- */
+body {
+  overflow-x: clip;
+}
+.overflow-x-auto {
+  -webkit-overflow-scrolling: touch;
+}
+@media (max-width: 767px) {
+  /* Keep all data tables readable via horizontal scroll instead of crushing columns */
+  .overflow-x-auto > table {
+    min-width: 680px;
+  }
+  .overflow-x-auto > table th,
+  .overflow-x-auto > table td {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  /* Subtle scroll hint on table cards */
+  .rnr-card.overflow-x-auto,
+  .rnr-card .overflow-x-auto {
+    position: relative;
+  }
+}
+
 /* ---------- Reduced Motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

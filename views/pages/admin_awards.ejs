@@ -27,6 +27,7 @@
   <table class="w-full text-sm text-left">
     <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
       <tr>
+        <th class="px-4 py-3">Artwork</th>
         <th class="px-4 py-3">Code</th>
         <th class="px-4 py-3">Award Title</th>
         <th class="px-4 py-3">Category / Scope</th>
@@ -38,7 +39,18 @@
     </thead>
     <tbody class="divide-y divide-slate-100">
       <% awards.forEach(a => { %>
-        <tr>
+        <% const imgInfo = getAwardImageInfo(a); %>
+        <tr class="group/row">
+          <td class="px-4 py-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FEF9EB] to-[#F4DFA0] border border-[#E2B13C]/30 flex items-center justify-center p-1.5 overflow-hidden flex-shrink-0">
+                <img src="<%= imgInfo.src %>" alt="<%= a.title %> illustration" class="w-full h-full object-contain transition-transform duration-300 group-hover/row:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
+              </div>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full <%= imgInfo.isOfficial ? 'bg-emerald-50 text-emerald-700' : imgInfo.source === 'default' ? 'bg-slate-100 text-slate-500' : 'bg-[#FEF9EB] text-[#93680C]' %>">
+                <%= imgInfo.isOfficial ? 'Official' : imgInfo.source === 'default' ? 'Default' : 'SVG' %>
+              </span>
+            </div>
+          </td>
           <td class="px-4 py-2.5 font-mono text-xs"><%= a.awardCode %></td>
           <td class="px-4 py-2.5 font-medium"><%= a.title %></td>
           <td class="px-4 py-2.5 text-xs"><%= a.category %> • <%= a.scope %></td>

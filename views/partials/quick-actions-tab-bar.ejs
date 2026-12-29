@@ -1,0 +1,115 @@
+<%-- Quick Actions Tab Bar Component --%>
+<% const role = user.role ? user.role.roleCode : 'EMPLOYEE'; %>
+<% const tabNames = [
+  { key: 'kudos', label: 'Give Peer Kudos', icon: '🏆', path: '/kudos/new' },
+  { key: 'rewards', label: 'Redeem Points', icon: '💰', path: '/rewards' },
+  { key: 'orders', label: 'My Vouchers & Orders', icon: '📋', path: '/rewards/orders' },
+  { key: 'surveys', label: 'Pulse Surveys & eNPS', icon: '📊', path: '/surveys' }
+]; %>
+<div id="quick-actions-tab-bar" class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+  <div class="overflow-x-auto -mx-3 sm:-mx-3 sm:px-6">
+    <div class="inline-flex flex-wrap bg-slate-50 rounded-xl border border-slate-200 shadow-sm" role="tablist" aria-label="Quick Actions tabs">
+      <% tabNames.forEach((tab, idx) => { %>
+        <button
+          type="button"
+          data-tab-key="<%= tab.key %>"
+          data-tab-path="<%= tab.path %>"
+          class="inline-flex items-center justify-center rounded-t-xl sm:rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:ring-offset-2"
+          :class="currentPath === tab.path ? 'text-[#0F2544] bg-[#FEF9EB] border-b-2 border-[#C8941A]' : 'text-slate-400 hover:text-[#0F2544] hover:bg-white'"
+          aria-selected="<%= currentPath === tab.path %>"
+          aria-controls="quick-actions-panel-<%= tab.key %>"
+        >
+          <span class="flex items-center gap-1.5">
+            <span class="w-4 h-4 rounded-md"><%= tab.icon %></span>
+            <span><%= tab.label %></span>
+          </span>
+        </button>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<!-- Associated panels for each tab (hidden by default, shown when tab is active) -->
+<div id="quick-actions-panels" class="mt-4 space-y-4">
+  <% tabNames.forEach((tab) => { %>
+    <div
+      id="quick-actions-panel-<%= tab.key %>"
+      class="rnr-card panel <%= currentPath === tab.path ? 'block' : 'hidden' %>"
+    >
+      <div class="p-4">
+        <a href="<%= tab.path %>" class="btn-gold text-sm font-semibold w-full text-center">Go to <%= tab.label %></a>
+        <p class="text-xs text-slate-500 mt-2 mt-auto">
+          Quick access from the tab bar
+        </p>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const tabButtons = document.querySelectorAll('#quick-actions-tab-bar button[data-tab-key]');
+  const panelIds = ['kudos', 'rewards', 'orders', 'surveys'];
+  
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', function() {
+      // Remove active class from all buttons and hide all panels
+      tabButtons.forEach(b => {
+        b.classList.remove('text-[#0F2544]', 'bg-[#FEF9EB]', 'border-b-2', 'border-[#C8941A]');
+        b.classList.add('text-slate-400', 'hover:text-[#0F2544]', 'hover:bg-white');
+        const panelId = b.dataset.tabKey;
+        document.getElementById('quick-actions-panel-' + panelId).classList.add('hidden');
+        document.getElementById('quick-actions-panel-' + panelId).classList.remove('block');
+      });
+      
+      // Add active class to clicked button
+      this.classList.add('text-[#0F2544]', 'bg-[#FEF9EB]', 'border-b-2', 'border-[#C8941A]');
+      this.classList.remove('text-slate-400', 'hover:text-[#0F2544]', 'hover:bg-white');
+      
+      // Show the corresponding panel
+      const panelId = this.dataset.tabKey;
+      document.getElementById('quick-actions-panel-' + panelId).classList.remove('hidden');
+      document.getElementById('quick-actions-panel-' + panelId).classList.add('block');
+    });
+  });
+  
+  // Mobile swipe functionality
+  let startX = 0;
+  let currentX = 0;
+  const tabBar = document.getElementById('quick-actions-tab-bar');
+  
+  if (tabBar) {
+    tabBar.addEventListener('touchstart', function(e) {
+      startX = e.touches[0].clientX;
+    });
+    
+    tabBar.addEventListener('touchend', function(e) {
+      currentX = e.changedTouches[0].clientX;
+      const diff = currentX - startX;
+      
+      // Swipe left - next tab
+      if (diff > 50) {
+        const activeBtn = document.querySelector('#quick-actions-tab-bar button.text-[#0F2544]');
+        if (activeBtn) {
+          const currentIndex = Array.from(tabButtons).indexOf(activeBtn);
+          const nextIndex = currentIndex + 1;
+          if (nextIndex < tabButtons.length) {
+            tabButtons[nextIndex].click();
+          }
+        }
+      }
+      // Swipe right - previous tab
+      else if (diff < -50) {
+        const activeBtn = document.querySelector('#quick-actions-tab-bar button.text-[#0F2544]');
+        if (activeBtn) {
+          const currentIndex = Array.from(tabButtons).indexOf(activeBtn);
+          const prevIndex = currentIndex - 1;
+          if (prevIndex >= 0) {
+            tabButtons[prevIndex].click();
+          }
+        }
+      }
+    });
+  }
+});
+</script>

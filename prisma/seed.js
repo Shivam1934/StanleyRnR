@@ -374,6 +374,7 @@ async function main() {
       approvalRequired: false,
       approverType: null,
       valueTag: 'Ownership',
+      imagePath: '/assets/awards/awd-spot.svg',
     },
     {
       awardCode: 'AWD-STAR',
@@ -386,6 +387,7 @@ async function main() {
       approvalRequired: true,
       approverType: 'L2_MANAGER',
       valueTag: 'Excellence',
+      imagePath: '/assets/awards/awd-star.svg',
     },
     {
       awardCode: 'AWD-TEAM',
@@ -398,6 +400,7 @@ async function main() {
       approvalRequired: true,
       approverType: 'L2_MANAGER',
       valueTag: 'Teamwork',
+      imagePath: '/assets/awards/awd-team.svg',
     },
     {
       awardCode: 'AWD-INNOV',
@@ -410,6 +413,7 @@ async function main() {
       approvalRequired: true,
       approverType: 'HR_ADMIN',
       valueTag: 'Innovation',
+      imagePath: '/assets/awards/awd-innov.svg',
     },
     {
       awardCode: 'AWD-PAT',
@@ -422,6 +426,7 @@ async function main() {
       approvalRequired: false,
       approverType: null,
       valueTag: 'Customer First',
+      imagePath: '/assets/awards/awd-pat.svg',
     },
   ];
   for (const a of awardDefs) {
@@ -606,11 +611,14 @@ async function main() {
   }
 
   // 12. Sample Feed Posts
+  const spotAward = await prisma.awardMaster.findUnique({ where: { awardCode: 'AWD-SPOT' } });
   const samplePosts = [
     {
       refId: 'seed-post-1',
       postType: 'AWARD',
-      actorId: mgr1.id,
+      actorId: employees[0].id,
+      awardId: spotAward ? spotAward.id : null,
+      nominatorId: mgr1.id,
       title: 'Instant Spot Award awarded to Aarav Sharma',
       body: 'Outstanding ownership leading the zero-downtime migration ahead of schedule. True Stanley excellence!',
       valueTag: 'Ownership',
@@ -619,7 +627,8 @@ async function main() {
     {
       refId: 'seed-post-2',
       postType: 'KUDOS',
-      actorId: employees[1].id,
+      actorId: employees[2].id,
+      nominatorId: employees[1].id,
       title: 'Ananya Verma gave Kudos to Rohan Gupta',
       body: 'Huge thanks for jumping in late on Friday to verify the release test suite. Lifesaver!',
       valueTag: 'Teamwork',
@@ -628,15 +637,27 @@ async function main() {
     {
       refId: 'seed-post-3',
       postType: 'AWARD',
-      actorId: mgr2.id,
+      actorId: employees[5].id,
+      awardId: spotAward ? spotAward.id : null,
+      nominatorId: mgr2.id,
       title: 'Instant Spot Award awarded to Neha Kapoor',
-      body: 'Closed the largest enterprise renewal of the quarter with glowing customer feedback.',
+      body: 'Closed a delayed client order two days early and turned around customer feedback.',
       valueTag: 'Customer First',
       pointsShown: 500,
     },
   ];
   for (const p of samplePosts) {
-    await prisma.feedPost.upsert({ where: { refId: p.refId }, update: {}, create: p });
+    await prisma.feedPost.upsert({
+      where: { refId: p.refId },
+      update: {
+        actorId: p.actorId,
+        awardId: p.awardId || null,
+        nominatorId: p.nominatorId || null,
+        title: p.title,
+        body: p.body,
+      },
+      create: p,
+    });
   }
 
   // 13. Sample Survey

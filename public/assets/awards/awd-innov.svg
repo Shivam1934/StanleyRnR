@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="innovGold" x1="18" y1="12" x2="46" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="55%" stop-color="#E2B13C"/>
+      <stop offset="100%" stop-color="#B38112"/>
+    </linearGradient>
+  </defs>
+  <!-- Rays -->
+  <path d="M32 5v5M12 16l4 3M52 16l-4 3M8 31h5M51 31h5" stroke="#C8941A" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Bulb -->
+  <path d="M32 14c-8.8 0-16 6.9-16 15.5 0 5.6 3.1 10.6 7.8 13.3 1.2.7 2.2 2 2.2 3.5V47h12v-.7c0-1.5 1-2.8 2.2-3.5 4.7-2.7 7.8-7.7 7.8-13.3C48 20.9 40.8 14 32 14z" fill="url(#innovGold)" stroke="#93680C" stroke-width="2"/>
+  <!-- Spark inside bulb -->
+  <path d="M32 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5z" fill="#0F2544"/>
+  <!-- Screw base -->
+  <rect x="24" y="47" width="16" height="4.5" rx="2" fill="#1B3B6F"/>
+  <rect x="25.5" y="52.5" width="13" height="4.5" rx="2.2" fill="#0F2544"/>
+</svg>

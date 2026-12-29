@@ -11,6 +11,7 @@ const apiRoutes = require('./routes/api');
 const webRoutes = require('./routes/web');
 const { runDailyMilestoneJob } = require('./services/cronService');
 const { getIstDateString } = require('./utils/dates');
+const { resolveAwardImage, getAwardImageInfo } = require('./utils/awardImages');
 
 function startDailyMilestoneScheduler() {
   if (process.env.NODE_ENV === 'test') return;
@@ -49,6 +50,11 @@ function createApp() {
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
   app.use(attachUser);
+  app.use((req, res, next) => {
+    res.locals.resolveAwardImage = resolveAwardImage;
+    res.locals.getAwardImageInfo = getAwardImageInfo;
+    next();
+  });
 
   app.get('/health', (req, res) => {
     res.json({ status: 'ok', app: 'Stanley RnR', timezone: config.timezone });

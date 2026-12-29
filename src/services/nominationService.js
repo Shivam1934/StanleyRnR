@@ -185,7 +185,9 @@ async function createNomination({
       await tx.feedPost.create({
         data: {
           postType: 'AWARD',
-          actorId: nominator.id,
+          actorId: recipients[0] ? recipients[0].id : nominator.id,
+          awardId: award.id,
+          nominatorId: nominator.id,
           title: `${award.title} awarded to ${recipients.map((r) => r.fullName).join(', ')}`,
           body: String(citationText).trim(),
           valueTag: award.valueTag || 'Excellence',
@@ -314,7 +316,9 @@ async function decideNomination({ nominationId, approver, decision, comment = ''
       await tx.feedPost.create({
         data: {
           postType: 'AWARD',
-          actorId: nomination.nominatorId,
+          actorId: nomination.recipients[0] ? nomination.recipients[0].employeeId : nomination.nominatorId,
+          awardId: nomination.awardId,
+          nominatorId: nomination.nominatorId,
           title: `${nomination.award.title} awarded to ${nomination.recipients.map((r) => r.employee.fullName).join(', ')}`,
           body: nomination.citationText,
           valueTag: nomination.award.valueTag || 'Excellence',

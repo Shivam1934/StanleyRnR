@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="patGold" x1="16" y1="8" x2="48" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A"/>
+      <stop offset="50%" stop-color="#E2B13C"/>
+      <stop offset="100%" stop-color="#B38112"/>
+    </linearGradient>
+  </defs>
+  <!-- Navy ribbons -->
+  <path d="M23 36l-6 21 9-4 5 5 3-20-11-2z" fill="#1B3B6F"/>
+  <path d="M41 36l6 21-9-4-5 5-3-20 11-2z" fill="#0F2544"/>
+  <!-- Outer gold medal -->
+  <circle cx="32" cy="25" r="17" fill="url(#patGold)" stroke="#93680C" stroke-width="2.2"/>
+  <!-- Inner ring -->
+  <circle cx="32" cy="25" r="12" fill="#FEF9EB" fill-opacity="0.35" stroke="#93680C" stroke-width="1.5"/>
+  <!-- Crisp checkmark -->
+  <path d="M24.5 25.5l5.2 5.2 10.2-10.7" stroke="#0F2544" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
