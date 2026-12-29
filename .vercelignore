@@ -1,0 +1,8 @@
+node_modules
+prisma/dev.db
+prisma/dev.db-journal
+server.log
+.env
+.vercel
+*.test.js
+tests/
