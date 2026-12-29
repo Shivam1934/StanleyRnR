@@ -1,153 +1,267 @@
 <%- include('../partials/header') %>
+<%
+  const firstName = (user.fullName || 'Manager').split(' ')[0];
+  const alloc = budget ? budget.allocatedPts : 0;
+  const comm = budget ? budget.committedPts : 0;
+  const deb = budget ? budget.debitedPts : 0;
+  const rem = budget ? budget.remainingPts : 0;
+  const debPct = alloc > 0 ? Math.min(100, Math.round((deb / alloc) * 100)) : 0;
+  const commPct = alloc > 0 ? Math.min(100 - debPct, Math.round((comm / alloc) * 100)) : 0;
+  const makeInitials = (name) => (name || 'S').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+  const ageLabel = (d) => {
+    const hrs = Math.max(1, Math.floor((Date.now() - new Date(d).getTime()) / 3600000));
+    if (hrs < 24) return `${hrs}h waiting`;
+    return `${Math.floor(hrs / 24)}d waiting`;
+  };
+%>
 
-<% if (typeof showNudge !== 'undefined' && showNudge) { %>
-  <div class="mb-6 p-5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
-    <div class="flex items-center gap-4">
-      <span class="text-3xl">⏳</span>
-      <div>
-        <h4 class="font-bold text-amber-900 text-base">30-Day Recognition Nudge</h4>
-        <p class="text-xs text-amber-800 font-medium">It has been <strong><%= daysSinceLastNom %> days</strong> since your last nomination. Recognize a teammate to maintain team engagement.</p>
+<!-- Hero Banner -->
+<section class="rnr-hero p-6 sm:p-8 mb-6">
+  <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FDE68A] text-xs font-semibold mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#E2B13C]"></span>
+        Manager Portal • <%= fy %>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hello, <%= firstName %></h2>
+      <p class="text-slate-300 text-sm mt-1.5 max-w-lg">
+        Recognise top contributors, review pending team approvals, and track your FY budget pool in real time.
+      </p>
+      <div class="flex flex-wrap items-center gap-3 mt-5">
+        <a href="/manager/nominate" class="btn-gold">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+          Nominate a Colleague
+        </a>
+        <a href="/manager/nominate/bulk" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
+          Bulk Upload
+        </a>
+        <a href="/manager/budget" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
+          Budget Statement
+        </a>
       </div>
     </div>
-    <a href="/manager/nominate" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold whitespace-nowrap shadow-sm transition-all">Nominate Now</a>
+
+    <div class="md:text-right bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-6 py-4 flex-shrink-0">
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Remaining Team Budget</div>
+      <div class="text-3xl sm:text-4xl font-extrabold text-[#FDE68A] tabular-nums mt-1" data-countup="<%= rem %>" data-suffix=" pts">
+        <%= rem.toLocaleString('en-IN') %> pts
+      </div>
+      <div class="text-xs text-slate-300 mt-1">
+        Pending approvals: <strong class="text-white tabular-nums"><%= pendingApprovals %></strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (showNudge) { %>
+  <div class="mb-6 p-4 rounded-2xl bg-[#FEF9EB] border border-[#F4DFA0] flex flex-wrap items-center justify-between gap-3">
+    <div class="text-sm text-[#714E09]">
+      <strong>Gentle reminder:</strong> It has been <span class="tabular-nums font-bold"><%= daysSinceLastNom %> days</span> since your last nomination. Spot someone living our values this week.
+    </div>
+    <a href="/manager/nominate" class="btn-primary text-xs py-2">Nominate now</a>
   </div>
 <% } %>
 
-<!-- Budget Summary Banner -->
-<div class="mb-8 bg-white rounded-3xl border border-slate-200 p-8 shadow-sm">
-  <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
-    <div>
-      <span class="text-xs font-black uppercase tracking-widest text-blue-600">FY Budget Allocation</span>
-      <h2 class="text-2xl font-black text-slate-900 tracking-tight mt-1">Team Recognition Budget</h2>
-    </div>
-    <div class="flex gap-3">
-      <a href="/manager/nominate" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-sm font-bold shadow-md shadow-blue-500/20 transition-all flex items-center gap-2"><span>✨</span> Nominate Employee</a>
-      <a href="/manager/budget" class="px-5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-sm font-bold transition-all shadow-xs flex items-center gap-2"><span>📊</span> Budget Statement</a>
-    </div>
+<!-- 4-Bucket FY Budget Cards -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+  <div class="rnr-card p-5">
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Allocated Pool</div>
+    <div class="text-2xl font-extrabold text-[#0F2544] tabular-nums mt-1" data-countup="<%= alloc %>"><%= alloc.toLocaleString('en-IN') %></div>
   </div>
-
-  <% const allocated = budget ? budget.allocatedPts : 0; %>
-  <% const committed = budget ? budget.committedPts : 0; %>
-  <% const debited = budget ? budget.debitedPts : 0; %>
-  <% const remaining = budget ? budget.remainingPts : 0; %>
-  <% const pctCommitted = allocated > 0 ? (committed / allocated) * 100 : 0; %>
-  <% const pctDebited = allocated > 0 ? (debited / allocated) * 100 : 0; %>
-  <% const pctRemaining = allocated > 0 ? (remaining / allocated) * 100 : 100; %>
-
-  <!-- Visual Bar -->
-  <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden flex mb-6 p-0.5 border border-slate-200">
-    <div class="bg-amber-500 h-full rounded-l-full transition-all" style="width: <%= pctCommitted %>%" title="Committed"></div>
-    <div class="bg-emerald-500 h-full transition-all" style="width: <%= pctDebited %>%" title="Debited"></div>
-    <div class="bg-blue-600 h-full rounded-r-full transition-all" style="width: <%= pctRemaining %>%" title="Remaining"></div>
+  <div class="rnr-card p-5 border-l-4 border-l-[#C8941A]">
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Committed (Pending)</div>
+    <div class="text-2xl font-extrabold text-[#93680C] tabular-nums mt-1" data-countup="<%= comm %>"><%= comm.toLocaleString('en-IN') %></div>
   </div>
+  <div class="rnr-card p-5 border-l-4 border-l-emerald-600">
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Debited (Approved)</div>
+    <div class="text-2xl font-extrabold text-emerald-700 tabular-nums mt-1" data-countup="<%= deb %>"><%= deb.toLocaleString('en-IN') %></div>
+  </div>
+  <div class="rnr-card p-5 border-l-4 border-l-[#1B3B6F]">
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Remaining Available</div>
+    <div class="text-2xl font-extrabold text-[#1B3B6F] tabular-nums mt-1" data-countup="<%= rem %>"><%= rem.toLocaleString('en-IN') %></div>
+  </div>
+</section>
 
-  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 shadow-2xs">
-      <div class="text-xs text-slate-500 font-bold uppercase tracking-wider">Allocated Pool</div>
-      <div class="text-2xl font-black text-slate-900 mt-1"><%= allocated.toLocaleString('en-IN') %> <span class="text-xs font-semibold text-slate-500">pts</span></div>
-    </div>
-    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 shadow-2xs">
-      <div class="text-xs text-amber-700 font-bold uppercase tracking-wider">Committed (Pending)</div>
-      <div class="text-2xl font-black text-amber-800 mt-1"><%= committed.toLocaleString('en-IN') %> <span class="text-xs font-semibold text-amber-700">pts</span></div>
-    </div>
-    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 shadow-2xs">
-      <div class="text-xs text-emerald-700 font-bold uppercase tracking-wider">Debited (Approved)</div>
-      <div class="text-2xl font-black text-emerald-800 mt-1"><%= debited.toLocaleString('en-IN') %> <span class="text-xs font-semibold text-emerald-700">pts</span></div>
-    </div>
-    <div class="bg-blue-50 p-4 rounded-2xl border border-blue-200 shadow-2xs">
-      <div class="text-xs text-blue-700 font-bold uppercase tracking-wider">Remaining Available</div>
-      <div class="text-2xl font-black text-blue-800 mt-1"><%= remaining.toLocaleString('en-IN') %> <span class="text-xs font-semibold text-blue-700">pts</span></div>
-    </div>
+<!-- Budget Utilization Bar -->
+<div class="rnr-card p-4 mb-6">
+  <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
+    <span class="font-semibold text-[#0F2544]">FY Budget Utilisation</span>
+    <span class="tabular-nums"><%= debPct + commPct %>% used or committed</span>
+  </div>
+  <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
+    <div class="bg-emerald-600 h-full rnr-bar-fill" data-bar-width="<%= debPct %>%" title="Debited: <%= debPct %>%"></div>
+    <div class="bg-[#C8941A] h-full rnr-bar-fill" data-bar-width="<%= commPct %>%" title="Committed: <%= commPct %>%"></div>
   </div>
 </div>
 
-<!-- Quick Links & Actions -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-  <a href="/manager/approvals" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-all flex items-center justify-between group">
-    <div class="flex items-center gap-4">
-      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-bold shadow-xs">✅</div>
-      <div>
-        <h3 class="font-bold text-slate-900 group-hover:text-blue-600 transition text-base">Approvals Queue</h3>
-        <p class="text-xs text-slate-500 font-medium">Review pending nominations</p>
-      </div>
+<!-- Pending Approvals Queue (Inline Approve / Reject with Age) -->
+<section class="mb-6">
+  <div class="flex items-center justify-between mb-3">
+    <div class="flex items-center gap-2">
+      <h3 class="text-base font-bold text-[#0F2544]">Pending Approvals</h3>
+      <span class="rnr-badge <%= pendingApprovals > 0 ? 'rnr-badge-pending' : 'rnr-badge-approved' %> tabular-nums"><%= pendingApprovals %></span>
     </div>
-    <% if (pendingApprovals > 0) { %>
-      <span class="bg-amber-500 text-white text-xs px-3 py-1 rounded-full font-bold shadow-xs"><%= pendingApprovals %></span>
-    <% } else { %>
-      <span class="text-slate-400 text-sm font-bold">→</span>
-    <% } %>
-  </a>
-
-  <a href="/manager/budget" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-all flex items-center justify-between group">
-    <div class="flex items-center gap-4">
-      <div class="w-14 h-14 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-2xl font-bold shadow-xs">💳</div>
-      <div>
-        <h3 class="font-bold text-slate-900 group-hover:text-blue-600 transition text-base">Budget Statement</h3>
-        <p class="text-xs text-slate-500 font-medium">Detailed debit ledger</p>
-      </div>
-    </div>
-    <span class="text-slate-400 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
-  </a>
-
-  <a href="/manager/team" class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-all flex items-center justify-between group">
-    <div class="flex items-center gap-4">
-      <div class="w-14 h-14 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl font-bold shadow-xs">👥</div>
-      <div>
-        <h3 class="font-bold text-slate-900 group-hover:text-blue-600 transition text-base">Team Directory</h3>
-        <p class="text-xs text-slate-500 font-medium">View team members</p>
-      </div>
-    </div>
-    <span class="text-slate-400 text-sm font-bold group-hover:translate-x-1 transition-transform">→</span>
-  </a>
-</div>
-
-<!-- Recent Nominations Card -->
-<div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-  <div class="p-5 border-b border-slate-200 flex items-center justify-between">
-    <div>
-      <h3 class="font-bold text-slate-900">Recent Team Nominations</h3>
-      <p class="text-xs text-slate-500">Latest awards submitted by you for your team</p>
-    </div>
-    <a href="/manager/team" class="text-xs font-semibold text-blue-600 hover:text-blue-700">View All →</a>
+    <a href="/manager/approvals" class="text-xs font-semibold text-[#1B3B6F] hover:underline">Open full queue →</a>
   </div>
 
-  <div class="divide-y divide-slate-100">
-    <% if (!recentNominations || !recentNominations.length) { %>
-      <div class="p-8 text-center text-slate-500 text-sm">No team nominations found.</div>
-    <% } %>
-    <% (recentNominations || []).forEach(n => { %>
-      <div class="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-slate-50 transition">
-        <div class="flex items-start gap-3">
-          <div class="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-600 text-sm flex-shrink-0">
-            🏆
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-semibold text-slate-900"><%= n.award.title %></span>
-              <span class="text-xs text-slate-400">•</span>
-              <span class="text-xs font-medium text-slate-600"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></span>
+  <% const safePendingQueue = (typeof pendingQueue !== 'undefined' && pendingQueue) ? pendingQueue : []; %>
+  <% if (safePendingQueue.length === 0) { %>
+    <div class="rnr-card p-6 text-center text-sm text-slate-500">
+      All caught up — no pending nominations require your review right now.
+    </div>
+  <% } else { %>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <% safePendingQueue.forEach((n) => { %>
+        <div class="rnr-card p-5 space-y-3" id="approval-card-<%= n.id %>">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-bold text-[#0F2544]"><%= n.award.title %></div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                For <strong class="text-slate-800"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong>
+                • Nominated by <%= n.nominator.fullName %>
+              </div>
             </div>
-            <p class="text-xs text-slate-500 mt-1 line-clamp-1"><%= n.citationText %></p>
+            <div class="text-right flex-shrink-0">
+              <div class="rnr-badge rnr-badge-gold tabular-nums"><%= n.totalPts.toLocaleString('en-IN') %> pts</div>
+              <div class="text-[11px] font-semibold text-[#B45309] mt-1"><%= ageLabel(n.createdAt) %></div>
+            </div>
           </div>
-        </div>
 
-        <div class="flex items-center gap-4 self-end sm:self-center">
-          <div class="text-right">
-            <div class="font-bold text-slate-900 text-sm"><%= n.totalPts.toLocaleString('en-IN') %> pts</div>
+          <p class="text-xs text-slate-600 bg-slate-50 rounded-lg p-3 leading-relaxed">“<%= n.citationText %>”</p>
+
+          <!-- Reject Comment Box (toggled inline) -->
+          <div id="reject-box-<%= n.id %>" class="hidden space-y-2">
+            <label for="reject-reason-<%= n.id %>" class="block text-[11px] font-semibold text-slate-600">Reason for rejection (required)</label>
+            <input id="reject-reason-<%= n.id %>" type="text" placeholder="Provide brief feedback for the nominator…"
+              class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white" />
+            <div class="flex gap-2 justify-end">
+              <button type="button" onclick="toggleReject('<%= n.id %>', false)" class="btn-secondary text-xs py-1.5 px-3">Cancel</button>
+              <button type="button" onclick="submitDecision('<%= n.id %>', 'REJECT')" class="px-3 py-1.5 rounded-lg bg-[#B91C1C] hover:bg-red-800 text-white text-xs font-semibold">Confirm Reject</button>
+            </div>
           </div>
-          <div>
-            <% if (n.status === 'APPROVED') { %>
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Approved</span>
-            <% } else if (n.status === 'REJECTED') { %>
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">Rejected</span>
-            <% } else { %>
-              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200">Pending</span>
-            <% } %>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100" id="approval-actions-<%= n.id %>">
+            <button type="button" onclick="toggleReject('<%= n.id %>', true)" class="btn-secondary text-xs py-1.5 px-3 text-[#B91C1C] border-red-200 hover:bg-red-50">Reject</button>
+            <button type="button" onclick="submitDecision('<%= n.id %>', 'APPROVE')" class="btn-primary text-xs py-1.5 px-4 bg-emerald-700 hover:bg-emerald-800">Approve Award</button>
           </div>
         </div>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<!-- Wall of Fame -->
+<% if (typeof wallOfFame !== 'undefined' && wallOfFame.length > 0) { %>
+<section class="mb-6">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="text-base font-bold text-[#0F2544]">Wall of Fame</h3>
+    <a href="/feed" class="text-xs font-semibold text-[#1B3B6F] hover:underline">View social feed →</a>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <% wallOfFame.forEach((item) => { %>
+      <div class="rnr-card-gold p-4">
+        <div class="flex items-center gap-2.5">
+          <span class="rnr-avatar rnr-avatar-gold w-9 h-9 text-xs"><%= makeInitials(item.actor ? item.actor.fullName : item.title) %></span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-[#0F2544] truncate"><%= item.actor ? item.actor.fullName : 'Team Stanley' %></div>
+            <div class="text-[11px] text-[#93680C] font-semibold truncate"><%= item.title %></div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-600 mt-2.5 line-clamp-2"><%= item.body %></p>
       </div>
     <% }) %>
   </div>
-</div>
+</section>
+<% } %>
 
+<!-- Recent Nominations with Status Timeline -->
+<section class="rnr-card overflow-hidden">
+  <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+    <h3 class="text-base font-bold text-[#0F2544]">My Recent Nominations</h3>
+    <a href="/manager/team" class="text-xs font-semibold text-[#1B3B6F] hover:underline">View full team history →</a>
+  </div>
+  <% if (!recentNominations || recentNominations.length === 0) { %>
+    <div class="p-8 text-center text-sm text-slate-500">
+      No nominations yet. <a href="/manager/nominate" class="text-[#1B3B6F] font-semibold underline">Nominate your first colleague</a>.
+    </div>
+  <% } else { %>
+    <div class="divide-y divide-slate-100">
+      <% recentNominations.forEach((n) => { %>
+        <%
+          const isApproved = n.status === 'APPROVED' || n.status === 'AUTO_APPROVED';
+          const isRejected = n.status === 'REJECTED';
+          const isPending = n.status === 'PENDING_APPROVAL';
+          const badgeCls = isApproved ? 'rnr-badge-approved' : isRejected ? 'rnr-badge-rejected' : 'rnr-badge-pending';
+        %>
+        <div class="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition">
+          <div class="min-w-0 lg:w-5/12">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-[#0F2544]"><%= n.award.title %></span>
+              <span class="rnr-badge <%= badgeCls %>"><%= n.status.replace('_', ' ') %></span>
+            </div>
+            <div class="text-xs text-slate-500 mt-1">
+              Recipient: <strong class="text-slate-700"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong> •
+              <span class="font-bold text-[#93680C] tabular-nums"><%= n.totalPts.toLocaleString('en-IN') %> pts</span>
+            </div>
+          </div>
+
+          <!-- Status Timeline -->
+          <div class="lg:w-6/12">
+            <div class="rnr-timeline" aria-label="Nomination status timeline">
+              <div class="rnr-timeline-step is-done">
+                <span class="rnr-timeline-dot">✓</span>
+                <span>Submitted</span>
+              </div>
+              <div class="rnr-timeline-line <%= isPending ? '' : isRejected ? 'is-rejected' : 'is-done' %>"></div>
+              <div class="rnr-timeline-step <%= isPending ? 'is-current' : isRejected ? 'is-rejected' : 'is-done' %>">
+                <span class="rnr-timeline-dot"><%= isPending ? '•' : isRejected ? '×' : '✓' %></span>
+                <span><%= n.status === 'AUTO_APPROVED' ? 'Auto' : 'Review' %></span>
+              </div>
+              <div class="rnr-timeline-line <%= isApproved ? 'is-done' : isRejected ? 'is-rejected' : '' %>"></div>
+              <div class="rnr-timeline-step <%= isApproved ? 'is-done' : isRejected ? 'is-rejected' : '' %>">
+                <span class="rnr-timeline-dot"><%= isApproved ? '✓' : isRejected ? '×' : '' %></span>
+                <span><%= isRejected ? 'Rejected' : 'Approved' %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+</section>
+
+<script>
+  function toggleReject(id, show) {
+    document.getElementById(`reject-box-${id}`).classList.toggle('hidden', !show);
+    document.getElementById(`approval-actions-${id}`).classList.toggle('hidden', show);
+    if (show) document.getElementById(`reject-reason-${id}`).focus();
+  }
+
+  async function submitDecision(id, decision) {
+    let comment = '';
+    if (decision === 'REJECT') {
+      const input = document.getElementById(`reject-reason-${id}`);
+      comment = input.value.trim();
+      clearFieldError(input);
+      if (!comment) {
+        setFieldError(input, 'Please add a short reason before rejecting.');
+        return;
+      }
+    }
+    try {
+      await apiFetch(`/api/v1/nominations/${id}/decision`, {
+        method: 'POST',
+        body: JSON.stringify({ decision, comment: comment || 'Approved from Manager Home' }),
+      });
+      if (decision === 'APPROVE') {
+        flagCelebration('Nomination approved! Points credited.');
+      } else {
+        showToast('Nomination rejected and budget released.', 'info');
+      }
+      window.location.reload();
+    } catch (e) {
+      showToast(e.message, 'error');
+    }
+  }
+</script>
 <%- include('../partials/footer') %>

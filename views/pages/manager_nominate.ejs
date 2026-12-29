@@ -1,53 +1,65 @@
 <%- include('../partials/header') %>
-<div class="max-w-3xl bg-white rounded-2xl border border-slate-200 p-6">
-  <div class="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b">
+<div class="max-w-3xl mx-auto">
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h2 class="font-semibold text-slate-900">Nominate Employee or Team</h2>
-      <p class="text-xs text-slate-500">Available Budget (<%= fy %>): <strong class="text-emerald-700"><%= budget ? budget.remainingPts.toLocaleString('en-IN') : 0 %> pts</strong> <%= budget && budget.isFrozen ? '(FROZEN)' : '' %></p>
+      <h2 class="text-xl font-extrabold text-[#0F2544]">Nominate an Employee or Team</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Recognise outstanding impact aligned to Stanley values.</p>
+    </div>
+    <div class="px-4 py-2 rounded-xl bg-[#FEF9EB] border border-[#F4DFA0] text-xs">
+      <span class="text-[#714E09]">Available Budget (<%= fy %>):</span>
+      <strong class="text-[#0F2544] tabular-nums ml-1"><%= budget ? budget.remainingPts.toLocaleString('en-IN') : 0 %> pts</strong>
+      <% if (budget && budget.isFrozen) { %><span class="rnr-badge rnr-badge-rejected ml-1">FROZEN</span><% } %>
     </div>
   </div>
 
-  <form onsubmit="submitNomination(event)" class="space-y-4 text-sm">
+  <form onsubmit="submitNomination(event)" novalidate class="rnr-card p-6 sm:p-7 space-y-5 text-sm">
     <div>
-      <label class="block text-xs font-medium text-slate-600 mb-1">Select Award</label>
-      <select id="nom-award" required onchange="updatePreview()" class="w-full border rounded-lg px-3 py-2">
+      <label for="nom-award" class="block text-xs font-bold text-[#0F2544] uppercase tracking-wider mb-1.5">Select Award</label>
+      <select id="nom-award" required onchange="updatePreview()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-sm">
         <% awards.forEach(a => { %>
           <option value="<%= a.id %>" data-pts="<%= a.pointsValue %>" data-appr="<%= a.approvalRequired %>" data-val="<%= a.valueTag || 'Excellence' %>">
-            <%= a.title %> — <%= a.pointsValue %> pts (<%= a.approvalRequired ? 'Approval Required' : 'Auto-Approved' %>) [<%= a.scope %>]
+            <%= a.title %> — <%= a.pointsValue.toLocaleString('en-IN') %> pts (<%= a.approvalRequired ? 'Approval Required' : 'Auto-Approved' %>) [<%= a.scope %>]
           </option>
         <% }) %>
       </select>
     </div>
 
     <div>
-      <label class="block text-xs font-medium text-slate-600 mb-1">Select Recipient(s) (Ctrl/Cmd + click for Team)</label>
-      <select id="nom-recipients" multiple required size="6" onchange="updatePreview()" class="w-full border rounded-lg px-3 py-2">
+      <label for="nom-recipients" class="block text-xs font-bold text-[#0F2544] uppercase tracking-wider mb-1.5">Select Recipient(s) <span class="text-slate-400 font-normal normal-case">(Ctrl/Cmd + click for multiple)</span></label>
+      <select id="nom-recipients" multiple required size="6" onchange="updatePreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white text-sm">
         <% employees.forEach(e => { %>
-          <option value="<%= e.id %>"><%= e.fullName %> (<%= e.empCode %>) — <%= e.department ? e.department.name : '' %></option>
+          <option value="<%= e.id %>" class="py-1"><%= e.fullName %> (<%= e.empCode %>) — <%= e.department ? e.department.name : 'General' %></option>
         <% }) %>
       </select>
     </div>
 
     <div>
-      <div class="flex items-center justify-between mb-1">
-        <label class="text-xs font-medium text-slate-600">Citation Note</label>
-        <button type="button" onclick="polishWithAi()" class="text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium hover:bg-indigo-100">✨ Polish with AI Co-Writer</button>
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <label for="nom-citation" class="text-xs font-bold text-[#0F2544] uppercase tracking-wider">Citation Note</label>
+        <button type="button" onclick="polishWithAi()" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[#FEF9EB] text-[#93680C] border border-[#F4DFA0] font-semibold hover:bg-[#FBF1D0] transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+          Polish with AI Co-Writer
+        </button>
       </div>
-      <textarea id="nom-citation" rows="4" required placeholder="Describe the achievement and impact…" class="w-full border rounded-lg p-3 text-sm"></textarea>
+      <textarea id="nom-citation" rows="4" required placeholder="Describe the specific achievement, impact, and how it lived our values…" class="w-full border border-slate-300 rounded-xl p-3.5 text-sm bg-white"></textarea>
       <input type="hidden" id="nom-ai" value="false" />
-      <p id="ai-note" class="hidden text-[11px] text-indigo-600 mt-1">AI draft applied — please review and edit before submitting.</p>
+      <p id="ai-note" class="hidden text-xs text-[#1B3B6F] font-medium mt-1.5">AI draft applied — please review and personalise before submitting.</p>
     </div>
 
-    <div id="budget-preview" class="p-3 rounded-xl bg-slate-50 border text-xs text-slate-700">
-      Select recipients to preview budget impact.
+    <div id="budget-preview" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+      Select one or more recipients to preview the budget impact.
     </div>
 
-    <button type="submit" class="px-5 py-2.5 rounded-lg bg-brand-700 text-white font-semibold hover:bg-brand-800">Submit Nomination</button>
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+      <a href="/manager/dashboard" class="btn-secondary text-xs">Cancel</a>
+      <button type="submit" id="btn-nom-submit" class="btn-gold">Submit Nomination</button>
+    </div>
   </form>
 </div>
 
 <script>
   const availablePts = <%= budget ? budget.remainingPts : 0 %>;
+
   function updatePreview() {
     const awd = document.getElementById('nom-award').selectedOptions[0];
     const count = document.getElementById('nom-recipients').selectedOptions.length;
@@ -56,37 +68,75 @@
     const needsAppr = awd.dataset.appr === 'true';
     const el = document.getElementById('budget-preview');
     const enough = total <= availablePts;
-    el.innerHTML = `Recipients: <strong>${count}</strong> × <strong>${ptsEach} pts</strong> = <strong class="${enough ? 'text-emerald-700' : 'text-rose-600'}">${total} pts</strong>. Mode: <strong>${needsAppr ? 'COMMITTED (Pending Approval)' : 'AUTO-APPROVED (Instant Credit)'}</strong>. ${!enough ? '<span class="text-rose-600 font-semibold">Insufficient budget!</span>' : ''}`;
+    if (!count) {
+      el.innerHTML = 'Select one or more recipients to preview the budget impact.';
+      return;
+    }
+    el.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span>Recipients: <strong>${count}</strong> × <strong class="tabular-nums">${ptsEach.toLocaleString('en-IN')} pts</strong> = <strong class="tabular-nums ${enough ? 'text-emerald-700' : 'text-[#B91C1C]'}">${total.toLocaleString('en-IN')} pts</strong></span>
+        <span class="rnr-badge ${needsAppr ? 'rnr-badge-pending' : 'rnr-badge-approved'}">${needsAppr ? 'COMMITTED (Pending Approval)' : 'AUTO-APPROVED (Instant Credit)'}</span>
+      </div>
+      ${!enough ? '<div class="text-[#B91C1C] font-semibold mt-1.5">Insufficient remaining budget for this nomination.</div>' : ''}
+    `;
   }
+
   async function polishWithAi() {
+    const citation = document.getElementById('nom-citation');
+    clearFieldError(citation);
+    if (!citation.value.trim()) {
+      setFieldError(citation, 'Add a brief bullet or draft first so the AI Co-Writer can polish it.');
+      return;
+    }
     const awd = document.getElementById('nom-award').selectedOptions[0];
     try {
       const res = await apiFetch('/api/v1/ai/rewrite-citation', {
         method: 'POST',
-        body: JSON.stringify({ text: document.getElementById('nom-citation').value, valueTag: awd.dataset.val }),
+        body: JSON.stringify({ text: citation.value, valueTag: awd.dataset.val }),
       });
-      document.getElementById('nom-citation').value = res.rewritten;
+      citation.value = res.rewritten;
       document.getElementById('nom-ai').value = 'true';
       document.getElementById('ai-note').classList.remove('hidden');
-      showToast('Citation polished — please review before submitting');
+      showToast('Citation polished — please review before submitting.', 'info');
     } catch (err) { showToast(err.message, 'error'); }
   }
+
   async function submitNomination(e) {
     e.preventDefault();
-    const recipientIds = [...document.getElementById('nom-recipients').selectedOptions].map(o => o.value);
+    const recEl = document.getElementById('nom-recipients');
+    const citEl = document.getElementById('nom-citation');
+    const btn = document.getElementById('btn-nom-submit');
+    clearFieldError(recEl);
+    clearFieldError(citEl);
+
+    const recipientIds = [...recEl.selectedOptions].map(o => o.value);
+    const citationText = citEl.value.trim();
+    if (!recipientIds.length) {
+      setFieldError(recEl, 'Please select at least one recipient.');
+      return;
+    }
+    if (citationText.length < 10) {
+      setFieldError(citEl, 'Please write a citation of at least 10 characters.');
+      return;
+    }
+
+    btn.disabled = true;
     try {
       const res = await apiFetch('/api/v1/nominations', {
         method: 'POST',
         body: JSON.stringify({
           awardId: document.getElementById('nom-award').value,
           recipientIds,
-          citationText: document.getElementById('nom-citation').value,
+          citationText,
           aiAssisted: document.getElementById('nom-ai').value === 'true',
         }),
       });
-      showToast(`Nomination submitted! Status: ${res.data.status}`);
-      setTimeout(() => window.location.href = '/manager/team', 700);
-    } catch (err) { showToast(err.message, 'error'); }
+      flagCelebration(`Nomination submitted! Status: ${res.data.status.replace('_', ' ')}`);
+      window.location.href = '/manager/team';
+    } catch (err) {
+      showToast(err.message, 'error');
+      btn.disabled = false;
+    }
   }
 </script>
 <%- include('../partials/footer') %>

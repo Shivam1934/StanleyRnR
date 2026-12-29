@@ -1,120 +1,673 @@
 <%- include('../partials/header') %>
-<div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900">
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8">
-    <div class="flex items-center gap-3 mb-6">
-      <div class="w-11 h-11 rounded-xl bg-brand-700 flex items-center justify-center text-white text-xl font-bold">S</div>
+<div class="min-h-screen grid lg:grid-cols-12 bg-white">
+  <!-- Left Celebratory Brand Panel -->
+  <section class="lg:col-span-6 xl:col-span-7 relative overflow-hidden bg-gradient-to-br from-[#081529] via-[#0F2544] to-[#1B3B6F] text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between">
+    <!-- Decorative subtle gold glow -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full" style="background: radial-gradient(circle, rgba(226,177,60,0.22) 0%, rgba(226,177,60,0) 70%);"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full" style="background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 70%);"></div>
+
+    <!-- Top Brand Mark -->
+    <div class="relative z-10 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#E2B13C] to-[#B38112] text-[#0F2544] flex items-center justify-center shadow-lg">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+      </div>
       <div>
-        <h1 class="text-2xl font-bold text-slate-900">Stanley RnR</h1>
-        <p class="text-xs text-slate-500">Single-Client Rewards & Recognition</p>
+        <div class="text-lg font-extrabold tracking-tight leading-none">Stanley RnR</div>
+        <div class="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E2B13C] mt-1">Rewards &amp; Recognition</div>
       </div>
     </div>
 
-    <% if (reason === 'auth_required') { %>
-      <div class="mb-4 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs">
-        Your session expired or you need to sign in to continue.
+    <!-- Headline + Custom Award SVG Illustration -->
+    <div class="relative z-10 my-10 lg:my-0 max-w-xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-[#FDE68A] mb-6">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#E2B13C]"></span>
+        Stanley Employee Recognition Program
       </div>
-    <% } %>
+      <h1 class="text-3xl sm:text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.12] text-white">
+        Great work deserves to be <span class="text-[#E2B13C]">seen</span>.
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">
+        Celebrate colleagues, approve team awards with clear budget control, and redeem meaningful rewards — all in one trusted place.
+      </p>
 
-    <!-- Tabs -->
-    <div class="flex border-b border-slate-200 mb-5 text-sm font-medium">
-      <button type="button" id="tab-sso" onclick="showTab('sso')" class="flex-1 pb-2.5 border-b-2 border-brand-700 text-brand-700">Corporate SSO</button>
-      <button type="button" id="tab-otp" onclick="showTab('otp')" class="flex-1 pb-2.5 border-b-2 border-transparent text-slate-500">Mobile OTP</button>
-    </div>
+      <!-- 3 Short Benefits -->
+      <ul class="mt-8 space-y-3.5 text-sm text-slate-200">
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 w-6 h-6 rounded-lg bg-[#E2B13C]/20 text-[#FDE68A] flex items-center justify-center flex-shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+          <span><strong class="text-white font-semibold">Instant peer kudos &amp; awards</strong> that spotlight living our values every day.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 w-6 h-6 rounded-lg bg-[#E2B13C]/20 text-[#FDE68A] flex items-center justify-center flex-shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+          <span><strong class="text-white font-semibold">Transparent FY budgets</strong> with ledger-backed approvals and audit trails.</span>
+        </li>
+        <li class="flex items-start gap-3">
+          <span class="mt-0.5 w-6 h-6 rounded-lg bg-[#E2B13C]/20 text-[#FDE68A] flex items-center justify-center flex-shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+          <span><strong class="text-white font-semibold">Curated rewards store</strong> with instant e-vouchers and tax-ready tracking.</span>
+        </li>
+      </ul>
 
-    <!-- SSO Panel -->
-    <div id="panel-sso" class="space-y-4">
-      <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Corporate Email</label>
-        <input id="sso-email" type="email" value="hr@stanley.com" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-brand-600 outline-none" />
-      </div>
-      <button onclick="loginSso()" class="w-full py-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm transition">
-        Sign in with Stanley SSO (Mock Entra ID)
-      </button>
-      <% if (enableDemoSwitcher) { %>
-        <div class="pt-3 border-t border-slate-100">
-          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Quick Demo Personas (Local Only)</div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <button onclick="demoQuick('hr@stanley.com')" class="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
-              <div class="font-semibold">HR Admin</div>
-              <div class="text-slate-500">hr@stanley.com</div>
-            </button>
-            <button onclick="demoQuick('mgr1@stanley.com')" class="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
-              <div class="font-semibold">L1 Manager</div>
-              <div class="text-slate-500">mgr1@stanley.com</div>
-            </button>
-            <button onclick="demoQuick('dir@stanley.com')" class="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
-              <div class="font-semibold">L2 Approver</div>
-              <div class="text-slate-500">dir@stanley.com</div>
-            </button>
-            <button onclick="demoQuick('employee@stanley.com')" class="px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
-              <div class="font-semibold">Employee</div>
-              <div class="text-slate-500">employee@stanley.com</div>
-            </button>
-            <button onclick="demoQuick('finance@stanley.com')" class="col-span-2 px-2.5 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
-              <div class="font-semibold">Finance / Auditor</div>
-              <div class="text-slate-500">finance@stanley.com (Read & Export Only)</div>
-            </button>
-          </div>
+      <!-- Inline Award Illustration (Zero external assets) -->
+      <div class="hidden sm:flex items-center gap-6 mt-10 pt-8 border-t border-white/10">
+        <svg class="w-24 h-24 flex-shrink-0" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="url(#glow)" opacity="0.28"/>
+          <path d="M38 30h44v24c0 12.15-9.85 22-22 22s-22-9.85-22-22V30z" fill="url(#goldGrad)"/>
+          <path d="M38 36H26c0 12 6 19 14 20" stroke="#E2B13C" stroke-width="5" stroke-linecap="round"/>
+          <path d="M82 36h12c0 12-6 19-14 20" stroke="#E2B13C" stroke-width="5" stroke-linecap="round"/>
+          <rect x="54" y="75" width="12" height="14" rx="2" fill="#C8941A"/>
+          <rect x="40" y="88" width="40" height="10" rx="5" fill="#E2B13C"/>
+          <path d="M60 40l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L60 40z" fill="#0F2544"/>
+          <circle cx="24" cy="24" r="3" fill="#FDE68A"/>
+          <circle cx="96" cy="26" r="2.5" fill="#FDE68A"/>
+          <circle cx="92" cy="76" r="2" fill="#E2B13C"/>
+          <defs>
+            <linearGradient id="goldGrad" x1="38" y1="30" x2="82" y2="76" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FDE68A"/>
+              <stop offset="0.55" stop-color="#E2B13C"/>
+              <stop offset="1" stop-color="#B38112"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(60 60) rotate(90) scale(52)">
+              <stop stop-color="#E2B13C"/>
+              <stop offset="1" stop-color="#E2B13C" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+        </svg>
+        <div class="text-xs text-slate-300 space-y-1">
+          <div class="text-[#FDE68A] font-bold uppercase tracking-wider">FY Apr–Mar (IST)</div>
+          <div class="text-white font-semibold text-sm">Built for teams across India</div>
+          <p class="text-slate-400">SSO &amp; Mobile OTP access for corporate and frontline colleagues.</p>
         </div>
-      <% } %>
+      </div>
     </div>
 
-    <!-- OTP Panel -->
-    <div id="panel-otp" class="space-y-4 hidden">
-      <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">Registered Mobile Number</label>
-        <input id="otp-mobile" type="text" value="9800000101" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-      </div>
-      <button type="button" onclick="requestOtp()" class="w-full py-2 rounded-lg border border-brand-700 text-brand-700 hover:bg-brand-50 text-sm font-medium">
-        Send OTP
-      </button>
-      <div>
-        <label class="block text-xs font-medium text-slate-600 mb-1">OTP Code (Demo: 123456)</label>
-        <input id="otp-code" type="text" placeholder="123456" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
-      </div>
-      <button type="button" onclick="verifyOtp()" class="w-full py-2.5 rounded-lg bg-brand-700 hover:bg-brand-800 text-white font-semibold text-sm">
-        Verify OTP & Sign In
-      </button>
+    <div class="relative z-10 text-xs text-slate-400">
+      © <%= new Date().getFullYear() %> Stanley • Internal Rewards &amp; Recognition Portal
     </div>
+  </section>
 
-    <div class="mt-6 text-center text-xs text-slate-400">
-      Need help signing in? Contact HR Helpdesk • FY Apr–Mar (IST)
+  <!-- Right Sign-In Panel -->
+  <style>
+    .login-right-bg {
+      position: relative;
+      background-color: #FAF8F4;
+      background-image:
+        radial-gradient(circle at 92% 8%, rgba(226, 177, 60, 0.16) 0%, rgba(226, 177, 60, 0) 42%),
+        radial-gradient(circle at 8% 92%, rgba(15, 37, 68, 0.11) 0%, rgba(15, 37, 68, 0) 44%),
+        url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 18l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2L22 18z' fill='%23C8941A' fill-opacity='0.14'/%3E%3Ccircle cx='88' cy='28' r='1.8' fill='%230F2544' fill-opacity='0.09'/%3E%3Crect x='64' y='78' width='5' height='2.2' rx='1.1' transform='rotate(-28 64 78)' fill='%23C8941A' fill-opacity='0.15'/%3E%3Ccircle cx='18' cy='92' r='1.5' fill='%23C8941A' fill-opacity='0.14'/%3E%3Cpath d='M98 94l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1 1-2.2z' fill='%230F2544' fill-opacity='0.08'/%3E%3Crect x='42' y='44' width='4.5' height='2' rx='1' transform='rotate(35 42 44)' fill='%230F2544' fill-opacity='0.07'/%3E%3C/svg%3E");
+    }
+
+    .login-card {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 1px solid rgba(15, 37, 68, 0.08);
+      box-shadow:
+        0 20px 50px rgba(15, 37, 68, 0.09),
+        0 6px 18px rgba(15, 37, 68, 0.05),
+        0 1px 2px rgba(15, 37, 68, 0.04);
+      overflow: hidden;
+    }
+
+    .login-card-topbar {
+      height: 4px;
+      width: 100%;
+      background: linear-gradient(90deg, #93680C 0%, #E2B13C 45%, #F4DFA0 65%, #C8941A 100%);
+    }
+
+    /* Entrance animations */
+    @keyframes loginCardIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes loginStaggerIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .login-card-enter {
+      animation: loginCardIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .login-stagger {
+      opacity: 0;
+      animation: loginStaggerIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .login-stagger-1 { animation-delay: 0.08s; }
+    .login-stagger-2 { animation-delay: 0.15s; }
+    .login-stagger-3 { animation-delay: 0.22s; }
+    .login-stagger-4 { animation-delay: 0.29s; }
+    .login-stagger-5 { animation-delay: 0.36s; }
+
+    /* Sliding tab indicator */
+    .login-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 12px;
+      background: #F1F3F6;
+      border: 1px solid #E2E6EC;
+    }
+    .login-tab-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      background: #FFFFFF;
+      border-radius: 9px;
+      box-shadow: 0 2px 6px rgba(15, 37, 68, 0.09);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .login-tabs[data-active="otp"] .login-tab-indicator {
+      transform: translateX(100%);
+    }
+    .login-tab-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.5625rem 0.75rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-radius: 9px;
+      color: #475569;
+      transition: color 0.2s ease;
+    }
+    .login-tab-btn[aria-selected="true"] {
+      color: #0F2544;
+    }
+
+    /* Gold focus ring input */
+    .login-input:focus {
+      outline: none;
+      border-color: #C8941A !important;
+      box-shadow: 0 0 0 3px rgba(200, 148, 26, 0.2);
+    }
+
+    /* Navy gradient button with gold shine sweep */
+    .login-submit-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.78rem 1.25rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: linear-gradient(135deg, #0F2544 0%, #1B3B6F 60%, #234982 100%);
+      box-shadow: 0 8px 20px rgba(15, 37, 68, 0.22);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .login-submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 75%;
+      height: 100%;
+      background: linear-gradient(
+        110deg,
+        rgba(226, 177, 60, 0) 0%,
+        rgba(244, 223, 160, 0.35) 50%,
+        rgba(226, 177, 60, 0) 100%
+      );
+      transform: skewX(-20deg);
+      pointer-events: none;
+    }
+    .login-submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(15, 37, 68, 0.28);
+    }
+    .login-submit-btn:hover:not(:disabled)::before {
+      animation: goldSweep 0.7s ease forwards;
+    }
+    .login-submit-btn:hover:not(:disabled) .login-btn-arrow {
+      transform: translateX(4px);
+    }
+    .login-btn-arrow {
+      transition: transform 0.18s ease;
+    }
+    .login-submit-btn:disabled {
+      opacity: 0.88;
+      cursor: wait;
+    }
+    @keyframes goldSweep {
+      0%   { left: -120%; }
+      100% { left: 140%; }
+    }
+
+    /* OTP digit box */
+    .otp-digit {
+      width: 100%;
+      height: 46px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F2544;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .otp-digit:focus {
+      outline: none;
+      border-color: #C8941A;
+      box-shadow: 0 0 0 3px rgba(200, 148, 26, 0.22);
+      background: #FEF9EB;
+    }
+
+    /* Spinner */
+    @keyframes loginSpin {
+      to { transform: rotate(360deg); }
+    }
+    .login-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2.2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FDE68A;
+      border-radius: 9999px;
+      animation: loginSpin 0.65s linear infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .login-card-enter,
+      .login-stagger,
+      .login-submit-btn::before,
+      .login-spinner {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .login-tab-indicator,
+      .login-btn-arrow,
+      .login-submit-btn {
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <section class="lg:col-span-6 xl:col-span-5 login-right-bg flex items-center justify-center p-5 sm:p-10 lg:p-12 overflow-hidden">
+    <div class="login-card login-card-enter">
+      <div class="login-card-topbar" aria-hidden="true"></div>
+
+      <div class="p-7 sm:p-9">
+        <!-- Header -->
+        <div class="login-stagger login-stagger-1 mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FEF9EB] to-[#FBF1D0] border border-[#F4DFA0] flex items-center justify-center text-[#B38112] shadow-xs mb-4">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2l2.45 5.15L20 7.95l-4.05 3.9.98 5.65L12 14.8l-4.93 2.7.98-5.65L4 7.95l5.55-.8L12 2z"/>
+            </svg>
+          </div>
+          <h2 class="text-2xl sm:text-[26px] font-extrabold text-[#0F2544] tracking-tight leading-tight">
+            Welcome back <span aria-hidden="true">👋</span>
+          </h2>
+          <p class="text-sm text-slate-600 mt-1.5">Sign in to celebrate your team’s wins.</p>
+        </div>
+
+        <% if (reason === 'auth_required') { %>
+          <div role="alert" class="login-stagger login-stagger-2 mb-5 px-4 py-3 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs font-medium flex items-center gap-2">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <span>Your session expired. Please sign in to continue.</span>
+          </div>
+        <% } %>
+
+        <!-- Sliding Animated Tabs -->
+        <div role="tablist" aria-label="Sign in method" id="login-tabs" data-active="sso" class="login-tabs login-stagger login-stagger-2 mb-6">
+          <div class="login-tab-indicator" aria-hidden="true"></div>
+          <button type="button" role="tab" aria-selected="true" aria-controls="panel-sso" id="tab-sso" onclick="showTab('sso')" class="login-tab-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            <span>Corporate SSO</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="panel-otp" id="tab-otp" onclick="showTab('otp')" class="login-tab-btn">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            <span>Mobile OTP</span>
+          </button>
+        </div>
+
+        <!-- SSO Panel -->
+        <form id="panel-sso" role="tabpanel" aria-labelledby="tab-sso" class="space-y-4 login-stagger login-stagger-3" onsubmit="event.preventDefault(); loginSso();" novalidate>
+          <div>
+            <label for="sso-email" class="block text-xs font-semibold text-slate-700 mb-1.5">Corporate Email</label>
+            <div class="relative">
+              <span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </span>
+              <input id="sso-email" type="email" autocomplete="email" placeholder="you@stanley.com" value="hr@stanley.com"
+                class="login-input w-full border border-slate-300 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-slate-900 bg-white transition" />
+            </div>
+          </div>
+
+          <button type="submit" id="btn-sso-submit" class="login-submit-btn">
+            <span class="login-btn-label">Continue with Corporate SSO</span>
+            <svg class="w-4 h-4 login-btn-arrow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </form>
+
+        <!-- OTP Panel -->
+        <form id="panel-otp" role="tabpanel" aria-labelledby="tab-otp" class="space-y-4 hidden" onsubmit="event.preventDefault(); verifyOtp();" novalidate>
+          <div>
+            <label for="otp-mobile" class="block text-xs font-semibold text-slate-700 mb-1.5">Registered Mobile Number</label>
+            <div class="flex gap-2">
+              <div class="relative flex-1 flex">
+                <span class="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 text-xs font-bold text-[#0F2544] select-none">+91</span>
+                <input id="otp-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="9800000101" value="9800000101"
+                  class="login-input flex-1 min-w-0 border border-slate-300 rounded-r-xl px-3 py-2.5 text-sm text-slate-900 bg-white tabular-nums transition" />
+              </div>
+              <button type="button" id="btn-send-otp" onclick="requestOtp()" class="btn-secondary whitespace-nowrap px-3.5 text-xs">
+                Send OTP
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="otp-d-0" class="block text-xs font-semibold text-slate-700">6-Digit Verification Code</label>
+              <button type="button" id="btn-resend-otp" onclick="requestOtp()" class="hidden text-[11px] font-semibold text-[#1B3B6F] hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"></button>
+            </div>
+            <div class="grid grid-cols-6 gap-2" id="otp-digit-group" aria-label="6-digit OTP input">
+              <input id="otp-d-0" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Digit 1" class="otp-digit" />
+              <input id="otp-d-1" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 2" class="otp-digit" />
+              <input id="otp-d-2" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 3" class="otp-digit" />
+              <input id="otp-d-3" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 4" class="otp-digit" />
+              <input id="otp-d-4" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 5" class="otp-digit" />
+              <input id="otp-d-5" type="text" inputmode="numeric" maxlength="1" aria-label="Digit 6" class="otp-digit" />
+            </div>
+            <input id="otp-code" type="hidden" value="" />
+            <div id="otp-error-msg" class="rnr-field-error hidden"></div>
+          </div>
+
+          <button type="submit" id="btn-otp-submit" class="login-submit-btn">
+            <span class="login-btn-label">Verify &amp; Sign In</span>
+            <svg class="w-4 h-4 login-btn-arrow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </button>
+        </form>
+
+        <!-- Trust Line -->
+        <div class="login-stagger login-stagger-4 mt-4 flex items-center justify-center gap-1.5 text-xs font-medium text-slate-600">
+          <svg class="w-3.5 h-3.5 text-[#047857]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          <span>Secure corporate sign-in</span>
+        </div>
+
+        <!-- Collapsed Demo Access Panel -->
+        <% if (enableDemoSwitcher) { %>
+          <details class="login-stagger login-stagger-5 mt-5 rounded-xl border border-[#F4DFA0] bg-[#FEF9EB]/80 group">
+            <summary class="cursor-pointer select-none px-4 py-2.5 text-xs font-bold text-[#714E09] flex items-center justify-between list-none">
+              <span class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-[#C8941A]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+                Demo access
+              </span>
+              <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </summary>
+            <div class="px-3.5 pb-3.5 pt-2 border-t border-[#F4DFA0]/80 space-y-2">
+              <p class="text-[11px] text-[#714E09]">
+                Pick a role to fill email. Demo OTP:
+                <code class="font-bold px-1.5 py-0.5 rounded bg-white border border-[#F4DFA0] tabular-nums">123456</code>
+              </p>
+              <div class="space-y-1.5 text-xs">
+                <button type="button" onclick="fillDemo('hr@stanley.com')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-[#F4DFA0] hover:border-[#C8941A] hover:shadow-xs text-left transition">
+                  <span class="w-7 h-7 rounded-lg bg-[#0F2544] text-[#FDE68A] flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-[#0F2544] leading-tight">HR Admin</span>
+                    <span class="block text-[11px] text-slate-600 truncate">Budgets, awards, policies &amp; reports</span>
+                  </span>
+                </button>
+                <button type="button" onclick="fillDemo('mgr1@stanley.com')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-[#F4DFA0] hover:border-[#C8941A] hover:shadow-xs text-left transition">
+                  <span class="w-7 h-7 rounded-lg bg-[#1B3B6F] text-white flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-[#0F2544] leading-tight">L1 Manager</span>
+                    <span class="block text-[11px] text-slate-600 truncate">Nominate team members &amp; track budget</span>
+                  </span>
+                </button>
+                <button type="button" onclick="fillDemo('dir@stanley.com')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-[#F4DFA0] hover:border-[#C8941A] hover:shadow-xs text-left transition">
+                  <span class="w-7 h-7 rounded-lg bg-[#FEF9EB] border border-[#F4DFA0] text-[#93680C] flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-[#0F2544] leading-tight">L2 Approver</span>
+                    <span class="block text-[11px] text-slate-600 truncate">Review &amp; approve pending nominations</span>
+                  </span>
+                </button>
+                <button type="button" onclick="fillDemo('employee@stanley.com')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-[#F4DFA0] hover:border-[#C8941A] hover:shadow-xs text-left transition">
+                  <span class="w-7 h-7 rounded-lg bg-[#ECFDF5] text-[#047857] flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-[#0F2544] leading-tight">Employee</span>
+                    <span class="block text-[11px] text-slate-600 truncate">Wall of Fame, peer kudos &amp; rewards</span>
+                  </span>
+                </button>
+                <button type="button" onclick="fillDemo('finance@stanley.com')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg bg-white border border-[#F4DFA0] hover:border-[#C8941A] hover:shadow-xs text-left transition">
+                  <span class="w-7 h-7 rounded-lg bg-[#F2F5FA] text-[#1B3B6F] flex items-center justify-center flex-shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block font-bold text-[#0F2544] leading-tight">Finance / Auditor</span>
+                    <span class="block text-[11px] text-slate-600 truncate">Read-only spend, tax &amp; audit exports</span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </details>
+        <% } %>
+
+        <p class="mt-6 text-center text-xs font-medium text-slate-600">
+          Need help signing in? Contact <span class="font-semibold text-[#0F2544]">HR Helpdesk</span> • FY Apr–Mar (IST)
+        </p>
+      </div>
     </div>
-  </div>
+  </section>
 </div>
 
 <script>
+  let otpCooldownTimer = null;
+  let otpCooldownLeft = 0;
+
   function showTab(tab) {
-    document.getElementById('panel-sso').classList.toggle('hidden', tab !== 'sso');
-    document.getElementById('panel-otp').classList.toggle('hidden', tab !== 'otp');
-    document.getElementById('tab-sso').className = tab === 'sso' ? 'flex-1 pb-2.5 border-b-2 border-brand-700 text-brand-700' : 'flex-1 pb-2.5 border-b-2 border-transparent text-slate-500';
-    document.getElementById('tab-otp').className = tab === 'otp' ? 'flex-1 pb-2.5 border-b-2 border-brand-700 text-brand-700' : 'flex-1 pb-2.5 border-b-2 border-transparent text-slate-500';
+    const isSso = tab === 'sso';
+    document.getElementById('login-tabs').setAttribute('data-active', isSso ? 'sso' : 'otp');
+    document.getElementById('panel-sso').classList.toggle('hidden', !isSso);
+    document.getElementById('panel-otp').classList.toggle('hidden', isSso);
+
+    document.getElementById('tab-sso').setAttribute('aria-selected', String(isSso));
+    document.getElementById('tab-otp').setAttribute('aria-selected', String(!isSso));
   }
+
+  function setBtnState(btn, state, labelText) {
+    if (!btn) return;
+    if (state === 'loading') {
+      btn.disabled = true;
+      btn.innerHTML = `<span class="login-spinner" aria-hidden="true"></span><span>${labelText}</span>`;
+    } else if (state === 'success') {
+      btn.disabled = true;
+      btn.style.background = 'linear-gradient(135deg, #047857 0%, #059669 100%)';
+      btn.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg><span>${labelText}</span>`;
+    } else {
+      btn.disabled = false;
+      btn.style.background = '';
+      btn.innerHTML = `<span class="login-btn-label">${labelText}</span><svg class="w-4 h-4 login-btn-arrow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>`;
+    }
+  }
+
+  /* ---------- OTP 6-Digit Box Behavior ---------- */
+  const otpDigits = Array.from({ length: 6 }, (_, i) => document.getElementById(`otp-d-${i}`));
+  function syncOtpHidden() {
+    document.getElementById('otp-code').value = otpDigits.map((el) => el.value).join('');
+  }
+  function setOtpError(msg) {
+    const el = document.getElementById('otp-error-msg');
+    if (!msg) {
+      el.textContent = '';
+      el.classList.add('hidden');
+      otpDigits.forEach((d) => d.classList.remove('rnr-input-invalid'));
+    } else {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      otpDigits.forEach((d) => d.classList.add('rnr-input-invalid'));
+    }
+  }
+  otpDigits.forEach((input, idx) => {
+    input.addEventListener('input', (e) => {
+      setOtpError('');
+      const cleaned = e.target.value.replace(/\D/g, '');
+      if (cleaned.length > 1) {
+        cleaned.slice(0, 6).split('').forEach((ch, j) => {
+          if (otpDigits[j]) otpDigits[j].value = ch;
+        });
+        syncOtpHidden();
+        otpDigits[Math.min(cleaned.length, 5)].focus();
+        return;
+      }
+      e.target.value = cleaned;
+      syncOtpHidden();
+      if (cleaned && idx < 5) otpDigits[idx + 1].focus();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && idx > 0) {
+        otpDigits[idx - 1].focus();
+        otpDigits[idx - 1].value = '';
+        syncOtpHidden();
+      } else if (e.key === 'ArrowLeft' && idx > 0) {
+        otpDigits[idx - 1].focus();
+      } else if (e.key === 'ArrowRight' && idx < 5) {
+        otpDigits[idx + 1].focus();
+      }
+    });
+    input.addEventListener('paste', (e) => {
+      e.preventDefault();
+      setOtpError('');
+      const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+      if (!text) return;
+      text.split('').forEach((ch, j) => {
+        if (otpDigits[j]) otpDigits[j].value = ch;
+      });
+      syncOtpHidden();
+      otpDigits[Math.min(text.length, 5)].focus();
+    });
+  });
+
+  function startResendCountdown(seconds = 30) {
+    const resendBtn = document.getElementById('btn-resend-otp');
+    const sendBtn = document.getElementById('btn-send-otp');
+    if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+    otpCooldownLeft = seconds;
+    resendBtn.classList.remove('hidden');
+    resendBtn.disabled = true;
+    sendBtn.disabled = true;
+    resendBtn.textContent = `Resend in ${otpCooldownLeft}s`;
+    otpCooldownTimer = setInterval(() => {
+      otpCooldownLeft -= 1;
+      if (otpCooldownLeft <= 0) {
+        clearInterval(otpCooldownTimer);
+        otpCooldownTimer = null;
+        resendBtn.disabled = false;
+        sendBtn.disabled = false;
+        resendBtn.textContent = 'Resend OTP';
+      } else {
+        resendBtn.textContent = `Resend in ${otpCooldownLeft}s`;
+      }
+    }, 1000);
+  }
+
+  function fillDemo(email) {
+    showTab('sso');
+    const input = document.getElementById('sso-email');
+    input.value = email;
+    clearFieldError(input);
+    input.focus();
+    const tc = document.getElementById('toast-container');
+    if (tc) { tc.classList.remove('top-4'); tc.classList.add('bottom-5'); }
+    showToast(`Filled ${email} — click Continue to sign in.`, 'info');
+  }
+
   async function loginSso() {
-    const email = document.getElementById('sso-email').value.trim();
+    const input = document.getElementById('sso-email');
+    const btn = document.getElementById('btn-sso-submit');
+    const email = input.value.trim();
+    clearFieldError(input);
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFieldError(input, 'Please enter a valid corporate email address.');
+      input.focus();
+      return;
+    }
+    setBtnState(btn, 'loading', 'Signing in…');
     try {
       const res = await apiFetch('/api/v1/auth/sso/callback', { method: 'POST', body: JSON.stringify({ email }) });
-      window.location.href = res.redirect;
-    } catch (e) { showToast(e.message, 'error'); }
+      setBtnState(btn, 'success', 'Signed in');
+      setTimeout(() => { window.location.href = res.redirect; }, 280);
+    } catch (e) {
+      setBtnState(btn, 'idle', 'Continue with Corporate SSO');
+      setFieldError(input, e.message);
+      showToast(e.message, 'error');
+    }
   }
-  async function demoQuick(email) {
-    document.getElementById('sso-email').value = email;
-    await loginSso();
-  }
+
   async function requestOtp() {
-    const mobile = document.getElementById('otp-mobile').value.trim();
+    const input = document.getElementById('otp-mobile');
+    const mobile = input.value.trim();
+    clearFieldError(input);
+    if (!/^\d{10}$/.test(mobile)) {
+      setFieldError(input, 'Enter a valid 10-digit registered mobile number.');
+      input.focus();
+      return;
+    }
     try {
       const res = await apiFetch('/api/v1/auth/otp/send', { method: 'POST', body: JSON.stringify({ mobile }) });
-      showToast(`OTP sent! Demo code: ${res.demoOtpHint}`, 'success');
-    } catch (e) { showToast(e.message, 'error'); }
+      showToast(res && res.demoOtpHint ? `OTP sent! Demo code: ${res.demoOtpHint}` : 'OTP sent to your mobile.', 'success');
+      startResendCountdown(30);
+      otpDigits[0].focus();
+    } catch (e) {
+      setFieldError(input, e.message);
+      showToast(e.message, 'error');
+    }
   }
+
   async function verifyOtp() {
-    const mobile = document.getElementById('otp-mobile').value.trim();
+    const mobileInput = document.getElementById('otp-mobile');
+    const btn = document.getElementById('btn-otp-submit');
+    const mobile = mobileInput.value.trim();
+    syncOtpHidden();
     const otp = document.getElementById('otp-code').value.trim();
+    clearFieldError(mobileInput);
+    setOtpError('');
+
+    if (!/^\d{10}$/.test(mobile)) {
+      setFieldError(mobileInput, 'Enter a valid 10-digit mobile number.');
+      mobileInput.focus();
+      return;
+    }
+    if (!/^\d{6}$/.test(otp)) {
+      setOtpError('Please enter all 6 digits of the verification code.');
+      otpDigits[Math.min(otp.length, 5)].focus();
+      return;
+    }
+    setBtnState(btn, 'loading', 'Verifying…');
     try {
       const res = await apiFetch('/api/v1/auth/otp/verify', { method: 'POST', body: JSON.stringify({ mobile, otp }) });
-      window.location.href = res.redirect;
-    } catch (e) { showToast(e.message, 'error'); }
+      setBtnState(btn, 'success', 'Verified');
+      setTimeout(() => { window.location.href = res.redirect; }, 280);
+    } catch (e) {
+      setBtnState(btn, 'idle', 'Verify & Sign In');
+      setOtpError(e.message);
+      showToast(e.message, 'error');
+    }
   }
 </script>
 <%- include('../partials/footer') %>

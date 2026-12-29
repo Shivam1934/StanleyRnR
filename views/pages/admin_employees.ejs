@@ -7,23 +7,23 @@
   </form>
   <div class="flex gap-2 text-sm">
     <a href="/api/v1/employees/template" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Download Template</a>
-    <button onclick="document.getElementById('bulk-box').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg border border-brand-700 text-brand-700 hover:bg-brand-50">Bulk Excel Import</button>
-    <button onclick="document.getElementById('add-emp-box').classList.toggle('hidden')" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white hover:bg-brand-800">+ Add Employee</button>
+    <button onclick="document.getElementById('bulk-box').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg border border-brand-700 text-[#1B3B6F] hover:bg-brand-50">Bulk Excel Import</button>
+    <button onclick="document.getElementById('add-emp-box').classList.toggle('hidden')" class="px-3.5 py-1.5 rounded-lg btn-primary ">+ Add Employee</button>
   </div>
 </div>
 
 <!-- Bulk Import Panel -->
-<div id="bulk-box" class="hidden bg-white rounded-2xl border border-slate-200 p-5 mb-5">
+<div id="bulk-box" class="hidden rnr-card p-5 mb-5">
   <h3 class="font-semibold text-sm mb-2">Bulk Employee Excel Import (Dry Run → Error Sheet → Commit)</h3>
   <div class="flex flex-wrap items-center gap-3">
     <input id="emp-file" type="file" accept=".xlsx,.xls" class="text-sm" />
-    <button onclick="dryRunEmp()" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white text-sm">Validate (Dry Run)</button>
+    <button onclick="dryRunEmp()" class="px-3.5 py-1.5 rounded-lg btn-primary text-sm">Validate (Dry Run)</button>
   </div>
   <div id="emp-dry-run-out" class="mt-3 text-sm"></div>
 </div>
 
 <!-- Add Employee Panel -->
-<div id="add-emp-box" class="hidden bg-white rounded-2xl border border-slate-200 p-5 mb-5">
+<div id="add-emp-box" class="hidden rnr-card p-5 mb-5">
   <h3 class="font-semibold text-sm mb-3">Add New Employee</h3>
   <form onsubmit="addEmployee(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
     <input id="e-code" required placeholder="Emp Code (e.g. STN-250)" class="border rounded-lg px-3 py-1.5" />
@@ -40,11 +40,11 @@
       <% roles.forEach(r => { %><option value="<%= r.id %>"><%= r.roleCode %></option><% }) %>
     </select>
     <input id="e-desig" placeholder="Designation" value="Associate" class="border rounded-lg px-3 py-1.5" />
-    <button type="submit" class="px-4 py-1.5 rounded-lg bg-brand-700 text-white font-medium">Create Employee</button>
+    <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium">Create Employee</button>
   </form>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+<div class="rnr-card overflow-x-auto">
   <!-- Edit Employee Modal -->
   <div id="edit-modal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50">
     <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-6">
@@ -69,7 +69,7 @@
       </div>
       <div class="mt-6 flex justify-end gap-3">
         <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-        <button onclick="handleEditEmployee()" class="px-4 py-2 bg-brand-700 text-white rounded-lg text-sm">Save Changes</button>
+        <button onclick="handleEditEmployee()" class="px-4 py-2 btn-primary rounded-lg text-sm">Save Changes</button>
       </div>
     </div>
   </div>
@@ -78,7 +78,7 @@
     <span class="font-mono">GET /api/v1/employees</span>
   </div>
   <table class="w-full text-sm text-left">
-    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
+    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200 border-slate-200">
       <tr>
         <th class="px-4 py-3">Code</th>
         <th class="px-4 py-3">Name & Email</th>
@@ -127,11 +127,11 @@
       const mgrName = emp.manager ? emp.manager.fullName : '—';
       const roleCode = emp.role ? emp.role.roleCode : '-';
       const statusBadge = emp.status === 'ACTIVE'
-        ? 'bg-emerald-50 text-emerald-700'
-        : 'bg-rose-50 text-rose-700';
+        ? 'rnr-badge rnr-badge-approved'
+        : 'rnr-badge rnr-badge-rejected';
       const actionBtn = emp.status === 'ACTIVE' && emp.id !== currentUserId
         ? `<button onclick="openEditEmployeeModal(${JSON.stringify(emp).replace(/"/g, '&quot;')})" class="text-xs text-brand-600 hover:underline mr-3">Edit</button>
-           <button onclick="exitEmployee('${esc(emp.id)}', '${esc(emp.fullName)}')" class="text-xs text-rose-600 hover:underline">Exit</button>`
+           <button onclick="exitEmployee('${esc(emp.id)}', '${esc(emp.fullName)}')" class="text-xs text-[#B91C1C] hover:underline">Exit</button>`
         : '';
 
       return `
@@ -161,7 +161,7 @@
       const res = await apiFetch(url);
       renderEmployees(res.data || []);
     } catch (err) {
-      tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-rose-600 text-sm">${esc(err.message)}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-[#B91C1C] text-sm">${esc(err.message)}</td></tr>`;
       showToast(err.message, 'error');
     }
   }
@@ -251,10 +251,10 @@
       lastBatchId = res.batchId;
       document.getElementById('emp-dry-run-out').innerHTML = `
         <div class="p-3 rounded-xl bg-slate-50 border">
-          Valid rows: <strong class="text-emerald-700">${res.validCount}</strong> • Error rows: <strong class="text-rose-600">${res.errorCount}</strong>
+          Valid rows: <strong class="text-emerald-700">${res.validCount}</strong> • Error rows: <strong class="text-[#B91C1C]">${res.errorCount}</strong>
           <div class="mt-2 flex gap-2">
             ${res.errorCount > 0 ? `<a href="/api/v1/employees/bulk-import/${res.batchId}/errors" class="px-3 py-1 rounded bg-rose-600 text-white text-xs">Download Error XLSX</a>` : ''}
-            ${res.validCount > 0 ? `<button onclick="commitEmp()" class="px-3 py-1 rounded bg-brand-700 text-white text-xs">Confirm & Commit ${res.validCount} Rows</button>` : ''}
+            ${res.validCount > 0 ? `<button onclick="commitEmp()" class="px-3 py-1 rounded btn-primary text-xs">Confirm & Commit ${res.validCount} Rows</button>` : ''}
           </div>
         </div>`;
     } catch (err) { showToast(err.message, 'error'); }

@@ -1,7 +1,7 @@
 <%- include('../partials/header') %>
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
   <% vendors.forEach(v => { %>
-    <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-center justify-between gap-4">
+    <div class="rnr-card p-5 flex items-center justify-between gap-4">
       <div>
         <div class="flex items-center gap-2">
           <span class="font-bold text-slate-900"><%= v.name %></span>
@@ -18,9 +18,9 @@
   <% }) %>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+<div class="rnr-card overflow-x-auto">
   <table class="w-full text-sm text-left">
-    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b">
+    <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
       <tr><th class="px-4 py-3">SKU</th><th class="px-4 py-3">Brand / Item</th><th class="px-4 py-3">Category</th><th class="px-4 py-3 text-right">Pts</th><th class="px-4 py-3">Tax Exempt</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Toggle</th></tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
@@ -31,7 +31,7 @@
           <td class="px-4 py-2 text-xs"><%= item.category %></td>
           <td class="px-4 py-2 text-right font-semibold"><%= item.pointsRequired %></td>
           <td class="px-4 py-2 text-xs"><%= item.isTaxExempt ? 'Yes' : 'No' %></td>
-          <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= item.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' %>"><%= item.isActive ? 'ACTIVE' : 'DISABLED' %></span></td>
+          <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= item.isActive ? 'rnr-badge rnr-badge-approved' : 'bg-slate-100 text-slate-500' %>"><%= item.isActive ? 'ACTIVE' : 'DISABLED' %></span></td>
           <td class="px-4 py-2 text-right">
             <button onclick="toggleItem('<%= item.id %>', <%= !item.isActive %>)" class="text-xs px-2.5 py-1 rounded border hover:bg-slate-50"><%= item.isActive ? 'Disable' : 'Enable' %></button>
           </td>

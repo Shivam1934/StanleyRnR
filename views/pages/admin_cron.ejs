@@ -1,17 +1,17 @@
 <%- include('../partials/header') %>
-<div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
+<div class="rnr-card p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
   <div>
     <h2 class="font-semibold text-slate-900">Daily 09:00 IST Milestone Auto-Recognition Job</h2>
     <p class="text-xs text-slate-500">Scans active employees matching DOB / DOJ today (<%= todayIst %>). Idempotent ledger keys prevent duplicate credits on re-run.</p>
   </div>
   <div class="flex items-center gap-2">
     <input id="cron-date" type="date" value="<%= todayIst %>" class="border rounded-lg px-3 py-1.5 text-sm" />
-    <button onclick="runCronNow()" class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Trigger Job Now</button>
+    <button onclick="runCronNow()" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold ">Trigger Job Now</button>
   </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+  <div class="rnr-card p-5">
     <h3 class="font-semibold text-slate-900 mb-3">Cron Run History Logs</h3>
     <div class="overflow-x-auto">
       <table class="w-full text-xs text-left">
@@ -25,7 +25,7 @@
               <td class="py-2 font-mono"><%= l.runDate %></td>
               <td class="py-2"><%= l.recordsScanned %></td>
               <td class="py-2 font-bold text-emerald-700"><%= l.recordsSucceeded %></td>
-              <td class="py-2 text-rose-600"><%= l.recordsFailed %></td>
+              <td class="py-2 text-[#B91C1C]"><%= l.recordsFailed %></td>
               <td class="py-2"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold"><%= l.status %></span></td>
             </tr>
           <% }) %>
@@ -34,7 +34,7 @@
     </div>
   </div>
 
-  <div class="bg-white rounded-2xl border border-slate-200 p-5">
+  <div class="rnr-card p-5">
     <h3 class="font-semibold text-slate-900 mb-3">Greeting Message Templates</h3>
     <div class="space-y-4">
       <% templates.forEach(t => { %>

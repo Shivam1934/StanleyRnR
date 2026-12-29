@@ -700,10 +700,12 @@ router.post(
   '/ai/rewrite-citation',
   requireRoleApi(['MANAGER', 'EMPLOYEE', 'HR_ADMIN']),
   asyncHandler(async (req, res) => {
-    const result = await aiCoWriterProvider.rewriteCitation({
-      text: req.body?.text || '',
-      valueTag: req.body?.valueTag || 'Excellence',
+    const schema = z.object({
+      text: z.string().trim().min(3, 'Please provide at least a short draft note to polish.'),
+      valueTag: z.string().trim().optional().default('Excellence'),
     });
+    const { text, valueTag } = schema.parse(req.body || {});
+    const result = await aiCoWriterProvider.rewriteCitation({ text, valueTag });
     res.json(result);
   })
 );

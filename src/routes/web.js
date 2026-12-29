@@ -109,7 +109,21 @@ router.get(
       })
       .filter((a) => a.pct >= 80 || a.isFrozen);
 
-    const pendingApprovals = await prisma.nomination.count({ where: { status: 'PENDING_APPROVAL' } });
+    const [pendingApprovals, statusGroups, wallOfFame] = await Promise.all([
+      prisma.nomination.count({ where: { status: 'PENDING_APPROVAL' } }),
+      prisma.nomination.groupBy({ by: ['status'], _count: { _all: true } }),
+      prisma.feedPost.findMany({
+        where: { postType: { in: ['AWARD', 'KUDOS'] } },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+        include: { actor: { select: { fullName: true, designation: true, department: { select: { name: true } } } } },
+      }),
+    ]);
+
+    const statusCounts = { AUTO_APPROVED: 0, APPROVED: 0, PENDING_APPROVAL: 0, REJECTED: 0 };
+    for (const g of statusGroups) {
+      statusCounts[g.status] = g._count._all;
+    }
 
     res.render('pages/admin_dashboard', {
       title: 'Executive HR Dashboard',
@@ -117,6 +131,8 @@ router.get(
       kpis: { totalBudget, totalAllocated, totalCommitted, totalDebited, totalRemaining, participationPct, activeAwards, activeEmployees, pendingApprovals },
       deptSpend,
       alerts,
+      statusCounts,
+      wallOfFame,
     });
   })
 );
@@ -273,18 +289,35 @@ router.get(
     const budget = await prisma.managerBudget.findFirst({
       where: { managerId: req.user.id, fiscalYear: fy },
     });
-    const pendingApprovals = await prisma.nomination.count({
-      where: {
-        status: 'PENDING_APPROVAL',
-        ...(req.user.role.roleCode === 'HR_ADMIN' ? {} : { currentApproverId: req.user.id }),
-      },
-    });
-    const recentNominations = await prisma.nomination.findMany({
-      where: { nominatorId: req.user.id },
-      include: { award: true, recipients: { include: { employee: true } } },
-      orderBy: { createdAt: 'desc' },
-      take: 6,
-    });
+    const approverWhere = {
+      status: 'PENDING_APPROVAL',
+      ...(req.user.role.roleCode === 'HR_ADMIN' ? {} : { currentApproverId: req.user.id }),
+    };
+    const [pendingApprovals, pendingQueue, recentNominations, wallOfFame] = await Promise.all([
+      prisma.nomination.count({ where: approverWhere }),
+      prisma.nomination.findMany({
+        where: approverWhere,
+        include: {
+          award: true,
+          nominator: { select: { fullName: true, empCode: true } },
+          recipients: { include: { employee: { select: { fullName: true, empCode: true } } } },
+        },
+        orderBy: { createdAt: 'asc' },
+        take: 5,
+      }),
+      prisma.nomination.findMany({
+        where: { nominatorId: req.user.id },
+        include: { award: true, recipients: { include: { employee: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 6,
+      }),
+      prisma.feedPost.findMany({
+        where: { postType: { in: ['AWARD', 'KUDOS'] } },
+        orderBy: { createdAt: 'desc' },
+        take: 4,
+        include: { actor: { select: { fullName: true, designation: true, department: { select: { name: true } } } } },
+      }),
+    ]);
 
     const daysSinceLastNom = req.user.lastNominatedAt
       ? Math.floor((Date.now() - new Date(req.user.lastNominatedAt).getTime()) / (1000 * 60 * 60 * 24))
@@ -296,7 +329,9 @@ router.get(
       fy,
       budget,
       pendingApprovals,
+      pendingQueue,
       recentNominations,
+      wallOfFame,
       showNudge,
       daysSinceLastNom,
     });
@@ -404,7 +439,7 @@ router.get(
   '/feed',
   requireAuthWeb,
   asyncHandler(async (req, res) => {
-    const [posts, values] = await Promise.all([
+    const [posts, values, myAwardsCount, lifetimeAgg] = await Promise.all([
       prisma.feedPost.findMany({
         take: 30,
         orderBy: { createdAt: 'desc' },
@@ -418,8 +453,24 @@ router.get(
         },
       }),
       prisma.companyValue.findMany({ where: { isActive: true } }),
+      prisma.nominationRecipient.count({ where: { employeeId: req.user.id } }),
+      prisma.pointLedger.aggregate({
+        where: { employeeId: req.user.id, ptsDelta: { gt: 0 } },
+        _sum: { ptsDelta: true },
+      }),
     ]);
-    res.render('pages/feed', { title: 'Social Recognition Feed', posts, values });
+    const wallOfFame = posts.filter((p) => p.postType === 'AWARD' || p.postType === 'KUDOS').slice(0, 4);
+    const lifetimePts = lifetimeAgg._sum.ptsDelta || 0;
+    const level = computeLevel(lifetimePts);
+    res.render('pages/feed', {
+      title: 'Recognition Home',
+      posts,
+      values,
+      wallOfFame,
+      myAwardsCount,
+      lifetimePts,
+      level,
+    });
   })
 );
 
@@ -535,14 +586,22 @@ router.get(
   '/finance/budgets',
   requireRoleWeb(['FINANCE_AUDITOR', 'HR_ADMIN']),
   asyncHandler(async (req, res) => {
-    const [programBudgets, managerBudgets] = await Promise.all([
+    const [programBudgets, managerBudgets, issuedCount] = await Promise.all([
       prisma.programBudget.findMany({ orderBy: { fiscalYear: 'desc' } }),
       prisma.managerBudget.findMany({
         include: { manager: { include: { department: true } } },
         orderBy: { allocatedPts: 'desc' },
       }),
+      prisma.redemption.count({ where: { status: 'ISSUED' } }),
     ]);
-    res.render('pages/finance_budgets', { title: 'Budget & Spend Overview', programBudgets, managerBudgets });
+    const totals = {
+      allocated: managerBudgets.reduce((s, b) => s + b.allocatedPts, 0),
+      committed: managerBudgets.reduce((s, b) => s + b.committedPts, 0),
+      debited: managerBudgets.reduce((s, b) => s + b.debitedPts, 0),
+      remaining: managerBudgets.reduce((s, b) => s + b.remainingPts, 0),
+      issuedCount,
+    };
+    res.render('pages/finance_budgets', { title: 'Budget & Spend Overview', programBudgets, managerBudgets, totals });
   })
 );
 

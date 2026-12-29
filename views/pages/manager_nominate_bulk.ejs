@@ -1,56 +1,72 @@
 <%- include('../partials/header') %>
-<div class="bg-white rounded-2xl border border-slate-200 p-6 mb-6">
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+<section class="rnr-card p-6 mb-6">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
     <div>
-      <h2 class="font-semibold text-slate-900">Bulk Excel Nomination</h2>
-      <p class="text-xs text-slate-500">Max file size: 5 MB • Max rows: 2,000. Dry-run validates every row before committing points.</p>
+      <h2 class="text-lg font-extrabold text-[#0F2544]">Bulk Excel Nomination</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Max file size: 5 MB • Max rows: 2,000. Dry-run validates every row before committing points.</p>
     </div>
-    <a href="/api/v1/nominations/bulk/template" class="px-3.5 py-2 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50">Download Excel Template</a>
+    <a href="/api/v1/nominations/bulk/template" class="btn-secondary text-xs py-2">Download Excel Template</a>
   </div>
 
-  <div class="flex flex-wrap items-center gap-3">
-    <input id="nom-file" type="file" accept=".xlsx,.xls" class="text-sm" />
-    <button onclick="dryRunNom()" class="px-4 py-2 rounded-lg bg-brand-700 text-white text-sm font-semibold hover:bg-brand-800">Upload & Validate (Dry Run)</button>
+  <div class="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300">
+    <input id="nom-file" type="file" accept=".xlsx,.xls" class="text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#E6ECF5] file:text-[#0F2544] hover:file:bg-[#C8D5E8]" />
+    <button type="button" onclick="dryRunNom()" class="btn-primary text-xs py-2.5">Upload &amp; Validate (Dry Run)</button>
   </div>
   <div id="nom-dry-out" class="mt-4"></div>
-</div>
+</section>
 
-<div class="bg-white rounded-2xl border border-slate-200 p-5">
-  <h3 class="font-semibold text-slate-900 mb-3">Recent Bulk Batches</h3>
-  <table class="w-full text-xs text-left">
-    <thead class="uppercase text-slate-500 border-b">
-      <tr><th class="py-2">Batch ID</th><th class="py-2">Status</th><th class="py-2">Valid</th><th class="py-2">Errors</th><th class="py-2">Created</th></tr>
-    </thead>
-    <tbody class="divide-y divide-slate-100">
-      <% if (!batches.length) { %><tr><td colspan="5" class="py-6 text-center text-slate-400">No bulk batches uploaded yet.</td></tr><% } %>
-      <% batches.forEach(b => { %>
+<section class="rnr-card overflow-hidden">
+  <div class="px-5 py-4 border-b border-slate-100">
+    <h3 class="text-base font-bold text-[#0F2544]">Recent Bulk Batches</h3>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs text-left">
+      <thead class="uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
         <tr>
-          <td class="py-2 font-mono"><%= b.id.slice(0, 8) %></td>
-          <td class="py-2 font-semibold"><%= b.status %></td>
-          <td class="py-2 text-emerald-700"><%= b.validCount %></td>
-          <td class="py-2 text-rose-600"><%= b.errorCount %></td>
-          <td class="py-2 text-slate-500"><%= new Date(b.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+          <th class="px-5 py-3">Batch ID</th>
+          <th class="px-5 py-3">Status</th>
+          <th class="px-5 py-3 text-right">Valid</th>
+          <th class="px-5 py-3 text-right">Errors</th>
+          <th class="px-5 py-3">Created (IST)</th>
         </tr>
-      <% }) %>
-    </tbody>
-  </table>
-</div>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% if (!batches.length) { %>
+          <tr><td colspan="5" class="px-5 py-10 text-center text-slate-400">No bulk batches uploaded yet.</td></tr>
+        <% } %>
+        <% batches.forEach(b => { %>
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-5 py-3 font-mono text-slate-600"><%= b.id.slice(0, 8) %></td>
+            <td class="px-5 py-3"><span class="rnr-badge <%= b.status === 'COMMITTED' ? 'rnr-badge-approved' : 'rnr-badge-pending' %>"><%= b.status %></span></td>
+            <td class="px-5 py-3 text-right font-bold text-emerald-700 tabular-nums"><%= b.validCount %></td>
+            <td class="px-5 py-3 text-right font-bold text-[#B91C1C] tabular-nums"><%= b.errorCount %></td>
+            <td class="px-5 py-3 text-slate-500 tabular-nums"><%= new Date(b.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
 <script>
   let nomBatchId = null;
   async function dryRunNom() {
     const file = document.getElementById('nom-file').files[0];
-    if (!file) return showToast('Select an Excel file', 'error');
+    if (!file) return showToast('Select an Excel file first.', 'error');
     const fd = new FormData();
     fd.append('file', file);
     try {
       const res = await apiFetch('/api/v1/nominations/bulk', { method: 'POST', body: fd });
       nomBatchId = res.batchId;
       document.getElementById('nom-dry-out').innerHTML = `
-        <div class="p-4 rounded-xl bg-slate-50 border text-sm">
-          Valid: <strong class="text-emerald-700">${res.validCount}</strong> • Failed: <strong class="text-rose-600">${res.errorCount}</strong>
-          <div class="mt-3 flex gap-2">
-            ${res.errorCount > 0 ? `<a href="/api/v1/nominations/bulk/${res.batchId}/errors" class="px-3 py-1.5 rounded bg-rose-600 text-white text-xs">Download Error Sheet</a>` : ''}
-            ${res.validCount > 0 ? `<button onclick="commitNom()" class="px-4 py-1.5 rounded bg-brand-700 text-white text-xs font-semibold">Confirm & Commit ${res.validCount} Nominations</button>` : ''}
+        <div class="p-4 rounded-xl bg-[#FEF9EB] border border-[#F4DFA0] text-sm">
+          <div class="flex flex-wrap items-center gap-4 text-xs">
+            <span>Valid rows: <strong class="text-emerald-700 tabular-nums">${res.validCount}</strong></span>
+            <span>Failed rows: <strong class="text-[#B91C1C] tabular-nums">${res.errorCount}</strong></span>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-2">
+            ${res.errorCount > 0 ? `<a href="/api/v1/nominations/bulk/${res.batchId}/errors" class="px-3 py-1.5 rounded-lg bg-[#B91C1C] text-white text-xs font-semibold">Download Error Sheet</a>` : ''}
+            ${res.validCount > 0 ? `<button type="button" onclick="commitNom()" class="btn-primary text-xs py-1.5">Confirm &amp; Commit ${res.validCount} Nominations</button>` : ''}
           </div>
         </div>`;
     } catch (err) { showToast(err.message, 'error'); }
@@ -58,8 +74,8 @@
   async function commitNom() {
     try {
       const res = await apiFetch(`/api/v1/nominations/bulk/${nomBatchId}/commit`, { method: 'POST' });
-      showToast(`Submitted ${res.submittedCount} nominations (${res.failedCount} failed)`);
-      setTimeout(() => location.reload(), 700);
+      flagCelebration(`Submitted ${res.submittedCount} nominations (${res.failedCount} failed).`);
+      window.location.reload();
     } catch (err) { showToast(err.message, 'error'); }
   }
 </script>

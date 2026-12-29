@@ -4,189 +4,201 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><%= typeof title !== 'undefined' ? title : 'Stanley RnR' %></title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
           },
           colors: {
             brand: {
-              50: '#f8fafc',
-              100: '#f1f5f9',
-              200: '#e2e8f0',
-              300: '#cbd5e1',
-              400: '#94a3b8',
-              500: '#64748b',
-              600: '#475569',
-              700: '#1e293b',
-              800: '#0f172a',
-              900: '#020617',
+              50:  '#F2F5FA',
+              100: '#E6ECF5',
+              200: '#C8D5E8',
+              300: '#9CB4D4',
+              400: '#6588B8',
+              500: '#3D649C',
+              600: '#284E8A',
+              700: '#1B3B6F',
+              800: '#16325B',
+              900: '#0F2544',
+              950: '#081529',
             },
-            bg: {
-              subtle: '#fafafa',
-              card: '#ffffff',
-              muted: '#f1f5f9',
+            gold: {
+              50:  '#FEF9EB',
+              100: '#FBF1D0',
+              200: '#F4DFA0',
+              300: '#ECC968',
+              400: '#E2B13C',
+              500: '#C8941A',
+              600: '#B38112',
+              700: '#93680C',
+              800: '#714E09',
             },
-            border: {
-              input: '#e2e8f0',
-              soft: '#cbd5e1',
-            },
-            rose: {
-              50: '#fff1f2',
-              100: '#ffe4e6',
-              200: '#fecdd3',
-              300: '#fca5a9',
-              400: '#f87171',
-              500: '#ec4899',
-              600: '#db2777',
-              700: '#be185d',
-            },
-            amber: {
-              50: '#fffbeb',
-              100: '#fef3c7',
-              200: '#fde68a',
-              300: '#fcd34d',
-              400: '#f59e0b',
-              500: '#eab308',
-              600: '#ca8a04',
-              700: '#a16207',
-            },
-            emerald: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              200: '#bbf7d0',
-              300: '#86efac',
-              400: '#4ade80',
-              500: '#22c55e',
-              600: '#16a34a',
-              700: '#15803d',
-            },
-            indigo: {
-              50: '#eef2ff',
-              100: '#e2e8f0',
-              200: '#cbd5e1',
-              300: '#94a3b8',
-              400: '#64748b',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-            }
-          }
-        }
-      }
-    }
+          },
+        },
+      },
+    };
   </script>
+  <link rel="stylesheet" href="/css/design-system.css" />
 </head>
-<body class="bg-[#f8fafc] text-slate-800 antialiased font-sans">
-  <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2 max-w-sm md:max-w-md"></div>
+<body class="bg-[#F7F8FA] text-slate-900 antialiased font-sans">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  <div id="toast-container" aria-live="polite" class="fixed top-4 right-4 z-[60] space-y-2 max-w-sm w-[calc(100vw-2rem)]"></div>
 
   <% if (user) { %>
-    <% const role = user.role ? user.role.roleCode : 'EMPLOYEE'; %>
-    <div class="min-h-screen flex flex-col md:flex-row">
-      <!-- Sidebar / Navigation -->
-      <aside class="w-64 bg-white border-r border-slate-200 text-slate-800 flex-shrink-0 flex flex-col justify-between shadow-xs min-h-screen">
-        <div>
-          <!-- Logo Header -->
-          <div class="p-4 border-b border-border-soft flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-9 h-9 rounded-xl bg-slate-800 text-white flex items-center justify-center font-bold text-xl">S</div>
-              <div>
-                <div class="font-bold tracking-tight text-slate-900 text-base leading-tight">Stanley Empuls</div>
-                <div class="text-[11px] text-blue-600 font-bold uppercase tracking-wider">Rewards & Recognition</div>
+    <%
+      const role = user.role ? user.role.roleCode : 'EMPLOYEE';
+      const initials = (user.fullName || 'S').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+      const homeHref = role === 'HR_ADMIN' ? '/admin/dashboard' : role === 'MANAGER' ? '/manager/dashboard' : role === 'FINANCE_AUDITOR' ? '/finance/budgets' : '/feed';
+      const roleLabel = role === 'HR_ADMIN' ? 'HR Admin' : role === 'MANAGER' ? 'Manager / Approver' : role === 'FINANCE_AUDITOR' ? 'Finance / Auditor' : 'Employee';
+      const navClass = (path) => currentPath === path ? 'rnr-nav-link is-active' : 'rnr-nav-link';
+    %>
+    <div class="min-h-screen flex bg-[#F7F8FA]">
+      <!-- Mobile backdrop -->
+      <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-950/50 z-40 hidden lg:hidden" aria-hidden="true"></div>
+
+      <!-- Sidebar -->
+      <aside id="app-sidebar" aria-label="Primary navigation" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#0F2544] text-slate-100 flex-shrink-0 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+        <div class="flex flex-col min-h-0 flex-1">
+          <!-- Brand Header -->
+          <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+            <a href="<%= homeHref %>" class="flex items-center gap-3 group">
+              <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#E2B13C] to-[#B38112] text-[#0F2544] flex items-center justify-center font-extrabold text-base shadow-sm">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
               </div>
-            </div>
+              <div>
+                <div class="font-bold tracking-tight text-white text-[15px] leading-tight">Stanley RnR</div>
+                <div class="text-[10px] text-[#E2B13C] font-semibold uppercase tracking-widest">Rewards &amp; Recognition</div>
+              </div>
+            </a>
+            <button type="button" onclick="toggleSidebar(false)" aria-label="Close navigation" class="lg:hidden text-slate-300 hover:text-white p-1">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
           </div>
 
-          <!-- Links -->
-          <nav class="p-3 space-y-6 text-sm font-medium">
+          <!-- Role-Aware Navigation -->
+          <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
             <% if (role === 'HR_ADMIN') { %>
               <div>
-                <div class="px-3 mb-2 text-[11px] font-extrabold text-blue-600 uppercase tracking-widest">HR Admin Suite</div>
-                <div class="space-y-1.5">
-                  <a href="/admin/dashboard" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/admin/dashboard' ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 hover:text-slate-800' %>"><span class="text-sm">Dashboard</span></a>
-                  <a href="/admin/employees" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/admin/employees' ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 hover:text-slate-800' %>"><span class="text-sm">Employees</span></a>
-                  <a href="/admin/budgets" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/admin/budgets' ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 hover:text-slate-800' %>"><span class="text-sm">Budgets</span></a>
-                  <a href="/admin/awards" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/admin/awards' ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 hover:text-slate-800' %>"><span class="text-sm">Awards</span></a>
-                  <a href="/admin/gamification" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/admin/gamification' ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 hover:text-slate-800' %>"><span class="text-sm">Gamification</span></a>
-                  <a href="/admin/catalogue" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/admin/catalogue' ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 hover:text-slate-800' %>"><span class="text-sm">Catalogue</span></a>
-                  <a href="/admin/security" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/admin/security' ? 'bg-slate-800 text-white' : 'hover:bg-slate-100 hover:text-slate-800' %>"><span class="text-sm">Security</span></a>
+                <div class="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">HR Administration</div>
+                <div class="space-y-0.5">
+                  <a href="/admin/dashboard" class="<%= navClass('/admin/dashboard') %>"><span>Overview</span></a>
+                  <a href="/admin/employees" class="<%= navClass('/admin/employees') %>"><span>Employees</span></a>
+                  <a href="/admin/budgets" class="<%= navClass('/admin/budgets') %>"><span>Budgets</span></a>
+                  <a href="/admin/awards" class="<%= navClass('/admin/awards') %>"><span>Awards Master</span></a>
+                  <a href="/admin/gamification" class="<%= navClass('/admin/gamification') %>"><span>Values &amp; Badges</span></a>
+                  <a href="/admin/policies" class="<%= navClass('/admin/policies') %>"><span>Policies</span></a>
+                  <a href="/admin/cron" class="<%= navClass('/admin/cron') %>"><span>Milestones &amp; Templates</span></a>
+                  <a href="/admin/catalogue" class="<%= navClass('/admin/catalogue') %>"><span>Catalogue &amp; Vendors</span></a>
+                  <a href="/admin/security" class="<%= navClass('/admin/security') %>"><span>Roles &amp; Audit</span></a>
+                  <a href="/admin/reports" class="<%= navClass('/admin/reports') %>"><span>Reports Hub</span></a>
                 </div>
               </div>
             <% } %>
 
             <% if (role === 'MANAGER' || role === 'HR_ADMIN') { %>
               <div>
-                <div class="px-3 mb-2 text-[11px] font-extrabold text-blue-600 uppercase tracking-widest">Manager Portal</div>
-                <div class="space-y-1.5">
-                  <a href="/manager/dashboard" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/manager/dashboard' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-blue-500/20 shadow-md' : 'hover:bg-blue-50 text-slate-700 hover:text-blue-700' %>"><span class="text-base">📈</span> Team Dashboard</a>
-                  <a href="/manager/nominate" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/manager/nominate' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-blue-500/20 shadow-md' : 'hover:bg-blue-50 text-slate-700 hover:text-blue-700' %>"><span class="text-base">✨</span> Nominate Award</a>
-                  <a href="/manager/approvals" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/manager/approvals' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-blue-500/20 shadow-md' : 'hover:bg-blue-50 text-slate-700 hover:text-blue-700' %>"><span class="text-base">✅</span> Approvals Queue</a>
+                <div class="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Manager &amp; Approvals</div>
+                <div class="space-y-0.5">
+                  <a href="/manager/dashboard" class="<%= navClass('/manager/dashboard') %>"><span>Manager Home</span></a>
+                  <a href="/manager/nominate" class="<%= navClass('/manager/nominate') %>"><span>Nominate</span></a>
+                  <a href="/manager/nominate/bulk" class="<%= navClass('/manager/nominate/bulk') %>"><span>Bulk Upload</span></a>
+                  <a href="/manager/approvals" class="<%= navClass('/manager/approvals') %>"><span>Approvals Queue</span></a>
+                  <a href="/manager/budget" class="<%= navClass('/manager/budget') %>"><span>My Budget</span></a>
+                  <a href="/manager/team" class="<%= navClass('/manager/team') %>"><span>Team History</span></a>
+                </div>
+              </div>
+            <% } %>
+
+            <% if (role === 'FINANCE_AUDITOR' || role === 'HR_ADMIN') { %>
+              <div>
+                <div class="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Finance &amp; Audit</div>
+                <div class="space-y-0.5">
+                  <a href="/finance/budgets" class="<%= navClass('/finance/budgets') %>"><span>Budget Overview</span></a>
+                  <a href="/finance/settlements" class="<%= navClass('/finance/settlements') %>"><span>Settlements &amp; Tax</span></a>
+                  <a href="/finance/audit-logs" class="<%= navClass('/finance/audit-logs') %>"><span>Audit Explorer</span></a>
                 </div>
               </div>
             <% } %>
 
             <div>
-              <div class="px-3 mb-2 text-[11px] font-extrabold text-blue-600 uppercase tracking-widest">Employee Experience</div>
-              <div class="space-y-1.5">
-                <a href="/feed" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/feed' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-blue-500/20 shadow-md' : 'hover:bg-blue-50 text-slate-700 hover:text-blue-700' %>"><span class="text-base">📢</span> Recognition Feed</a>
-                <a href="/rewards" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/rewards' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-blue-500/20 shadow-md' : 'hover:bg-blue-50 text-slate-700 hover:text-blue-700' %>"><span class="text-base">🛍️</span> Rewards Catalogue</a>
-                <a href="/rewards/orders" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/rewards/orders' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-blue-500/20 shadow-md' : 'hover:bg-blue-50 text-slate-700 hover:text-blue-700' %>"><span class="text-base">🎟️</span> My Vouchers & Orders</a>
-                <a href="/profile" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/profile' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-blue-500/20 shadow-md' : 'hover:bg-blue-50 text-slate-700 hover:text-blue-700' %>"><span class="text-base">👤</span> Profile & Wallet</a>
-                <a href="/notifications" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all shadow-sm <%= currentPath === '/notifications' ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-blue-500/20 shadow-md' : 'hover:bg-blue-50 text-slate-700 hover:text-blue-700' %>">
-                  <span class="flex items-center gap-3"><span class="text-base">🔔</span> Notifications</span>
-                  <% if (typeof unreadNotifications !== 'undefined' && unreadNotifications > 0) { %>
-                    <span class="bg-rose-500 text-white text-xs px-2 py-0.5 rounded-full font-bold shadow-sm"><%= unreadNotifications %></span>
-                  <% } %>
-                </a>
+              <div class="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-widest">Recognition &amp; Rewards</div>
+              <div class="space-y-0.5">
+                <a href="/feed" class="<%= navClass('/feed') %>"><span>Wall &amp; Feed</span></a>
+                <a href="/kudos/new" class="<%= navClass('/kudos/new') %>"><span>Give Peer Kudos</span></a>
+                <a href="/rewards" class="<%= navClass('/rewards') %>"><span>Rewards Store</span></a>
+                <a href="/rewards/orders" class="<%= navClass('/rewards/orders') %>"><span>My Vouchers</span></a>
+                <a href="/gamification" class="<%= navClass('/gamification') %>"><span>Badges &amp; Board</span></a>
+                <a href="/surveys" class="<%= navClass('/surveys') %>"><span>Pulse Surveys</span></a>
               </div>
             </div>
           </nav>
         </div>
 
-        <div class="p-3 border-t border-border-soft text-xs text-border-muted">
-          FY Apr–Mar • IST Timezone
+        <!-- Sidebar Footer -->
+        <div class="px-4 py-3 border-t border-white/10 text-[11px] text-slate-400 flex items-center justify-between">
+          <span>FY Apr–Mar</span>
+          <span class="px-2 py-0.5 rounded-full bg-white/10 text-slate-200 font-medium">IST</span>
         </div>
       </aside>
 
       <!-- Main Column -->
       <div class="flex-1 flex flex-col min-w-0">
-        <!-- Topbar -->
-        <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30 shadow-xs">
-          <div class="flex items-center gap-3">
-            <h1 class="text-xl font-extrabold text-slate-900 tracking-tight"><%= title %></h1>
+        <!-- Sticky Topbar -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="toggleSidebar()" aria-label="Open navigation menu" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <h1 class="text-base sm:text-lg font-bold text-[#0F2544] tracking-tight truncate"><%= title %></h1>
           </div>
-          <div class="flex items-center gap-4 flex-wrap">
-            <a href="/profile" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 border border-blue-200 text-sm font-bold shadow-xs hover:shadow-sm transition-all">
-              <span class="text-base">💎</span>
-              <span><%= (user.walletBalancePts || user.pointsBalance || 0).toLocaleString('en-IN') %> pts</span>
+
+          <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Wallet Pill -->
+            <a href="/profile" title="My wallet balance" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FEF9EB] border border-[#F4DFA0] text-[#93680C] text-xs sm:text-sm font-bold tabular-nums hover:bg-[#FBF1D0] transition">
+              <svg class="w-3.5 h-3.5 text-[#C8941A]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+              <span><%= (user.walletBalancePts || 0).toLocaleString('en-IN') %> pts</span>
+            </a>
+
+            <!-- Notifications Bell -->
+            <a href="/notifications" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 text-slate-600 hover:text-[#0F2544] hover:bg-slate-50 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              <% if (typeof unreadNotifications !== 'undefined' && unreadNotifications > 0) { %>
+                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#B91C1C] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"><%= unreadNotifications > 9 ? '9+' : unreadNotifications %></span>
+              <% } %>
             </a>
 
             <% if (typeof enableDemoSwitcher !== 'undefined' && enableDemoSwitcher) { %>
-              <select id="demo-role-switch" aria-label="Demo role switcher" onchange="switchDemoRole(this.value)" class="text-xs border border-amber-300 bg-amber-50 text-amber-900 rounded-xl px-3 py-2 font-semibold shadow-xs">
-                <option value="">Switch Demo Persona…</option>
+              <select id="demo-role-switch" aria-label="Switch demo persona" onchange="switchDemoRole(this.value)" class="hidden xl:block text-xs border border-[#F4DFA0] bg-[#FEF9EB] text-[#714E09] rounded-lg px-2.5 py-1.5 font-semibold cursor-pointer">
+                <option value="">Switch Persona…</option>
                 <option value="HR_ADMIN">HR Admin (Priya)</option>
-                <option value="APPROVER">L2 Approver / Dir (Meera)</option>
+                <option value="APPROVER">L2 Approver (Meera)</option>
                 <option value="MANAGER">L1 Manager (Vikram)</option>
                 <option value="EMPLOYEE">Employee (Aarav)</option>
-                <option value="FINANCE_AUDITOR">Finance/Auditor (Arvind)</option>
+                <option value="FINANCE_AUDITOR">Finance (Arvind)</option>
               </select>
             <% } %>
 
-            <div class="flex items-center gap-3 text-sm">
-              <div class="text-right hidden sm:block leading-tight">
-                <div class="font-bold text-slate-900"><%= user.fullName %></div>
-                <div class="text-xs font-semibold text-blue-600 uppercase tracking-wide"><%= role %></div>
-              </div>
-              <button onclick="logoutUser()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 text-xs font-bold transition-all shadow-xs">Logout</button>
-            </div>
+            <!-- User Chip -->
+            <a href="/profile" class="hidden sm:flex items-center gap-2.5 pl-2 pr-3 py-1 rounded-full hover:bg-slate-50 border border-transparent hover:border-slate-200 transition">
+              <span class="rnr-avatar w-8 h-8 text-xs"><%= initials %></span>
+              <span class="leading-tight text-left">
+                <span class="block text-xs font-bold text-slate-900"><%= user.fullName %></span>
+                <span class="block text-[10px] font-semibold text-slate-500"><%= roleLabel %></span>
+              </span>
+            </a>
+
+            <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-semibold transition">
+              Sign out
+            </button>
           </div>
         </header>
 
-        <main class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto">
+        <main id="main-content" class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto rnr-enter">
   <% } %>

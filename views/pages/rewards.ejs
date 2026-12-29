@@ -1,100 +1,120 @@
 <%- include('../partials/header') %>
 <div class="max-w-7xl mx-auto">
-
-  <!-- Rewards Store Banner -->
-  <div class="bg-gradient-to-r from-indigo-900 to-slate-900 text-white rounded-3xl p-6 md:p-8 shadow-lg mb-8">
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+  <!-- Store Hero -->
+  <section class="rnr-hero p-6 sm:p-7 mb-6">
+    <div class="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
       <div>
-        <div class="text-xs font-semibold uppercase tracking-wider text-indigo-300">Empuls Rewards Store</div>
-        <h2 class="text-2xl font-bold text-white mt-1">Explore Global &amp; Regional Vouchers</h2>
-        <p class="text-slate-300 mt-1">Showing <strong><%= items.length %></strong> rewards available • Conversion rate: <strong>1 Pt = ₹<%= policies.point_to_inr_ratio %></strong></p>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FDE68A] text-xs font-semibold mb-2">
+          Stanley Rewards Store
+        </div>
+        <h2 class="text-2xl font-extrabold tracking-tight">Redeem your points for vouchers &amp; experiences</h2>
+        <p class="text-slate-300 text-xs sm:text-sm mt-1">
+          Showing <strong class="text-white tabular-nums"><%= items.length %></strong> curated rewards • Rate: <strong class="text-[#FDE68A]">1 Pt = ₹<%= policies.point_to_inr_ratio %></strong>
+        </p>
       </div>
-      <a href="/rewards/orders" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition flex items-center gap-2 whitespace-nowrap">
-        <span>🎟️ My Vouchers &amp; Orders</span>
-        →
-      </a>
+      <a href="/rewards/orders" class="btn-gold whitespace-nowrap">My Vouchers &amp; Orders →</a>
     </div>
-  </div>
+  </section>
 
-  <!-- Filters Sidebar -->
-  <aside class="bg-white rounded-3xl border border-slate-300 p-6 md:p-8 shadow-md mb-8 max-w-2xl">
-    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-      <h2 class="font-bold text-slate-900 text-sm flex items-center gap-2"><span>🔍</span> Filter Catalogue</h2>
-      <a href="/rewards" class="text-xs text-indigo-600 hover:underline font-semibold">Reset</a>
-    </div>
-    <form method="GET" action="/rewards" class="space-y-4 text-xs">
-      <div>
-        <label class="block text-xs font-bold text-slate-800 mb-1">Search Rewards &amp; Brands</label>
-        <input name="q" value="<%= filters.q %>" placeholder="e.g. Amazon, Flipkart, Nike…" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 font-medium focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none transition" />
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left-Rail Faceted Filters -->
+    <aside class="lg:col-span-3 rnr-card p-5 h-fit lg:sticky lg:top-20">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-[#0F2544] text-sm">Filter Catalogue</h3>
+        <a href="/rewards" class="text-xs text-[#1B3B6F] font-semibold hover:underline">Reset</a>
       </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-800 mb-1">Category</label>
-        <select name="category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 font-medium focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none transition">
-          <option value="ALL">🌟 All Categories</option>
-          <% categories.forEach(c => { %>
-            <option value="<%= c %>" <%= filters.category === c ? 'selected' : '' %>><%= c %></option>
-          <% }) %>
-        </select>
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-800 mb-1">Sort By</label>
-        <select name="sort" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-slate-900 font-medium focus:bg-white focus:border-indigo-600 focus:ring-2 focus:ring-indigo-100 outline-none transition">
-          <option value="pts_asc" <%= filters.sort === 'pts_asc' ? 'selected' : '' %>>Points: Low to High</option>
-          <option value="pts_desc" <%= filters.sort === 'pts_desc' ? 'selected' : '' %>>Points: High to Low</option>
-          <option value="brand" <%= filters.sort === 'brand' ? 'selected' : '' %>>Brand A–Z</option>
-        </select>
-      </div>
-      <div class="pt-2 space-y-2 border-t border-slate-200">
-        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-800 cursor-pointer">
-          <input type="checkbox" name="withinBalance" value="1" <%= filters.withinBalance === '1' ? 'checked' : '' %> class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" /> 
-          <span>Within my balance (<%= (user.walletBalancePts || 0).toLocaleString('en-IN') %> pts)</span>
-        </label>
-        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-800 cursor-pointer">
-          <input type="checkbox" name="taxExempt" value="1" <%= filters.taxExempt === '1' ? 'checked' : '' %> class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500" /> 
-          <span>Tax-Exempt Only</span>
-        </label>
-      </div>
-      <button class="w-full py-4 rounded-xl bg-indigo-600 text-white text-xs font-bold shadow-lg hover:bg-indigo-700 transition">Apply Filters</button>
-    </form>
-  </aside>
-
-  <!-- Product Grid -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-    <% items.forEach(item => { const canAfford = user.walletBalancePts >= item.pointsRequired; %>
-      <div class="bg-white rounded-3xl border border-slate-300 p-6 flex flex-col justify-between shadow-sm hover:shadow-lg hover:border-indigo-400 transition group">
-        <div class="flex items-start justify-between mb-4">
-          <div class="w-16 h-16 rounded-3xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-4xl group-hover:scale-110 transition transform">
-            <%= item.imageEmoji %>
-          </div>
-          <button onclick="toggleWish('<%= item.id %>', this)" class="text-lg p-2 rounded-full hover:bg-slate-100 transition <%= wishedIds.has(item.id) ? 'text-rose-500' : 'text-slate-300 hover:text-rose-400' %>" title="Add to Wishlist">♥</button>
+      <form method="GET" action="/rewards" class="space-y-4 text-xs">
+        <div>
+          <label for="f-q" class="block font-bold text-slate-700 mb-1">Search</label>
+          <input id="f-q" name="q" value="<%= filters.q %>" placeholder="Amazon, Flipkart, Nike…" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:bg-white" />
         </div>
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-500 font-bold mb-2"><%= item.category %> • <%= item.brandName %></div>
-          <h3 class="font-bold text-base text-slate-900 mt-1 line-clamp-2 group-hover:text-indigo-600 transition">
-            <%= item.title %></h3>
-          <div class="flex items-center gap-2 mt-3">
-            <span class="font-extrabold text-indigo-600 text-lg"><%= item.pointsRequired.toLocaleString('en-IN') %> pts</span>
-            <% if (item.isTaxExempt) { %><span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">Tax-Exempt</span><% } %>
-          </div>
+          <label for="f-cat" class="block font-bold text-slate-700 mb-1">Category</label>
+          <select id="f-cat" name="category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:bg-white">
+            <option value="ALL">All Categories</option>
+            <% categories.forEach(c => { %>
+              <option value="<%= c %>" <%= filters.category === c ? 'selected' : '' %>><%= c %></option>
+            <% }) %>
+          </select>
         </div>
-        <div class="mt-4">
-          <button onclick="redeemNow('<%= item.id %>', '<%= item.title %>', <%= item.pointsRequired %>)" <%= canAfford ? '' : 'disabled' %> class="w-full py-3 rounded-xl text-xs font-bold shadow-md <%= canAfford ? 'bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow' : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' %>">
-            <%= canAfford ? 'Redeem Instantly ⚡' : 'Insufficient Points' %>
-          </button>
+        <div>
+          <label for="f-sort" class="block font-bold text-slate-700 mb-1">Sort By</label>
+          <select id="f-sort" name="sort" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 focus:bg-white">
+            <option value="pts_asc" <%= filters.sort === 'pts_asc' ? 'selected' : '' %>>Points: Low to High</option>
+            <option value="pts_desc" <%= filters.sort === 'pts_desc' ? 'selected' : '' %>>Points: High to Low</option>
+            <option value="brand" <%= filters.sort === 'brand' ? 'selected' : '' %>>Brand A–Z</option>
+          </select>
         </div>
-      </div>
-    <% }) %>
-  </div>
+        <div class="pt-3 space-y-2.5 border-t border-slate-100">
+          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" name="withinBalance" value="1" <%= filters.withinBalance === '1' ? 'checked' : '' %> class="w-4 h-4 rounded border-slate-300" />
+            <span>Within balance (<%= (user.walletBalancePts || 0).toLocaleString('en-IN') %>)</span>
+          </label>
+          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+            <input type="checkbox" name="taxExempt" value="1" <%= filters.taxExempt === '1' ? 'checked' : '' %> class="w-4 h-4 rounded border-slate-300" />
+            <span>Tax-Exempt Only</span>
+          </label>
+        </div>
+        <button type="submit" class="w-full btn-primary text-xs py-2.5">Apply Filters</button>
+      </form>
+    </aside>
 
+    <!-- Product Grid -->
+    <section class="lg:col-span-9">
+      <% if (!items.length) { %>
+        <div class="rnr-card p-12 text-center">
+          <div class="text-sm font-bold text-[#0F2544]">No rewards match your filters</div>
+          <p class="text-xs text-slate-500 mt-1 mb-4">Try clearing your search or widening the category filter.</p>
+          <a href="/rewards" class="btn-secondary text-xs">Reset filters</a>
+        </div>
+      <% } else { %>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+          <% items.forEach(item => { const canAfford = user.walletBalancePts >= item.pointsRequired; %>
+            <article class="rnr-card rnr-card-hover p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between mb-4">
+                  <div class="w-14 h-14 rounded-2xl bg-[#FEF9EB] border border-[#F4DFA0] flex items-center justify-center text-3xl">
+                    <%= item.imageEmoji %>
+                  </div>
+                  <button type="button" onclick="toggleWish('<%= item.id %>', this)" aria-label="Toggle wishlist"
+                    class="text-lg p-1.5 rounded-full hover:bg-slate-100 transition <%= wishedIds.has(item.id) ? 'text-[#B91C1C]' : 'text-slate-300 hover:text-rose-400' %>">♥</button>
+                </div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-500 font-bold"><%= item.category %> • <%= item.brandName %></div>
+                <h3 class="font-bold text-sm text-[#0F2544] mt-1 line-clamp-2"><%= item.title %></h3>
+                <div class="flex items-center flex-wrap gap-2 mt-3">
+                  <span class="font-extrabold text-[#93680C] text-base tabular-nums"><%= item.pointsRequired.toLocaleString('en-IN') %> pts</span>
+                  <% if (item.isTaxExempt) { %>
+                    <span class="rnr-badge rnr-badge-approved">Tax-Exempt</span>
+                  <% } %>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100">
+                <button type="button" onclick="redeemNow('<%= item.id %>', '<%= item.title.replace(/'/g, "\\'") %>', <%= item.pointsRequired %>)"
+                  <%= canAfford ? '' : 'disabled' %>
+                  class="w-full py-2.5 rounded-xl text-xs font-bold transition <%= canAfford ? 'btn-primary' : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200' %>">
+                  <%= canAfford ? 'Redeem Now' : 'Insufficient Points' %>
+                </button>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </div>
 </div>
 
 <script>
   async function toggleWish(id, btn) {
-    const res = await apiFetch(`/api/v1/catalogue/wishlist/${id}`, { method: 'POST' });
-    btn.className = res.wished ? 'text-lg text-rose-500' : 'text-lg text-slate-300 hover:text-rose-400';
+    try {
+      const res = await apiFetch(`/api/v1/catalogue/wishlist/${id}`, { method: 'POST' });
+      btn.className = res.wished
+        ? 'text-lg p-1.5 rounded-full hover:bg-slate-100 transition text-[#B91C1C]'
+        : 'text-lg p-1.5 rounded-full hover:bg-slate-100 transition text-slate-300 hover:text-rose-400';
+      showToast(res.wished ? 'Saved to wishlist.' : 'Removed from wishlist.', 'info');
+    } catch (err) { showToast(err.message, 'error'); }
   }
   async function redeemNow(id, title, pts) {
-    if (!confirm(`Redeem "${title}" for ${pts} pts?`)) return;
+    if (!confirm(`Redeem "${title}" for ${pts.toLocaleString('en-IN')} pts?`)) return;
     const idemKey = `ui-${id}-${Date.now()}`;
     try {
       const res = await apiFetch('/api/v1/redemptions', {
@@ -103,11 +123,11 @@
         body: JSON.stringify({ catalogueItemId: id, idempotencyKey: idemKey }),
       });
       if (res.failed) {
-        showToast(`All vendors failed — ${pts} pts refunded safely!`, 'warning');
+        showToast(`Vendor unavailable — ${pts.toLocaleString('en-IN')} pts refunded safely.`, 'warning');
       } else {
-        showToast('Voucher issued and encrypted with AES-256-GCM!');
+        flagCelebration('Voucher issued! Check your order history.');
       }
-      setTimeout(() => window.location.href = '/rewards/orders', 700);
+      window.location.href = '/rewards/orders';
     } catch (err) { showToast(err.message, 'error'); }
   }
 </script>

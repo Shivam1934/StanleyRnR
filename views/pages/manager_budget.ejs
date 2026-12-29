@@ -1,46 +1,62 @@
 <%- include('../partials/header') %>
-<div class="flex justify-between items-center mb-4">
-  <p class="text-sm text-slate-600">4-bucket ledger statement for <strong><%= fy %></strong> (Allocated, Committed, Debited, Remaining).</p>
-  <a href="/api/v1/reports/budget-statement" class="px-3.5 py-1.5 rounded-lg bg-brand-700 text-white text-xs font-semibold hover:bg-brand-800">Export XLSX</a>
+<div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+  <div>
+    <h2 class="text-lg font-extrabold text-[#0F2544]">My Budget Statement</h2>
+    <p class="text-xs text-slate-500">4-bucket ledger statement for <strong><%= fy %></strong> (Allocated, Committed, Debited, Remaining).</p>
+  </div>
+  <a href="/api/v1/reports/budget-statement" class="btn-primary text-xs py-2">Export XLSX</a>
 </div>
 
 <% if (!budgets.length) { %>
-  <div class="bg-white rounded-2xl border p-8 text-center text-slate-500 text-sm">No budget allocated to your account for <%= fy %>.</div>
+  <div class="rnr-card p-10 text-center">
+    <div class="text-sm font-bold text-[#0F2544]">No budget allocated</div>
+    <p class="text-xs text-slate-500 mt-1">No FY <%= fy %> budget has been allocated to your account yet.</p>
+  </div>
 <% } %>
 
 <% budgets.forEach(mb => { %>
-  <div class="bg-white rounded-2xl border border-slate-200 p-5 mb-6">
-    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
-      <div>
-        <h2 class="font-bold text-slate-900"><%= mb.manager.fullName %> (<%= mb.manager.empCode %>)</h2>
-        <div class="text-xs text-slate-500">Status: <%= mb.isFrozen ? 'FROZEN' : 'ACTIVE' %></div>
+  <section class="rnr-card overflow-hidden mb-6">
+    <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-2.5">
+        <h3 class="font-bold text-[#0F2544]"><%= mb.manager.fullName %> <span class="text-xs text-slate-400 font-normal">(<%= mb.manager.empCode %>)</span></h3>
+        <span class="rnr-badge <%= mb.isFrozen ? 'rnr-badge-rejected' : 'rnr-badge-approved' %>"><%= mb.isFrozen ? 'FROZEN' : 'ACTIVE' %></span>
       </div>
-      <div class="flex gap-4 text-sm">
-        <div>Allocated: <strong><%= mb.allocatedPts %></strong></div>
-        <div class="text-amber-600">Committed: <strong><%= mb.committedPts %></strong></div>
-        <div>Debited: <strong><%= mb.debitedPts %></strong></div>
-        <div class="text-emerald-700">Remaining: <strong><%= mb.remainingPts %></strong></div>
+      <div class="flex flex-wrap gap-4 text-xs tabular-nums">
+        <span class="text-slate-600">Allocated: <strong class="text-[#0F2544]"><%= mb.allocatedPts.toLocaleString('en-IN') %></strong></span>
+        <span class="text-[#93680C]">Committed: <strong><%= mb.committedPts.toLocaleString('en-IN') %></strong></span>
+        <span class="text-emerald-700">Debited: <strong><%= mb.debitedPts.toLocaleString('en-IN') %></strong></span>
+        <span class="text-[#1B3B6F]">Remaining: <strong><%= mb.remainingPts.toLocaleString('en-IN') %></strong></span>
       </div>
     </div>
     <div class="overflow-x-auto">
       <table class="w-full text-xs text-left">
-        <thead class="uppercase text-slate-500 border-b">
-          <tr><th class="py-2">Date</th><th class="py-2">Type</th><th class="py-2">Note</th><th class="py-2 text-right">Committed Δ</th><th class="py-2 text-right">Debited Δ</th><th class="py-2 text-right">Remaining After</th></tr>
+        <thead class="uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
+          <tr>
+            <th class="px-5 py-3">Date (IST)</th>
+            <th class="px-5 py-3">Type</th>
+            <th class="px-5 py-3">Note</th>
+            <th class="px-5 py-3 text-right">Committed Δ</th>
+            <th class="px-5 py-3 text-right">Debited Δ</th>
+            <th class="px-5 py-3 text-right">Remaining After</th>
+          </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
+          <% if (!mb.budgetLedger.length) { %>
+            <tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">No ledger entries recorded yet.</td></tr>
+          <% } %>
           <% mb.budgetLedger.forEach(entry => { %>
-            <tr>
-              <td class="py-2 text-slate-500"><%= new Date(entry.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
-              <td class="py-2"><span class="px-2 py-0.5 rounded bg-slate-100 font-medium"><%= entry.txType %></span></td>
-              <td class="py-2"><%= entry.note || entry.referenceId %></td>
-              <td class="py-2 text-right"><%= entry.committedDelta || '-' %></td>
-              <td class="py-2 text-right"><%= entry.debitedDelta || '-' %></td>
-              <td class="py-2 text-right font-semibold"><%= entry.remainingAfter %></td>
+            <tr class="hover:bg-slate-50/70">
+              <td class="px-5 py-3 text-slate-500 whitespace-nowrap tabular-nums"><%= new Date(entry.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
+              <td class="px-5 py-3"><span class="rnr-badge rnr-badge-navy"><%= entry.txType %></span></td>
+              <td class="px-5 py-3 text-slate-700"><%= entry.note || entry.referenceId %></td>
+              <td class="px-5 py-3 text-right tabular-nums"><%= entry.committedDelta || '—' %></td>
+              <td class="px-5 py-3 text-right tabular-nums"><%= entry.debitedDelta || '—' %></td>
+              <td class="px-5 py-3 text-right font-bold text-[#0F2544] tabular-nums"><%= entry.remainingAfter.toLocaleString('en-IN') %></td>
             </tr>
           <% }) %>
         </tbody>
       </table>
     </div>
-  </div>
+  </section>
 <% }) %>
 <%- include('../partials/footer') %>

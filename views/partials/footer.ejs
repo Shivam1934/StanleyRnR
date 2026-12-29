@@ -1,72 +1,13 @@
   <% if (user) { %>
         </main>
+        <footer class="px-6 py-4 text-xs text-slate-400 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+          <span>Stanley RnR • Dedicated Rewards &amp; Recognition Platform</span>
+          <span>FY Apr–Mar (IST)</span>
+        </footer>
       </div>
     </div>
   <% } %>
 
-  <script>
-    window.showToast = function (message, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      let bgColor = 'var(--color-primary)';
-      let textColor = 'white';
-      
-      if (type === 'error') bgColor = '#991B1B';
-      else if (type === 'warning') bgColor = '#92400E';
-      else if (type === 'success') bgColor = '#065F46';
-
-      el.style.backgroundColor = bgColor;
-      el.style.color = textColor;
-      el.style.padding = '12px 16px';
-      el.style.borderRadius = 'var(--radius-sm)';
-      el.style.boxShadow = 'var(--shadow-popup)';
-      el.style.fontSize = '14px';
-      el.style.fontWeight = '500';
-      el.style.marginBottom = '8px';
-      el.style.border = '1px solid rgba(255,255,255,0.1)';
-      
-      el.textContent = message;
-      container.appendChild(el);
-      setTimeout(() => el.remove(), 4000);
-    };
-
-    window.apiFetch = async function (url, options = {}) {
-      const opts = { ...options };
-      opts.headers = opts.headers || {};
-      if (!(opts.body instanceof FormData) && !opts.headers['Content-Type']) {
-        opts.headers['Content-Type'] = 'application/json';
-      }
-      const res = await fetch(url, opts);
-      let data = null;
-      try { data = await res.json(); } catch {}
-      if (!res.ok) {
-        const msg = (data && data.error && data.error.message) || `Request failed (${res.status})`;
-        throw new Error(msg);
-      }
-      return data;
-    };
-
-    window.switchDemoRole = async function (role) {
-      if (!role) return;
-      try {
-        const res = await apiFetch('/api/v1/auth/demo-switch', {
-          method: 'POST',
-          body: JSON.stringify({ role }),
-        });
-        window.location.href = res.redirect || '/feed';
-      } catch (e) {
-        showToast(e.message, 'error');
-      }
-    };
-
-    window.logoutUser = async function () {
-      try {
-        await apiFetch('/api/v1/auth/logout', { method: 'POST' });
-        window.location.href = '/login';
-      } catch (e) {
-        window.location.href = '/login';
-      }
-    };
-  </script>
+  <script src="/js/ui-enhancements.js"></script>
 </body>
 </html>
