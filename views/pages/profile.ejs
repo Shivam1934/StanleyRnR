@@ -9,38 +9,38 @@
     <div class="flex items-center gap-4">
       <div class="rnr-avatar rnr-avatar-gold w-14 h-14 text-lg"><%= initials %></div>
       <div class="min-w-0">
-        <div class="font-extrabold text-lg text-[#0F2544] truncate"><%= user.fullName %></div>
+        <div class="font-extrabold text-lg text-[#101010] truncate"><%= user.fullName %></div>
         <div class="text-xs text-slate-500"><%= user.empCode %> • <%= user.designation %></div>
         <div class="text-xs text-slate-500"><%= user.department ? user.department.name : '' %> • Grade <%= user.grade %></div>
       </div>
     </div>
 
-    <div class="p-4 rounded-2xl bg-gradient-to-br from-[#0F2544] to-[#1B3B6F] text-white">
+    <div class="p-4 rounded-2xl bg-gradient-to-br from-[#101010] to-[#2D4731] text-white">
       <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-300">Live Wallet Balance</div>
-      <div class="text-3xl font-extrabold text-[#FDE68A] tabular-nums mt-1" data-countup="<%= user.walletBalancePts %>" data-suffix=" pts">
+      <div class="text-3xl font-extrabold text-[#E4ECE5] tabular-nums mt-1" data-countup="<%= user.walletBalancePts %>" data-suffix=" pts">
         <%= user.walletBalancePts.toLocaleString('en-IN') %> pts
       </div>
       <div class="text-xs text-slate-300 mt-1 tabular-nums">≈ ₹<%= inrValue.toLocaleString('en-IN') %> INR (1 Pt = ₹<%= policies.point_to_inr_ratio %>)</div>
     </div>
 
     <div class="text-xs text-slate-600 space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-100">
-      <div class="flex justify-between"><span class="text-slate-500">Manager</span><strong class="text-[#0F2544]"><%= user.manager ? user.manager.fullName : 'Top of Hierarchy' %></strong></div>
-      <div class="flex justify-between"><span class="text-slate-500">Email</span><strong class="text-[#0F2544] truncate ml-2"><%= user.email %></strong></div>
-      <div class="flex justify-between"><span class="text-slate-500">Recognition Streak</span><strong class="text-[#93680C] tabular-nums">🔥 <%= user.streakCount %></strong></div>
+      <div class="flex justify-between"><span class="text-slate-500">Manager</span><strong class="text-[#101010]"><%= user.manager ? user.manager.fullName : 'Top of Hierarchy' %></strong></div>
+      <div class="flex justify-between"><span class="text-slate-500">Email</span><strong class="text-[#101010] truncate ml-2"><%= user.email %></strong></div>
+      <div class="flex justify-between"><span class="text-slate-500">Recognition Streak</span><strong class="text-[#2D4731] tabular-nums">🔥 <%= user.streakCount %></strong></div>
     </div>
 
     <div>
       <div class="flex justify-between text-xs font-semibold mb-1.5">
-        <span class="text-[#93680C]">Level: <%= level.name %></span>
+        <span class="text-[#2D4731]">Level: <%= level.name %></span>
         <span class="text-slate-500 tabular-nums"><%= lifetimePts.toLocaleString('en-IN') %> / <%= level.next.toLocaleString('en-IN') %></span>
       </div>
       <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
-        <div class="bg-gradient-to-r from-[#E2B13C] to-[#B38112] h-2.5 rounded-full rnr-bar-fill" data-bar-width="<%= level.pct %>%"></div>
+        <div class="bg-gradient-to-r from-[#C6D4C8] to-[#243928] h-2.5 rounded-full rnr-bar-fill" data-bar-width="<%= level.pct %>%"></div>
       </div>
     </div>
 
     <div>
-      <div class="text-xs font-bold text-[#0F2544] mb-2">Earned Badges (<%= earnedBadges.length %>)</div>
+      <div class="text-xs font-bold text-[#101010] mb-2">Earned Badges (<%= earnedBadges.length %>)</div>
       <div class="flex flex-wrap gap-2">
         <% if (!earnedBadges.length) { %><span class="text-xs text-slate-400">No badges earned yet.</span><% } %>
         <% earnedBadges.forEach(eb => { %>
@@ -54,7 +54,7 @@
   <section class="lg:col-span-8 rnr-card overflow-hidden">
     <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-base font-bold text-[#0F2544]">Point Ledger Statement</h2>
+        <h2 class="text-base font-bold text-[#101010]">Point Ledger Statement</h2>
         <p class="text-xs text-slate-500">Append-only, immutable transaction history.</p>
       </div>
       <a href="/rewards" class="btn-secondary text-xs py-1.5">Redeem Points</a>
@@ -80,7 +80,7 @@
               <td class="px-5 py-3"><span class="rnr-badge rnr-badge-navy"><%= tx.txType %></span></td>
               <td class="px-5 py-3 text-xs text-slate-700"><%= tx.description || tx.referenceType %></td>
               <td class="px-5 py-3 text-right text-xs font-bold tabular-nums <%= tx.ptsDelta >= 0 ? 'text-emerald-700' : 'text-[#B91C1C]' %>"><%= tx.ptsDelta >= 0 ? '+' : '' %><%= tx.ptsDelta.toLocaleString('en-IN') %></td>
-              <td class="px-5 py-3 text-right text-xs font-bold text-[#0F2544] tabular-nums"><%= tx.balanceAfter.toLocaleString('en-IN') %></td>
+              <td class="px-5 py-3 text-right text-xs font-bold text-[#101010] tabular-nums"><%= tx.balanceAfter.toLocaleString('en-IN') %></td>
             </tr>
           <% }) %>
         </tbody>

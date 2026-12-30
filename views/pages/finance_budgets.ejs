@@ -11,25 +11,25 @@
 <section class="rnr-hero p-6 sm:p-8 mb-6">
   <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
     <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FDE68A] text-xs font-semibold mb-3">
-        Read &amp; Export Only • Finance &amp; Audit
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#E4ECE5] text-xs font-semibold mb-3">
+        <%= t('fin_read_export_badge') %>
       </div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Budget &amp; Spend Overview</h2>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight"><%= t('finance_budgets_title') %></h2>
       <p class="text-slate-300 text-sm mt-1.5 max-w-lg">
-        Live read-only view of FY program allocations, committed reserves, and debited spend across departments.
+        <%= t('fin_budgets_sub') %>
       </p>
       <div class="flex flex-wrap items-center gap-3 mt-5">
-        <a href="/api/v1/reports/budget-statement?format=csv" class="btn-gold">Export Budget Statement (CSV)</a>
-        <a href="/finance/settlements" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">Settlements &amp; Tax</a>
-        <a href="/finance/audit-logs" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">Audit Explorer</a>
+        <a href="/api/v1/reports/budget-statement?format=csv" class="btn-gold"><%= t('export_budget_csv') %></a>
+        <a href="/finance/settlements" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition"><%= t('nav_settlements_tax') %></a>
+        <a href="/finance/audit-logs" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition"><%= t('audit_explorer') %></a>
       </div>
     </div>
 
     <div class="md:text-right bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-6 py-4 flex-shrink-0">
-      <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Overall Utilisation</div>
-      <div class="text-3xl sm:text-4xl font-extrabold text-[#FDE68A] tabular-nums mt-1" data-countup="<%= avgUtil %>" data-suffix="%"><%= avgUtil %>%</div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-300"><%= t('overall_utilisation') %></div>
+      <div class="text-3xl sm:text-4xl font-extrabold text-[#E4ECE5] tabular-nums mt-1" data-countup="<%= avgUtil %>" data-suffix="%"><%= avgUtil %>%</div>
       <div class="text-xs text-slate-300 mt-1">
-        Issued vouchers: <strong class="text-white tabular-nums"><%= typeof totals !== 'undefined' ? totals.issuedCount : 0 %></strong>
+        <%= t('issued_vouchers_lbl') %>: <strong class="text-white tabular-nums"><%= typeof totals !== 'undefined' ? totals.issuedCount : 0 %></strong>
       </div>
     </div>
   </div>
@@ -38,53 +38,53 @@
 <!-- Read-Only Summary Cards -->
 <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
   <div class="rnr-card p-5">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Allocated</div>
-    <div class="text-2xl font-extrabold text-[#0F2544] tabular-nums mt-1" data-countup="<%= sumAllocated %>"><%= sumAllocated.toLocaleString('en-IN') %></div>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t('total_allocated') %></div>
+    <div class="text-2xl font-extrabold text-[#101010] tabular-nums mt-1" data-countup="<%= sumAllocated %>"><%= sumAllocated.toLocaleString('en-IN') %></div>
   </div>
-  <div class="rnr-card p-5 border-l-4 border-l-[#C8941A]">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Committed</div>
-    <div class="text-2xl font-extrabold text-[#93680C] tabular-nums mt-1" data-countup="<%= sumCommitted %>"><%= sumCommitted.toLocaleString('en-IN') %></div>
+  <div class="rnr-card p-5 border-l-4 border-l-[#2D4731]">
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t('th_committed') %></div>
+    <div class="text-2xl font-extrabold text-[#2D4731] tabular-nums mt-1" data-countup="<%= sumCommitted %>"><%= sumCommitted.toLocaleString('en-IN') %></div>
   </div>
   <div class="rnr-card p-5 border-l-4 border-l-emerald-600">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Debited</div>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t('th_debited') %></div>
     <div class="text-2xl font-extrabold text-emerald-700 tabular-nums mt-1" data-countup="<%= sumDebited %>"><%= sumDebited.toLocaleString('en-IN') %></div>
   </div>
-  <div class="rnr-card p-5 border-l-4 border-l-[#1B3B6F]">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Remaining</div>
-    <div class="text-2xl font-extrabold text-[#1B3B6F] tabular-nums mt-1" data-countup="<%= sumRemaining %>"><%= sumRemaining.toLocaleString('en-IN') %></div>
+  <div class="rnr-card p-5 border-l-4 border-l-[#2D4731]">
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t('th_remaining') %></div>
+    <div class="text-2xl font-extrabold text-[#2D4731] tabular-nums mt-1" data-countup="<%= sumRemaining %>"><%= sumRemaining.toLocaleString('en-IN') %></div>
   </div>
 </section>
 
 <!-- Annual Program Budgets Table -->
 <section class="rnr-card overflow-hidden mb-6">
   <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-    <h3 class="text-base font-bold text-[#0F2544]">Annual Program Budgets</h3>
-    <a href="/api/v1/reports/budget-statement?format=xlsx" class="text-xs font-semibold text-[#1B3B6F] hover:underline">Download XLSX →</a>
+    <h3 class="text-base font-bold text-[#101010]"><%= t('annual_program_budgets') %></h3>
+    <a href="/api/v1/reports/budget-statement?format=xlsx" class="text-xs font-semibold text-[#2D4731] hover:underline"><%= t('download_xlsx') %> →</a>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-sm text-left">
       <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
         <tr>
-          <th class="px-5 py-3">Program</th>
+          <th class="px-5 py-3"><%= t('th_program') %></th>
           <th class="px-5 py-3">FY</th>
-          <th class="px-5 py-3 text-right">Sanctioned</th>
-          <th class="px-5 py-3 text-right">Allocated</th>
-          <th class="px-5 py-3 text-right">Unallocated</th>
-          <th class="px-5 py-3">Status</th>
+          <th class="px-5 py-3 text-right"><%= t('th_sanctioned') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_allocated') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_unallocated') %></th>
+          <th class="px-5 py-3"><%= t('status') %></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
         <% if (programBudgets.length === 0) { %>
-          <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">No program budgets configured.</td></tr>
+          <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500"><%= t('no_program_budgets') %></td></tr>
         <% } %>
         <% programBudgets.forEach((b) => { %>
           <tr class="hover:bg-slate-50/70">
-            <td class="px-5 py-3.5 font-semibold text-[#0F2544]"><%= b.name %></td>
+            <td class="px-5 py-3.5 font-semibold text-[#101010]"><%= tVal(b.name) %></td>
             <td class="px-5 py-3.5 text-slate-600"><%= b.fiscalYear %></td>
             <td class="px-5 py-3.5 text-right tabular-nums"><%= b.totalAmountPts.toLocaleString('en-IN') %></td>
             <td class="px-5 py-3.5 text-right tabular-nums"><%= b.allocatedPts.toLocaleString('en-IN') %></td>
             <td class="px-5 py-3.5 text-right tabular-nums"><%= b.remainingUnallocatedPts.toLocaleString('en-IN') %></td>
-            <td class="px-5 py-3.5"><span class="rnr-badge <%= b.status === 'ACTIVE' ? 'rnr-badge-approved' : 'rnr-badge-pending' %>"><%= b.status %></span></td>
+            <td class="px-5 py-3.5"><span class="rnr-badge <%= b.status === 'ACTIVE' ? 'rnr-badge-approved' : 'rnr-badge-pending' %>"><%= tVal(b.status) %></span></td>
           </tr>
         <% }) %>
       </tbody>
@@ -95,42 +95,42 @@
 <!-- Manager / Department Utilisation (Read-Only) -->
 <section class="rnr-card overflow-hidden">
   <div class="px-5 py-4 border-b border-slate-100">
-    <h3 class="text-base font-bold text-[#0F2544]">Department &amp; Manager Utilisation</h3>
+    <h3 class="text-base font-bold text-[#101010]"><%= t('dept_mgr_utilisation') %></h3>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-sm text-left">
       <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
         <tr>
-          <th class="px-5 py-3">Manager</th>
-          <th class="px-5 py-3">Department</th>
-          <th class="px-5 py-3 text-right">Allocated</th>
-          <th class="px-5 py-3 text-right">Committed</th>
-          <th class="px-5 py-3 text-right">Debited</th>
-          <th class="px-5 py-3 text-right">Remaining</th>
-          <th class="px-5 py-3 w-44">Utilisation</th>
-          <th class="px-5 py-3">Status</th>
+          <th class="px-5 py-3"><%= t('th_manager') %></th>
+          <th class="px-5 py-3"><%= t('department') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_allocated') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_committed') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_debited') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_remaining') %></th>
+          <th class="px-5 py-3 w-44"><%= t('th_utilisation') %></th>
+          <th class="px-5 py-3"><%= t('status') %></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
         <% managerBudgets.forEach((mb) => { %>
           <% const pct = mb.allocatedPts > 0 ? Math.min(100, Math.round(((mb.committedPts + mb.debitedPts) / mb.allocatedPts) * 100)) : 0; %>
           <tr class="hover:bg-slate-50/70">
-            <td class="px-5 py-3.5 font-semibold text-[#0F2544]"><%= mb.manager.fullName %></td>
-            <td class="px-5 py-3.5 text-slate-600"><%= mb.manager.department ? mb.manager.department.name : 'General' %></td>
+            <td class="px-5 py-3.5 font-semibold text-[#101010]"><%= mb.manager.fullName %></td>
+            <td class="px-5 py-3.5 text-slate-600"><%= mb.manager.department ? tVal(mb.manager.department.name) : t('general_dept') %></td>
             <td class="px-5 py-3.5 text-right tabular-nums"><%= mb.allocatedPts.toLocaleString('en-IN') %></td>
-            <td class="px-5 py-3.5 text-right tabular-nums text-[#93680C]"><%= mb.committedPts.toLocaleString('en-IN') %></td>
+            <td class="px-5 py-3.5 text-right tabular-nums text-[#2D4731]"><%= mb.committedPts.toLocaleString('en-IN') %></td>
             <td class="px-5 py-3.5 text-right tabular-nums text-emerald-700 font-semibold"><%= mb.debitedPts.toLocaleString('en-IN') %></td>
-            <td class="px-5 py-3.5 text-right tabular-nums font-bold text-[#1B3B6F]"><%= mb.remainingPts.toLocaleString('en-IN') %></td>
+            <td class="px-5 py-3.5 text-right tabular-nums font-bold text-[#2D4731]"><%= mb.remainingPts.toLocaleString('en-IN') %></td>
             <td class="px-5 py-3.5">
               <div class="flex items-center gap-2">
                 <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div class="h-full rounded-full <%= pct >= 80 ? 'bg-[#C8941A]' : 'bg-[#1B3B6F]' %> rnr-bar-fill" data-bar-width="<%= pct %>%"></div>
+                  <div class="h-full rounded-full <%= pct >= 80 ? 'bg-[#2D4731]' : 'bg-[#2D4731]' %> rnr-bar-fill" data-bar-width="<%= pct %>%"></div>
                 </div>
                 <span class="text-xs font-semibold tabular-nums text-slate-600 w-9 text-right"><%= pct %>%</span>
               </div>
             </td>
             <td class="px-5 py-3.5">
-              <span class="rnr-badge <%= mb.isFrozen ? 'rnr-badge-rejected' : 'rnr-badge-approved' %>"><%= mb.isFrozen ? 'FROZEN' : 'ACTIVE' %></span>
+              <span class="rnr-badge <%= mb.isFrozen ? 'rnr-badge-rejected' : 'rnr-badge-approved' %>"><%= mb.isFrozen ? tVal('FROZEN') : tVal('ACTIVE') %></span>
             </td>
           </tr>
         <% }) %>

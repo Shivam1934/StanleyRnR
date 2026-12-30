@@ -1,46 +1,46 @@
 <%- include('../partials/header') %>
 <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
   <form id="emp-search-form" onsubmit="searchEmployees(event)" class="flex flex-wrap sm:flex-nowrap gap-2 w-full sm:w-auto">
-    <input id="emp-search-q" name="q" value="<%= q %>" placeholder="Search code, name, or email…" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64 min-w-0" />
-    <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-sm whitespace-nowrap">Search</button>
-    <button type="button" onclick="resetSearch()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm whitespace-nowrap">Reset</button>
+    <input id="emp-search-q" name="q" value="<%= q %>" placeholder="<%= t('emp_search_ph') %>" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-full sm:w-64 min-w-0" />
+    <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-sm whitespace-nowrap"><%= t('search') %></button>
+    <button type="button" onclick="resetSearch()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-sm whitespace-nowrap"><%= t('reset') %></button>
   </form>
   <div class="flex flex-wrap gap-2 text-sm">
-    <a href="/api/v1/employees/template" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50">Download Template</a>
-    <button onclick="document.getElementById('bulk-box').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg border border-brand-700 text-[#1B3B6F] hover:bg-brand-50">Bulk Excel Import</button>
-    <button onclick="document.getElementById('add-emp-box').classList.toggle('hidden')" class="px-3.5 py-1.5 rounded-lg btn-primary ">+ Add Employee</button>
+    <a href="/api/v1/employees/template" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50"><%= t('download_template') %></a>
+    <button onclick="document.getElementById('bulk-box').classList.toggle('hidden')" class="px-3 py-1.5 rounded-lg border border-brand-700 text-[#2D4731] hover:bg-brand-50"><%= t('bulk_excel_import') %></button>
+    <button onclick="document.getElementById('add-emp-box').classList.toggle('hidden')" class="px-3.5 py-1.5 rounded-lg btn-primary "><%= t('add_employee_btn') %></button>
   </div>
 </div>
 
 <!-- Bulk Import Panel -->
 <div id="bulk-box" class="hidden rnr-card p-5 mb-5">
-  <h3 class="font-semibold text-sm mb-2">Bulk Employee Excel Import (Dry Run → Error Sheet → Commit)</h3>
+  <h3 class="font-semibold text-sm mb-2"><%= t('bulk_emp_heading') %></h3>
   <div class="flex flex-wrap items-center gap-3">
     <input id="emp-file" type="file" accept=".xlsx,.xls" class="text-sm" />
-    <button onclick="dryRunEmp()" class="px-3.5 py-1.5 rounded-lg btn-primary text-sm">Validate (Dry Run)</button>
+    <button onclick="dryRunEmp()" class="px-3.5 py-1.5 rounded-lg btn-primary text-sm"><%= t('validate_dry_run') %></button>
   </div>
   <div id="emp-dry-run-out" class="mt-3 text-sm"></div>
 </div>
 
 <!-- Add Employee Panel -->
 <div id="add-emp-box" class="hidden rnr-card p-5 mb-5">
-  <h3 class="font-semibold text-sm mb-3">Add New Employee</h3>
+  <h3 class="font-semibold text-sm mb-3"><%= t('add_new_employee') %></h3>
   <form onsubmit="addEmployee(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
-    <input id="e-code" required placeholder="Emp Code (e.g. STN-250)" class="border rounded-lg px-3 py-1.5" />
-    <input id="e-name" required placeholder="Full Name" class="border rounded-lg px-3 py-1.5" />
-    <input id="e-email" type="email" required placeholder="Email" class="border rounded-lg px-3 py-1.5" />
-    <input id="e-mobile" placeholder="Mobile" class="border rounded-lg px-3 py-1.5" />
+    <input id="e-code" required placeholder="<%= t('emp_code_ph') %>" class="border rounded-lg px-3 py-1.5" />
+    <input id="e-name" required placeholder="<%= t('full_name') %>" class="border rounded-lg px-3 py-1.5" />
+    <input id="e-email" type="email" required placeholder="<%= t('email') %>" class="border rounded-lg px-3 py-1.5" />
+    <input id="e-mobile" placeholder="<%= t('mobile') %>" class="border rounded-lg px-3 py-1.5" />
     <select id="e-dept" class="border rounded-lg px-3 py-1.5">
-      <% departments.forEach(d => { %><option value="<%= d.id %>"><%= d.name %></option><% }) %>
+      <% departments.forEach(d => { %><option value="<%= d.id %>"><%= tVal(d.name) %></option><% }) %>
     </select>
     <select id="e-loc" class="border rounded-lg px-3 py-1.5">
-      <% locations.forEach(l => { %><option value="<%= l.id %>"><%= l.name %></option><% }) %>
+      <% locations.forEach(l => { %><option value="<%= l.id %>"><%= tVal(l.name) %></option><% }) %>
     </select>
     <select id="e-role" class="border rounded-lg px-3 py-1.5">
-      <% roles.forEach(r => { %><option value="<%= r.id %>"><%= r.roleCode %></option><% }) %>
+      <% roles.forEach(r => { %><option value="<%= r.id %>"><%= tVal(r.roleCode) %></option><% }) %>
     </select>
-    <input id="e-desig" placeholder="Designation" value="Associate" class="border rounded-lg px-3 py-1.5" />
-    <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium">Create Employee</button>
+    <input id="e-desig" placeholder="<%= t('designation') %>" value="Associate" class="border rounded-lg px-3 py-1.5" />
+    <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium"><%= t('create_employee') %></button>
   </form>
 </div>
 
@@ -48,52 +48,52 @@
   <!-- Edit Employee Modal -->
   <div id="edit-modal" class="hidden fixed inset-0 bg-slate-900/50 flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-xl shadow-xl w-full max-w-lg p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
-      <h3 class="text-lg font-semibold mb-4">Edit Employee</h3>
+      <h3 class="text-lg font-semibold mb-4"><%= t('edit_employee') %></h3>
       <input type="hidden" id="edit-emp-id">
       <div class="space-y-4 text-sm">
-        <input type="text" id="edit-full-name" placeholder="Full Name" class="w-full border rounded-lg p-2">
-        <input type="text" id="edit-designation" placeholder="Designation" class="w-full border rounded-lg p-2">
-        <input type="text" id="edit-grade" placeholder="Grade" class="w-full border rounded-lg p-2">
+        <input type="text" id="edit-full-name" placeholder="<%= t('full_name') %>" class="w-full border rounded-lg p-2">
+        <input type="text" id="edit-designation" placeholder="<%= t('designation') %>" class="w-full border rounded-lg p-2">
+        <input type="text" id="edit-grade" placeholder="<%= t('grade') %>" class="w-full border rounded-lg p-2">
         <select id="edit-department-id" class="w-full border rounded-lg p-2">
-          <option value="">Select Dept</option>
-          <% departments.forEach(d => { %> <option value="<%= d.id %>"><%= d.name %></option> <% }) %>
+          <option value=""><%= t('select_dept') %></option>
+          <% departments.forEach(d => { %> <option value="<%= d.id %>"><%= tVal(d.name) %></option> <% }) %>
         </select>
         <select id="edit-manager-id" class="w-full border rounded-lg p-2">
-          <option value="">No Manager</option>
+          <option value=""><%= t('no_manager') %></option>
           <% employees.forEach(e => { %> <option value="<%= e.id %>"><%= e.fullName %></option> <% }) %>
         </select>
         <select id="edit-status" class="w-full border rounded-lg p-2">
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="EXITED">EXITED</option>
+          <option value="ACTIVE"><%= tVal('ACTIVE') %></option>
+          <option value="EXITED"><%= tVal('EXITED') %></option>
         </select>
       </div>
       <div class="mt-6 flex justify-end gap-3">
-        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 border rounded-lg text-sm">Cancel</button>
-        <button onclick="handleEditEmployee()" class="px-4 py-2 btn-primary rounded-lg text-sm">Save Changes</button>
+        <button onclick="document.getElementById('edit-modal').classList.add('hidden')" class="px-4 py-2 border rounded-lg text-sm"><%= t('cancel') %></button>
+        <button onclick="handleEditEmployee()" class="px-4 py-2 btn-primary rounded-lg text-sm"><%= t('save_changes') %></button>
       </div>
     </div>
   </div>
   <div class="px-4 py-2 border-b border-slate-100 flex items-center justify-between text-xs text-slate-500">
-    <span id="emp-count">Loading employees…</span>
+    <span id="emp-count"><%= t('loading_employees') %></span>
     <span class="font-mono">GET /api/v1/employees</span>
   </div>
   <table class="w-full text-sm text-left">
     <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200 border-slate-200">
       <tr>
-        <th class="px-4 py-3">Code</th>
-        <th class="px-4 py-3">Name & Email</th>
-        <th class="px-4 py-3">Dept / Grade</th>
-        <th class="px-4 py-3">Manager</th>
-        <th class="px-4 py-3">Role</th>
-        <th class="px-4 py-3">DOB / DOJ</th>
-        <th class="px-4 py-3 text-right">Wallet</th>
-        <th class="px-4 py-3">Status</th>
-        <th class="px-4 py-3 text-right">Action</th>
+        <th class="px-4 py-3"><%= t('th_code') %></th>
+        <th class="px-4 py-3"><%= t('th_name_email') %></th>
+        <th class="px-4 py-3"><%= t('th_dept_grade') %></th>
+        <th class="px-4 py-3"><%= t('th_manager') %></th>
+        <th class="px-4 py-3"><%= t('role') %></th>
+        <th class="px-4 py-3"><%= t('th_dob_doj') %></th>
+        <th class="px-4 py-3 text-right"><%= t('th_wallet') %></th>
+        <th class="px-4 py-3"><%= t('status') %></th>
+        <th class="px-4 py-3 text-right"><%= t('action') %></th>
       </tr>
     </thead>
     <tbody id="emp-tbody" class="divide-y divide-slate-100">
       <tr>
-        <td colspan="9" class="px-4 py-8 text-center text-slate-400 text-sm">Loading employees via API…</td>
+        <td colspan="9" class="px-4 py-8 text-center text-slate-400 text-sm"><%= t('loading_employees_api') %></td>
       </tr>
     </tbody>
   </table>
@@ -115,23 +115,23 @@
   function renderEmployees(list) {
     const tbody = document.getElementById('emp-tbody');
     const countEl = document.getElementById('emp-count');
-    countEl.textContent = `Showing ${list.length} employee${list.length === 1 ? '' : 's'}`;
+    countEl.textContent = (window.t('showing_employees') || 'Showing {n} employee(s)').replace('{n}', list.length);
 
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400 text-sm">No employees found.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="9" class="px-4 py-8 text-center text-slate-400 text-sm">${esc(window.t('no_employees_found'))}</td></tr>`;
       return;
     }
 
     tbody.innerHTML = list.map((emp) => {
-      const deptName = emp.department ? emp.department.name : '-';
+      const deptName = emp.department ? window.tVal(emp.department.name) : '-';
       const mgrName = emp.manager ? emp.manager.fullName : '—';
-      const roleCode = emp.role ? emp.role.roleCode : '-';
+      const roleCode = emp.role ? window.tVal(emp.role.roleCode) : '-';
       const statusBadge = emp.status === 'ACTIVE'
         ? 'rnr-badge rnr-badge-approved'
         : 'rnr-badge rnr-badge-rejected';
       const actionBtn = emp.status === 'ACTIVE' && emp.id !== currentUserId
-        ? `<button onclick="openEditEmployeeModal(${JSON.stringify(emp).replace(/"/g, '&quot;')})" class="text-xs text-brand-600 hover:underline mr-3">Edit</button>
-           <button onclick="exitEmployee('${esc(emp.id)}', '${esc(emp.fullName)}')" class="text-xs text-[#B91C1C] hover:underline">Exit</button>`
+        ? `<button onclick="openEditEmployeeModal(${JSON.stringify(emp).replace(/"/g, '&quot;')})" class="text-xs text-brand-600 hover:underline mr-3">${esc(window.t('edit'))}</button>
+           <button onclick="exitEmployee('${esc(emp.id)}', '${esc(emp.fullName)}')" class="text-xs text-[#B91C1C] hover:underline">${esc(window.t('exit'))}</button>`
         : '';
 
       return `
@@ -146,7 +146,7 @@
           <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 text-[11px] font-medium">${esc(roleCode)}</span></td>
           <td class="px-4 py-2.5 text-xs text-slate-500">${esc(emp.dob || '-')} / ${esc(emp.doj || '-')}</td>
           <td class="px-4 py-2.5 text-right font-semibold">${esc(emp.walletBalancePts)}</td>
-          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge}">${esc(emp.status)}</span></td>
+          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${statusBadge}">${esc(window.tVal(emp.status))}</span></td>
           <td class="px-4 py-2.5 text-right">${actionBtn}</td>
         </tr>`;
     }).join('');
@@ -193,7 +193,7 @@
           designation: document.getElementById('e-desig').value,
         }),
       });
-      showToast('Employee created');
+      showToast(window.t('toast_emp_created'));
       e.target.reset();
       document.getElementById('add-emp-box').classList.add('hidden');
       await loadEmployees(document.getElementById('emp-search-q').value.trim());
@@ -201,10 +201,10 @@
   }
 
   async function exitEmployee(id, name) {
-    if (!confirm(`Mark ${name} as EXITED and apply the configured leaver balance policy?`)) return;
+    if (!confirm((window.t('confirm_exit_emp') || '').replace('{name}', name))) return;
     try {
       const res = await apiFetch(`/api/v1/employees/${id}/exit`, { method: 'POST' });
-      showToast(`Exited. Policy ${res.policyResult.policy} applied (${res.policyResult.adjustedPts} pts).`);
+      showToast((window.t('toast_emp_exited') || '').replace('{policy}', res.policyResult.policy).replace('{pts}', res.policyResult.adjustedPts));
       await loadEmployees(document.getElementById('emp-search-q').value.trim());
     } catch (err) { showToast(err.message, 'error'); }
   }
@@ -233,7 +233,7 @@
     };
     try {
       await apiFetch(`/api/v1/employees/${id}`, { method: 'PUT', body: JSON.stringify(data) });
-      showToast('Employee updated successfully');
+      showToast(window.t('toast_emp_updated'));
       document.getElementById('edit-modal').classList.add('hidden');
       await loadEmployees(document.getElementById('emp-search-q').value.trim());
     } catch (e) {
@@ -243,7 +243,7 @@
 
   async function dryRunEmp() {
     const file = document.getElementById('emp-file').files[0];
-    if (!file) return showToast('Select an Excel file first', 'error');
+    if (!file) return showToast(window.t('toast_select_excel'), 'error');
     const fd = new FormData();
     fd.append('file', file);
     try {
@@ -251,10 +251,10 @@
       lastBatchId = res.batchId;
       document.getElementById('emp-dry-run-out').innerHTML = `
         <div class="p-3 rounded-xl bg-slate-50 border">
-          Valid rows: <strong class="text-emerald-700">${res.validCount}</strong> • Error rows: <strong class="text-[#B91C1C]">${res.errorCount}</strong>
+          ${esc(window.t('valid_rows'))}: <strong class="text-emerald-700">${res.validCount}</strong> • ${esc(window.t('error_rows'))}: <strong class="text-[#B91C1C]">${res.errorCount}</strong>
           <div class="mt-2 flex gap-2">
-            ${res.errorCount > 0 ? `<a href="/api/v1/employees/bulk-import/${res.batchId}/errors" class="px-3 py-1 rounded bg-rose-600 text-white text-xs">Download Error XLSX</a>` : ''}
-            ${res.validCount > 0 ? `<button onclick="commitEmp()" class="px-3 py-1 rounded btn-primary text-xs">Confirm & Commit ${res.validCount} Rows</button>` : ''}
+            ${res.errorCount > 0 ? `<a href="/api/v1/employees/bulk-import/${res.batchId}/errors" class="px-3 py-1 rounded bg-rose-600 text-white text-xs">${esc(window.t('download_error_xlsx'))}</a>` : ''}
+            ${res.validCount > 0 ? `<button onclick="commitEmp()" class="px-3 py-1 rounded btn-primary text-xs">${esc(window.t('confirm_commit_rows').replace('{n}', res.validCount))}</button>` : ''}
           </div>
         </div>`;
     } catch (err) { showToast(err.message, 'error'); }
@@ -263,7 +263,7 @@
   async function commitEmp() {
     try {
       const res = await apiFetch(`/api/v1/employees/bulk-import/${lastBatchId}/commit`, { method: 'POST' });
-      showToast(`Committed ${res.createdCount} employees!`);
+      showToast(window.t('toast_committed_emps').replace('{n}', res.createdCount));
       document.getElementById('emp-dry-run-out').innerHTML = '';
       await loadEmployees(document.getElementById('emp-search-q').value.trim());
     } catch (err) { showToast(err.message, 'error'); }

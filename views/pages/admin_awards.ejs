@@ -1,25 +1,25 @@
 <%- include('../partials/header') %>
 <div class="rnr-card p-5 mb-6">
-  <h2 class="font-semibold text-slate-900 mb-3">Create Award Definition</h2>
+  <h2 class="font-semibold text-slate-900 mb-3"><%= t('create_award_def') %></h2>
   <form onsubmit="createAward(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
-    <input id="a-code" required placeholder="Code (AWD-GOLD)" class="border rounded-lg px-3 py-1.5" />
-    <input id="a-title" required placeholder="Award Title" class="border rounded-lg px-3 py-1.5" />
+    <input id="a-code" required placeholder="<%= t('award_code_ph') %>" class="border rounded-lg px-3 py-1.5" />
+    <input id="a-title" required placeholder="<%= t('award_title_ph') %>" class="border rounded-lg px-3 py-1.5" />
     <select id="a-cat" class="border rounded-lg px-3 py-1.5">
-      <option value="MONETARY">MONETARY</option>
-      <option value="NON_MONETARY">NON_MONETARY</option>
+      <option value="MONETARY"><%= tVal('MONETARY') %></option>
+      <option value="NON_MONETARY"><%= tVal('NON_MONETARY') %></option>
     </select>
     <select id="a-scope" class="border rounded-lg px-3 py-1.5">
-      <option value="INDIVIDUAL">INDIVIDUAL</option>
-      <option value="TEAM">TEAM</option>
+      <option value="INDIVIDUAL"><%= tVal('INDIVIDUAL') %></option>
+      <option value="TEAM"><%= tVal('TEAM') %></option>
     </select>
-    <input id="a-pts" type="number" required value="500" placeholder="Points Value" class="border rounded-lg px-3 py-1.5" />
+    <input id="a-pts" type="number" required value="500" placeholder="<%= t('points_value_ph') %>" class="border rounded-lg px-3 py-1.5" />
     <select id="a-val" class="border rounded-lg px-3 py-1.5">
-      <% values.forEach(v => { %><option value="<%= v.name %>"><%= v.name %></option><% }) %>
+      <% values.forEach(v => { %><option value="<%= v.name %>"><%= tVal(v.name) %></option><% }) %>
     </select>
     <label class="flex items-center gap-2 text-xs px-2">
-      <input id="a-appr" type="checkbox" /> Requires L2/HR Approval
+      <input id="a-appr" type="checkbox" /> <%= t('requires_l2_hr_approval') %>
     </label>
-    <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium">+ Add Award</button>
+    <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium"><%= t('add_award_btn') %></button>
   </form>
 </div>
 
@@ -27,14 +27,14 @@
   <table class="w-full text-sm text-left">
     <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
       <tr>
-        <th class="px-4 py-3">Artwork</th>
-        <th class="px-4 py-3">Code</th>
-        <th class="px-4 py-3">Award Title</th>
-        <th class="px-4 py-3">Category / Scope</th>
-        <th class="px-4 py-3 text-right">Points</th>
-        <th class="px-4 py-3">Approval</th>
-        <th class="px-4 py-3">Value Tag</th>
-        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3"><%= t('th_artwork') %></th>
+        <th class="px-4 py-3"><%= t('th_code') %></th>
+        <th class="px-4 py-3"><%= t('th_award_title') %></th>
+        <th class="px-4 py-3"><%= t('th_category_scope') %></th>
+        <th class="px-4 py-3 text-right"><%= t('points') %></th>
+        <th class="px-4 py-3"><%= t('th_approval') %></th>
+        <th class="px-4 py-3"><%= t('th_value_tag') %></th>
+        <th class="px-4 py-3"><%= t('status') %></th>
       </tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
@@ -43,21 +43,21 @@
         <tr class="group/row">
           <td class="px-4 py-2.5">
             <div class="flex items-center gap-2.5">
-              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FEF9EB] to-[#F4DFA0] border border-[#E2B13C]/30 flex items-center justify-center p-1.5 overflow-hidden flex-shrink-0">
-                <img src="<%= imgInfo.src %>" alt="<%= a.title %> illustration" class="w-full h-full object-contain transition-transform duration-300 group-hover/row:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#F2F6F3] to-[#C6D4C8] border border-[#C6D4C8]/30 flex items-center justify-center p-1.5 overflow-hidden flex-shrink-0">
+                <img src="<%= imgInfo.src %>" alt="<%= tVal(a.title) %>" class="w-full h-full object-contain transition-transform duration-300 group-hover/row:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
               </div>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full <%= imgInfo.isOfficial ? 'bg-emerald-50 text-emerald-700' : imgInfo.source === 'default' ? 'bg-slate-100 text-slate-500' : 'bg-[#FEF9EB] text-[#93680C]' %>">
-                <%= imgInfo.isOfficial ? 'Official' : imgInfo.source === 'default' ? 'Default' : 'SVG' %>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full <%= imgInfo.isOfficial ? 'bg-emerald-50 text-emerald-700' : imgInfo.source === 'default' ? 'bg-slate-100 text-slate-500' : 'bg-[#F2F6F3] text-[#2D4731]' %>">
+                <%= imgInfo.isOfficial ? t('artwork_official') : imgInfo.source === 'default' ? t('artwork_default') : 'SVG' %>
               </span>
             </div>
           </td>
           <td class="px-4 py-2.5 font-mono text-xs"><%= a.awardCode %></td>
-          <td class="px-4 py-2.5 font-medium"><%= a.title %></td>
-          <td class="px-4 py-2.5 text-xs"><%= a.category %> • <%= a.scope %></td>
+          <td class="px-4 py-2.5 font-medium"><%= tVal(a.title) %></td>
+          <td class="px-4 py-2.5 text-xs"><%= tVal(a.category) %> • <%= tVal(a.scope) %></td>
           <td class="px-4 py-2.5 text-right font-bold"><%= a.pointsValue %></td>
-          <td class="px-4 py-2.5 text-xs"><%= a.approvalRequired ? `Yes (${a.approverType || 'HR_ADMIN'})` : 'Auto-Approved' %></td>
-          <td class="px-4 py-2.5 text-xs"><%= a.valueTag || '-' %></td>
-          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= a.isActive ? 'rnr-badge rnr-badge-approved' : 'bg-slate-100 text-slate-500' %>"><%= a.isActive ? 'ACTIVE' : 'INACTIVE' %></span></td>
+          <td class="px-4 py-2.5 text-xs"><%= a.approvalRequired ? `${t('yes')} (${tVal(a.approverType || 'HR_ADMIN')})` : t('auto_approved') %></td>
+          <td class="px-4 py-2.5 text-xs"><%= a.valueTag ? tVal(a.valueTag) : '-' %></td>
+          <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= a.isActive ? 'rnr-badge rnr-badge-approved' : 'bg-slate-100 text-slate-500' %>"><%= a.isActive ? tVal('ACTIVE') : tVal('INACTIVE') %></span></td>
         </tr>
       <% }) %>
     </tbody>
@@ -80,7 +80,7 @@
           approverType: document.getElementById('a-appr').checked ? 'L2_MANAGER' : null,
         }),
       });
-      showToast('Award created');
+      showToast(window.t('toast_award_created'));
       setTimeout(() => location.reload(), 500);
     } catch (err) { showToast(err.message, 'error'); }
   }

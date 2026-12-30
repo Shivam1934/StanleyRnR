@@ -3,12 +3,12 @@
   <!-- Nomination History with Status Timelines -->
   <section class="lg:col-span-8 rnr-card p-5 sm:p-6">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-slate-100">
-      <h2 class="text-base font-bold text-[#0F2544]">Nomination History</h2>
+      <h2 class="text-base font-bold text-[#101010]"><%= t('nom_history') %></h2>
       <div class="flex flex-wrap gap-1.5 text-xs">
         <% ['ALL', 'AUTO_APPROVED', 'PENDING_APPROVAL', 'APPROVED', 'REJECTED'].forEach(st => { %>
           <a href="/manager/team?status=<%= st %>"
-            class="px-2.5 py-1 rounded-lg font-semibold transition <%= statusFilter === st ? 'bg-[#0F2544] text-white' : 'border border-slate-200 text-slate-600 hover:bg-slate-50' %>">
-            <%= st.replace('_', ' ') %>
+            class="px-2.5 py-1 rounded-lg font-semibold transition <%= statusFilter === st ? 'bg-[#101010] text-white' : 'border border-slate-200 text-slate-600 hover:bg-slate-50' %>">
+            <%= tVal(st) %>
           </a>
         <% }) %>
       </div>
@@ -17,7 +17,7 @@
     <div class="divide-y divide-slate-100">
       <% if (!nominations.length) { %>
         <div class="py-10 text-center text-sm text-slate-500">
-          No nominations match this filter. <a href="/manager/nominate" class="text-[#1B3B6F] font-semibold underline">Nominate a colleague</a>.
+          <%= t('no_noms_filter') %> <a href="/manager/nominate" class="text-[#2D4731] font-semibold underline"><%= t('nominate_colleague') %></a>.
         </div>
       <% } %>
       <% nominations.forEach(n => { %>
@@ -30,29 +30,29 @@
         <div class="py-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-bold text-[#0F2544]"><%= n.award.title %> → <span class="text-[#1B3B6F]"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></span></div>
-              <div class="text-[11px] text-slate-500 tabular-nums mt-0.5"><%= n.totalPts.toLocaleString('en-IN') %> pts</div>
+              <div class="text-sm font-bold text-[#101010]"><%= tVal(n.award.title) %> → <span class="text-[#2D4731]"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></span></div>
+              <div class="text-[11px] text-slate-500 tabular-nums mt-0.5"><%= n.totalPts.toLocaleString('en-IN') %> <%= t('pts_suffix') %></div>
             </div>
-            <span class="rnr-badge <%= badgeCls %>"><%= n.status.replace('_', ' ') %></span>
+            <span class="rnr-badge <%= badgeCls %>"><%= tVal(n.status) %></span>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed"><%= n.citationText %></p>
           <% if (n.decisionComment) { %>
-            <div class="text-xs text-[#B91C1C] bg-red-50 border border-red-100 rounded-lg px-3 py-1.5">Reviewer note: <%= n.decisionComment %></div>
+            <div class="text-xs text-[#B91C1C] bg-red-50 border border-red-100 rounded-lg px-3 py-1.5"><%= t('reviewer_note') %>: <%= n.decisionComment %></div>
           <% } %>
 
           <!-- Status Timeline -->
           <div class="pt-1 max-w-md">
             <div class="rnr-timeline">
-              <div class="rnr-timeline-step is-done"><span class="rnr-timeline-dot">✓</span><span>Submitted</span></div>
+              <div class="rnr-timeline-step is-done"><span class="rnr-timeline-dot">✓</span><span><%= t('tl_submitted') %></span></div>
               <div class="rnr-timeline-line <%= isPending ? '' : isRejected ? 'is-rejected' : 'is-done' %>"></div>
               <div class="rnr-timeline-step <%= isPending ? 'is-current' : isRejected ? 'is-rejected' : 'is-done' %>">
                 <span class="rnr-timeline-dot"><%= isPending ? '•' : isRejected ? '×' : '✓' %></span>
-                <span><%= n.status === 'AUTO_APPROVED' ? 'Auto' : 'Review' %></span>
+                <span><%= n.status === 'AUTO_APPROVED' ? t('tl_auto') : t('tl_review') %></span>
               </div>
               <div class="rnr-timeline-line <%= isApproved ? 'is-done' : isRejected ? 'is-rejected' : '' %>"></div>
               <div class="rnr-timeline-step <%= isApproved ? 'is-done' : isRejected ? 'is-rejected' : '' %>">
                 <span class="rnr-timeline-dot"><%= isApproved ? '✓' : isRejected ? '×' : '' %></span>
-                <span><%= isRejected ? 'Rejected' : 'Approved' %></span>
+                <span><%= isRejected ? t('tl_rejected') : t('tl_approved') %></span>
               </div>
             </div>
           </div>
@@ -63,18 +63,18 @@
 
   <!-- Team Leaderboard -->
   <aside class="lg:col-span-4 rnr-card p-5 sm:p-6 h-fit">
-    <h2 class="text-base font-bold text-[#0F2544] mb-4">Team Leaderboard</h2>
+    <h2 class="text-base font-bold text-[#101010] mb-4"><%= t('team_leaderboard') %></h2>
     <div class="space-y-2.5 text-sm">
       <% if (!leaderboard.length) { %>
-        <div class="text-xs text-slate-500">No direct reports assigned yet.</div>
+        <div class="text-xs text-slate-500"><%= t('no_direct_reports') %></div>
       <% } %>
       <% leaderboard.forEach((e, idx) => { %>
-        <div class="flex items-center justify-between p-3 rounded-xl <%= idx === 0 ? 'bg-[#FEF9EB] border border-[#F4DFA0]' : 'bg-slate-50 border border-slate-100' %>">
+        <div class="flex items-center justify-between p-3 rounded-xl <%= idx === 0 ? 'bg-[#F2F6F3] border border-[#C6D4C8]' : 'bg-slate-50 border border-slate-100' %>">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-xs font-extrabold <%= idx === 0 ? 'text-[#93680C]' : 'text-slate-400' %> w-6 tabular-nums">#<%= idx + 1 %></span>
-            <span class="font-semibold text-[#0F2544] truncate"><%= e.fullName %></span>
+            <span class="text-xs font-extrabold <%= idx === 0 ? 'text-[#2D4731]' : 'text-slate-400' %> w-6 tabular-nums">#<%= idx + 1 %></span>
+            <span class="font-semibold text-[#101010] truncate"><%= e.fullName %></span>
           </div>
-          <span class="font-bold text-[#93680C] tabular-nums text-xs"><%= e.walletBalancePts.toLocaleString('en-IN') %> pts</span>
+          <span class="font-bold text-[#2D4731] tabular-nums text-xs"><%= e.walletBalancePts.toLocaleString('en-IN') %> <%= t('pts_suffix') %></span>
         </div>
       <% }) %>
     </div>

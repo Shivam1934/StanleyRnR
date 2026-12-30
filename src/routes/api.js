@@ -162,7 +162,6 @@ router.post(
       MANAGER: 'mgr1@stanley.com',
       APPROVER: 'dir@stanley.com',
       EMPLOYEE: 'employee@stanley.com',
-      FINANCE_AUDITOR: 'finance@stanley.com',
     };
     const email = req.body?.email || emailMap[req.body?.role];
     if (!email) throw new AppError('Invalid demo role or email.', 422, 'INVALID_DEMO_ROLE');

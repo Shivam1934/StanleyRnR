@@ -5,13 +5,13 @@
       <div>
         <div class="flex items-center gap-2">
           <span class="font-bold text-slate-900"><%= v.name %></span>
-          <span class="text-[11px] px-2 py-0.5 rounded-full <%= v.simulateFailure ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700' %>"><%= v.simulateFailure ? 'SIMULATED 500' : 'HEALTHY' %></span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full <%= v.simulateFailure ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700' %>"><%= v.simulateFailure ? t('vendor_sim_500') : t('vendor_healthy') %></span>
         </div>
-        <div class="text-xs text-slate-500 mt-1">Priority: #<%= v.priority %> • Prepaid Escrow: <strong>₹<%= v.escrowBalanceInr.toLocaleString('en-IN') %></strong></div>
+        <div class="text-xs text-slate-500 mt-1"><%= t('priority') %>: #<%= v.priority %> • <%= t('prepaid_escrow') %>: <strong>₹<%= v.escrowBalanceInr.toLocaleString('en-IN') %></strong></div>
       </div>
       <div class="flex flex-col gap-2">
         <button onclick="toggleVendor('<%= v.id %>', <%= !v.simulateFailure %>)" class="px-3 py-1.5 rounded-lg text-xs font-semibold <%= v.simulateFailure ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white' %>">
-          <%= v.simulateFailure ? 'Restore Vendor' : 'Simulate HTTP 500' %>
+          <%= v.simulateFailure ? t('restore_vendor') : t('simulate_http_500') %>
         </button>
       </div>
     </div>
@@ -21,19 +21,27 @@
 <div class="rnr-card overflow-x-auto">
   <table class="w-full text-sm text-left">
     <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200">
-      <tr><th class="px-4 py-3">SKU</th><th class="px-4 py-3">Brand / Item</th><th class="px-4 py-3">Category</th><th class="px-4 py-3 text-right">Pts</th><th class="px-4 py-3">Tax Exempt</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Toggle</th></tr>
+      <tr>
+        <th class="px-4 py-3">SKU</th>
+        <th class="px-4 py-3"><%= t('th_brand_item') %></th>
+        <th class="px-4 py-3"><%= t('category') %></th>
+        <th class="px-4 py-3 text-right"><%= t('pts_suffix') %></th>
+        <th class="px-4 py-3"><%= t('th_tax_exempt') %></th>
+        <th class="px-4 py-3"><%= t('status') %></th>
+        <th class="px-4 py-3 text-right"><%= t('th_toggle') %></th>
+      </tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
       <% items.forEach(item => { %>
         <tr>
           <td class="px-4 py-2 font-mono text-xs"><%= item.sku %></td>
           <td class="px-4 py-2"><%= item.imageEmoji %> <strong><%= item.brandName %></strong> — <%= item.title %></td>
-          <td class="px-4 py-2 text-xs"><%= item.category %></td>
+          <td class="px-4 py-2 text-xs"><%= tVal(item.category) %></td>
           <td class="px-4 py-2 text-right font-semibold"><%= item.pointsRequired %></td>
-          <td class="px-4 py-2 text-xs"><%= item.isTaxExempt ? 'Yes' : 'No' %></td>
-          <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= item.isActive ? 'rnr-badge rnr-badge-approved' : 'bg-slate-100 text-slate-500' %>"><%= item.isActive ? 'ACTIVE' : 'DISABLED' %></span></td>
+          <td class="px-4 py-2 text-xs"><%= item.isTaxExempt ? t('yes') : t('no') %></td>
+          <td class="px-4 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= item.isActive ? 'rnr-badge rnr-badge-approved' : 'bg-slate-100 text-slate-500' %>"><%= item.isActive ? tVal('ACTIVE') : tVal('DISABLED') %></span></td>
           <td class="px-4 py-2 text-right">
-            <button onclick="toggleItem('<%= item.id %>', <%= !item.isActive %>)" class="text-xs px-2.5 py-1 rounded border hover:bg-slate-50"><%= item.isActive ? 'Disable' : 'Enable' %></button>
+            <button onclick="toggleItem('<%= item.id %>', <%= !item.isActive %>)" class="text-xs px-2.5 py-1 rounded border hover:bg-slate-50"><%= item.isActive ? t('disable') : t('enable') %></button>
           </td>
         </tr>
       <% }) %>
@@ -43,7 +51,7 @@
 <script>
   async function toggleVendor(id, fail) {
     await apiFetch(`/api/v1/admin/vendors/${id}`, { method: 'PUT', body: JSON.stringify({ simulateFailure: fail }) });
-    showToast(fail ? 'Vendor set to simulate HTTP 500 failover' : 'Vendor restored to HEALTHY');
+    showToast(fail ? window.t('toast_vendor_sim') : window.t('toast_vendor_ok'));
     setTimeout(() => location.reload(), 400);
   }
   async function toggleItem(id, active) {

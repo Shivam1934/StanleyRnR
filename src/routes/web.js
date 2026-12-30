@@ -22,7 +22,7 @@ router.get('/', (req, res) => {
 // ================= PG-COM-01: Login / SSO =================
 router.get('/login', (req, res) => {
   if (req.user) return res.redirect(homePathForRole(req.user.role.roleCode));
-  res.render('pages/login', { title: 'Sign In — Stanley RnR', reason: req.query.reason || null });
+  res.render('pages/login', { title: res.locals.t('login_title'), reason: req.query.reason || null });
 });
 
 // ================= PG-COM-02: Notifications Center =================
@@ -129,7 +129,7 @@ router.get(
     }
 
     res.render('pages/admin_dashboard', {
-      title: 'Executive HR Dashboard',
+      title: res.locals.t('admin_dashboard_title'),
       fy,
       kpis: { totalBudget, totalAllocated, totalCommitted, totalDebited, totalRemaining, participationPct, activeAwards, activeEmployees, pendingApprovals },
       deptSpend,
@@ -159,7 +159,7 @@ router.get(
       prisma.location.findMany({ orderBy: { name: 'asc' } }),
       prisma.rolePermission.findMany({ orderBy: { roleCode: 'asc' } }),
     ]);
-    res.render('pages/admin_employees', { title: 'Employee & Hierarchy Master', employees, departments, locations, roles, q });
+    res.render('pages/admin_employees', { title: res.locals.t('admin_employees_title'), employees, departments, locations, roles, q });
   })
 );
 
@@ -179,7 +179,7 @@ router.get(
         orderBy: { fullName: 'asc' },
       }),
     ]);
-    res.render('pages/admin_budgets', { title: 'Budget Management', programBudgets, managerBudgets, managers });
+    res.render('pages/admin_budgets', { title: res.locals.t('admin_budgets_title'), programBudgets, managerBudgets, managers });
   })
 );
 
@@ -192,7 +192,7 @@ router.get(
       prisma.awardMaster.findMany({ orderBy: { pointsValue: 'asc' } }),
       prisma.companyValue.findMany({ where: { isActive: true } }),
     ]);
-    res.render('pages/admin_awards', { title: 'Awards Master', awards, values });
+    res.render('pages/admin_awards', { title: res.locals.t('admin_awards_title'), awards, values });
   })
 );
 
@@ -216,7 +216,7 @@ router.get(
   requireRoleWeb(['HR_ADMIN']),
   asyncHandler(async (req, res) => {
     const policies = await getPolicies();
-    res.render('pages/admin_policies', { title: 'Point Conversion & Policy', policies });
+    res.render('pages/admin_policies', { title: res.locals.t('admin_policies_title'), policies });
   })
 );
 
@@ -229,7 +229,7 @@ router.get(
       prisma.cronJobLog.findMany({ orderBy: { createdAt: 'desc' }, take: 30 }),
       prisma.messageTemplate.findMany({ orderBy: { code: 'asc' } }),
     ]);
-    res.render('pages/admin_cron', { title: 'Cron & Templates Console', logs, templates, todayIst: getIstDateString() });
+    res.render('pages/admin_cron', { title: res.locals.t('admin_cron_title'), logs, templates, todayIst: getIstDateString() });
   })
 );
 
@@ -242,7 +242,7 @@ router.get(
       prisma.vendor.findMany({ orderBy: { priority: 'asc' } }),
       prisma.catalogueItem.findMany({ orderBy: [{ category: 'asc' }, { pointsRequired: 'asc' }] }),
     ]);
-    res.render('pages/admin_catalogue', { title: 'Catalogue & Vendor Control', vendors, items });
+    res.render('pages/admin_catalogue', { title: res.locals.t('admin_catalogue_title'), vendors, items });
   })
 );
 
@@ -261,7 +261,7 @@ router.get(
         take: 100,
       }),
     ]);
-    res.render('pages/admin_security', { title: 'Roles, RBAC & Audit Logs', roles, auditLogs, q });
+    res.render('pages/admin_security', { title: res.locals.t('admin_security_title'), roles, auditLogs, q });
   })
 );
 
@@ -277,7 +277,7 @@ router.get(
       prisma.pointLedger.aggregate({ where: { ptsDelta: { gt: 0 } }, _sum: { ptsDelta: true } }),
     ]);
     res.render('pages/admin_reports', {
-      title: 'Reports & Analytics Hub',
+      title: res.locals.t('admin_reports_title'),
       stats: { empCount, nomCount, rdmCount, totalPtsIssued: totalPtsIssued._sum.ptsDelta || 0 },
     });
   })
@@ -331,7 +331,7 @@ router.get(
     const showNudge = daysSinceLastNom >= 30;
 
     res.render('pages/manager_dashboard', {
-      title: 'Manager Dashboard',
+      title: res.locals.t('manager_dashboard_title'),
       fy,
       budget,
       pendingApprovals,
@@ -357,7 +357,7 @@ router.get(
         budgetLedger: { orderBy: { createdAt: 'desc' }, take: 100 },
       },
     });
-    res.render('pages/manager_budget', { title: 'My Budget Statement', fy, budgets });
+    res.render('pages/manager_budget', { title: res.locals.t('manager_budget_title'), fy, budgets });
   })
 );
 
@@ -376,7 +376,7 @@ router.get(
       }),
       prisma.managerBudget.findFirst({ where: { managerId: req.user.id, fiscalYear: fy } }),
     ]);
-    res.render('pages/manager_nominate', { title: 'Nominate Employee', awards, employees, budget, fy });
+    res.render('pages/manager_nominate', { title: res.locals.t('manager_nominate_title'), awards, employees, budget, fy });
   })
 );
 
@@ -390,7 +390,7 @@ router.get(
       orderBy: { createdAt: 'desc' },
       take: 10,
     });
-    res.render('pages/manager_nominate_bulk', { title: 'Bulk Excel Nomination', batches });
+    res.render('pages/manager_nominate_bulk', { title: res.locals.t('bulk_nom_title'), batches });
   })
 );
 
@@ -412,7 +412,7 @@ router.get(
       },
       orderBy: { createdAt: 'asc' },
     });
-    res.render('pages/manager_approvals', { title: 'Approvals Queue', queue });
+    res.render('pages/manager_approvals', { title: res.locals.t('manager_approvals_title'), queue });
   })
 );
 
@@ -436,7 +436,7 @@ router.get(
         take: 10,
       }),
     ]);
-    res.render('pages/manager_team', { title: 'Team History & Leaderboard', nominations, leaderboard, statusFilter });
+    res.render('pages/manager_team', { title: res.locals.t('manager_team_title'), nominations, leaderboard, statusFilter });
   })
 );
 
@@ -445,12 +445,14 @@ router.get(
   '/feed',
   requireAuthWeb,
   asyncHandler(async (req, res) => {
-    const [posts, values, myAwardsCount, lifetimeAgg] = await Promise.all([
+    const fy = getFiscalYearCode();
+    const isManager = req.user.role && req.user.role.roleCode === 'MANAGER';
+    const [posts, values, myAwardsCount, lifetimeAgg, allEmployees, awards, winnerContest, managerBudget, policies, fyRecipients] = await Promise.all([
       prisma.feedPost.findMany({
-        take: 30,
+        take: 40,
         orderBy: { createdAt: 'desc' },
         include: {
-          actor: { select: { fullName: true, designation: true, department: { select: { name: true } } } },
+          actor: { select: { id: true, fullName: true, designation: true, department: { select: { name: true } } } },
           award: true,
           nominator: { select: { fullName: true, empCode: true } },
           reactions: true,
@@ -466,18 +468,106 @@ router.get(
         where: { employeeId: req.user.id, ptsDelta: { gt: 0 } },
         _sum: { ptsDelta: true },
       }),
+      prisma.employee.findMany({
+        where: { status: 'ACTIVE' },
+        include: { department: { select: { name: true } } },
+        orderBy: { walletBalancePts: 'desc' },
+      }),
+      prisma.awardMaster.findMany({ where: { isActive: true }, orderBy: { pointsValue: 'asc' } }),
+      prisma.contest.findFirst({ where: { winnerEntryId: { not: null } }, orderBy: { createdAt: 'desc' } }),
+      isManager ? prisma.managerBudget.findFirst({ where: { managerId: req.user.id, fiscalYear: fy } }) : Promise.resolve(null),
+      getPolicies(),
+      prisma.nominationRecipient.findMany({
+        include: {
+          employee: { select: { id: true, fullName: true, designation: true, department: { select: { name: true } } } },
+          nomination: { select: { createdAt: true, award: { select: { pointsValue: true } } } },
+        },
+      }),
     ]);
+
+    // Current FY (April - March) Top Award Winners Leaderboard (Point #5)
+    const fyStartYear = new Date().getMonth() >= 3 ? new Date().getFullYear() : new Date().getFullYear() - 1;
+    const fyStartDate = new Date(fyStartYear, 3, 1);
+    const fyEndDate = new Date(fyStartYear + 1, 2, 31, 23, 59, 59);
+    const winnerMap = new Map();
+    for (const r of fyRecipients) {
+      const dt = r.nomination ? new Date(r.nomination.createdAt) : null;
+      if (dt && dt >= fyStartDate && dt <= fyEndDate && r.employee) {
+        const cur = winnerMap.get(r.employee.id) || {
+          id: r.employee.id,
+          fullName: r.employee.fullName,
+          department: r.employee.department ? r.employee.department.name : 'Stanley',
+          awardsCount: 0,
+          pointsPts: 0,
+        };
+        cur.awardsCount += 1;
+        cur.pointsPts += r.pointsAwarded || (r.nomination.award ? r.nomination.award.pointsValue : 0);
+        winnerMap.set(r.employee.id, cur);
+      }
+    }
+    let fyLeaderboard = Array.from(winnerMap.values())
+      .sort((a, b) => b.awardsCount - a.awardsCount || b.pointsPts - a.pointsPts)
+      .slice(0, 6);
+    if (fyLeaderboard.length === 0) {
+      fyLeaderboard = allEmployees.slice(0, 6).map((e) => ({
+        id: e.id,
+        fullName: e.fullName,
+        department: e.department ? e.department.name : 'Stanley',
+        awardsCount: 0,
+        pointsPts: e.walletBalancePts || 0,
+      }));
+    }
+
+    // Recent & Upcoming Birthdays (Points #17, #18)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const recentBirthdays = [];
+    const upcomingBirthdays = [];
+    for (const e of allEmployees) {
+      if (!e.dob) continue;
+      const parts = String(e.dob).split('-');
+      if (parts.length !== 3) continue;
+      const m = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      if (Number.isNaN(m) || Number.isNaN(d)) continue;
+      let target = new Date(today.getFullYear(), m, d);
+      let diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      if (diffDays < -180) {
+        target = new Date(today.getFullYear() + 1, m, d);
+        diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      } else if (diffDays > 180) {
+        target = new Date(today.getFullYear() - 1, m, d);
+        diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+      }
+      const dateLabel = target.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+      const item = { id: e.id, fullName: e.fullName, department: e.department ? e.department.name : 'Stanley', dateLabel, diffDays };
+      if (diffDays >= -7 && diffDays <= 0) {
+        recentBirthdays.push(item);
+      } else if (diffDays > 0 && diffDays <= 45) {
+        upcomingBirthdays.push(item);
+      }
+    }
+    recentBirthdays.sort((a, b) => b.diffDays - a.diffDays);
+    upcomingBirthdays.sort((a, b) => a.diffDays - b.diffDays);
+
     const wallOfFame = posts.filter((p) => p.postType === 'AWARD' || p.postType === 'KUDOS').slice(0, 4);
     const lifetimePts = lifetimeAgg._sum.ptsDelta || 0;
-    const level = computeLevel(lifetimePts);
     res.render('pages/feed', {
-      title: 'Recognition Home',
+      title: res.locals.t('feed_home_title'),
+      fy,
       posts,
       values,
       wallOfFame,
       myAwardsCount,
       lifetimePts,
-      level,
+      fyLeaderboard,
+      recentBirthdays: recentBirthdays.slice(0, 6),
+      upcomingBirthdays: upcomingBirthdays.slice(0, 6),
+      employees: allEmployees,
+      awards,
+      policies,
+      winnerContest,
+      managerBudget,
     });
   })
 );
@@ -496,7 +586,7 @@ router.get(
       prisma.companyValue.findMany({ where: { isActive: true } }),
       getPolicies(),
     ]);
-    res.render('pages/kudos_new', { title: 'Give Peer Kudos', employees, values, policies });
+    res.render('pages/kudos_new', { title: res.locals.t('give_peer_kudos'), employees, values, policies });
   })
 );
 
@@ -524,7 +614,7 @@ router.get(
     ]);
     const wishedIds = new Set(wishlists.map((w) => w.catalogueItemId));
     res.render('pages/rewards', {
-      title: 'Rewards Catalogue',
+      title: res.locals.t('rewards_title'),
       items,
       categories: allCategories.map((c) => c.category),
       wishedIds,
@@ -544,7 +634,7 @@ router.get(
       include: { vendor: { select: { name: true, code: true } } },
       orderBy: { createdAt: 'desc' },
     });
-    res.render('pages/rewards_orders', { title: 'Order History & Vouchers', orders });
+    res.render('pages/rewards_orders', { title: res.locals.t('order_history'), orders });
   })
 );
 
@@ -585,7 +675,7 @@ router.get(
       prisma.surveyResponse.findMany({ where: { employeeId: req.user.id }, select: { surveyId: true } }),
     ]);
     const completedIds = new Set(responses.map((r) => r.surveyId));
-    res.render('pages/surveys', { title: 'Pulse Surveys & eNPS', surveys, completedIds });
+    res.render('pages/surveys', { title: res.locals.t('surveys_title'), surveys, completedIds });
   })
 );
 
@@ -609,7 +699,7 @@ router.get(
       remaining: managerBudgets.reduce((s, b) => s + b.remainingPts, 0),
       issuedCount,
     };
-    res.render('pages/finance_budgets', { title: 'Budget & Spend Overview', programBudgets, managerBudgets, totals });
+    res.render('pages/finance_budgets', { title: res.locals.t('finance_budgets_title'), programBudgets, managerBudgets, totals });
   })
 );
 
@@ -633,7 +723,7 @@ router.get(
       if (o.isTaxable) taxableByEmp[key].taxableInr += o.inrValue;
     }
     res.render('pages/finance_settlements', {
-      title: 'Voucher Settlement & Tax',
+      title: res.locals.t('finance_settlements_title'),
       fy,
       orders,
       taxSummary: Object.values(taxableByEmp),
@@ -655,7 +745,7 @@ router.get(
       take: 200,
     });
     const modules = ['AUTH', 'EMPLOYEES', 'BUDGETS', 'AWARDS', 'NOMINATIONS', 'KUDOS', 'REDEMPTIONS', 'POLICIES', 'VENDORS', 'SECURITY', 'SYSTEM'];
-    res.render('pages/finance_audit_logs', { title: 'Audit Log Explorer', auditLogs, modules, moduleFilter });
+    res.render('pages/finance_audit_logs', { title: res.locals.t('finance_audit_title'), auditLogs, modules, moduleFilter });
   })
 );
 

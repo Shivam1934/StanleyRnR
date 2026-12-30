@@ -1,32 +1,38 @@
 <%- include('../partials/header') %>
 <div class="rnr-card p-5 mb-6 flex flex-wrap items-center justify-between gap-4">
   <div>
-    <h2 class="font-semibold text-slate-900">Daily 09:00 IST Milestone Auto-Recognition Job</h2>
-    <p class="text-xs text-slate-500">Scans active employees matching DOB / DOJ today (<%= todayIst %>). Idempotent ledger keys prevent duplicate credits on re-run.</p>
+    <h2 class="font-semibold text-slate-900"><%= t('cron_heading') %></h2>
+    <p class="text-xs text-slate-500"><%= t('cron_sub').replace('{date}', todayIst) %></p>
   </div>
   <div class="flex items-center gap-2">
     <input id="cron-date" type="date" value="<%= todayIst %>" class="border rounded-lg px-3 py-1.5 text-sm" />
-    <button onclick="runCronNow()" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold ">Trigger Job Now</button>
+    <button onclick="runCronNow()" class="px-4 py-2 rounded-lg btn-primary text-sm font-semibold "><%= t('trigger_job_now') %></button>
   </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
   <div class="rnr-card p-5">
-    <h3 class="font-semibold text-slate-900 mb-3">Cron Run History Logs</h3>
+    <h3 class="font-semibold text-slate-900 mb-3"><%= t('cron_logs_heading') %></h3>
     <div class="overflow-x-auto">
       <table class="w-full text-xs text-left">
         <thead class="uppercase text-slate-500 border-b">
-          <tr><th class="py-2">Run Date</th><th class="py-2">Scanned</th><th class="py-2">Credited</th><th class="py-2">Failed</th><th class="py-2">Status</th></tr>
+          <tr>
+            <th class="py-2"><%= t('th_run_date') %></th>
+            <th class="py-2"><%= t('th_scanned') %></th>
+            <th class="py-2"><%= t('th_credited') %></th>
+            <th class="py-2"><%= t('th_failed') %></th>
+            <th class="py-2"><%= t('status') %></th>
+          </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          <% if (!logs.length) { %><tr><td colspan="5" class="py-6 text-center text-slate-400">No cron runs recorded yet. Click Trigger Job Now to test!</td></tr><% } %>
+          <% if (!logs.length) { %><tr><td colspan="5" class="py-6 text-center text-slate-400"><%= t('no_cron_runs') %></td></tr><% } %>
           <% logs.forEach(l => { %>
             <tr>
               <td class="py-2 font-mono"><%= l.runDate %></td>
               <td class="py-2"><%= l.recordsScanned %></td>
               <td class="py-2 font-bold text-emerald-700"><%= l.recordsSucceeded %></td>
               <td class="py-2 text-[#B91C1C]"><%= l.recordsFailed %></td>
-              <td class="py-2"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold"><%= l.status %></span></td>
+              <td class="py-2"><span class="px-2 py-0.5 rounded bg-slate-100 font-semibold"><%= tVal(l.status) %></span></td>
             </tr>
           <% }) %>
         </tbody>
@@ -35,16 +41,16 @@
   </div>
 
   <div class="rnr-card p-5">
-    <h3 class="font-semibold text-slate-900 mb-3">Greeting Message Templates</h3>
+    <h3 class="font-semibold text-slate-900 mb-3"><%= t('greeting_templates') %></h3>
     <div class="space-y-4">
-      <% templates.forEach(t => { %>
+      <% templates.forEach(tpl => { %>
         <div class="p-3 rounded-xl border border-slate-200 text-sm">
           <div class="flex items-center justify-between mb-1">
-            <span class="font-semibold"><%= t.name %></span>
-            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100"><%= t.channel %></span>
+            <span class="font-semibold"><%= tpl.name %></span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-slate-100"><%= tpl.channel %></span>
           </div>
-          <textarea id="tpl-<%= t.id %>" rows="2" class="w-full border rounded-lg p-2 text-xs mb-2"><%= t.body %></textarea>
-          <button onclick="saveTpl('<%= t.id %>', '<%= t.subject || '' %>')" class="text-xs px-3 py-1 rounded bg-slate-900 text-white">Save Template</button>
+          <textarea id="tpl-<%= tpl.id %>" rows="2" class="w-full border rounded-lg p-2 text-xs mb-2"><%= tpl.body %></textarea>
+          <button onclick="saveTpl('<%= tpl.id %>', '<%= tpl.subject || '' %>')" class="text-xs px-3 py-1 rounded bg-slate-900 text-white"><%= t('save_template') %></button>
         </div>
       <% }) %>
     </div>
@@ -55,14 +61,14 @@
     const runDate = document.getElementById('cron-date').value;
     try {
       const res = await apiFetch('/api/v1/admin/cron/run', { method: 'POST', body: JSON.stringify({ runDate }) });
-      showToast(`Cron finished: scanned ${res.data.recordsScanned}, credited ${res.data.recordsSucceeded}`);
+      showToast(window.t('toast_cron_done').replace('{s}', res.data.recordsScanned).replace('{c}', res.data.recordsSucceeded));
       setTimeout(() => location.reload(), 600);
     } catch (err) { showToast(err.message, 'error'); }
   }
   async function saveTpl(id, subject) {
     try {
       await apiFetch(`/api/v1/admin/templates/${id}`, { method: 'PUT', body: JSON.stringify({ subject, body: document.getElementById(`tpl-${id}`).value }) });
-      showToast('Template saved');
+      showToast(window.t('toast_template_saved'));
     } catch (err) { showToast(err.message, 'error'); }
   }
 </script>

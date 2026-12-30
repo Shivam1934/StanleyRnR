@@ -110,14 +110,14 @@ describe('Stanley RnR Mandatory QA Suite', () => {
           nominator: mgr,
           awardId: award.id,
           recipientIds: [rec1.id],
-          citationText: 'Concurrent nomination A',
+          citationText: 'Outstanding support on the quarterly showroom launch.',
           idempotencyKey: `test-nom-a-${Date.now()}`,
         }),
         createNomination({
           nominator: mgr,
           awardId: award.id,
           recipientIds: [rec2.id],
-          citationText: 'Concurrent nomination B',
+          citationText: 'Exceptional teamwork resolving critical client delivery.',
           idempotencyKey: `test-nom-b-${Date.now()}`,
         }),
       ]);

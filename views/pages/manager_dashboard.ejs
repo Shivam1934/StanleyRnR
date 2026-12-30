@@ -10,8 +10,14 @@
   const makeInitials = (name) => (name || 'S').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
   const ageLabel = (d) => {
     const hrs = Math.max(1, Math.floor((Date.now() - new Date(d).getTime()) / 3600000));
-    if (hrs < 24) return `${hrs}h waiting`;
-    return `${Math.floor(hrs / 24)}d waiting`;
+    if (hrs < 24) return t('waiting_h').replace('{n}', hrs);
+    return t('waiting_d').replace('{n}', Math.floor(hrs / 24));
+  };
+  const translatePostTitle = (title) => {
+    if (!title) return '';
+    const m = title.match(/^(.+?) awarded to (.+)$/);
+    if (m) return t('awarded_to').replace('{award}', tVal(m[1])).replace('{name}', m[2]);
+    return tVal(title);
   };
 %>
 
@@ -19,78 +25,78 @@
 <section class="rnr-hero p-6 sm:p-8 mb-6">
   <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
     <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FDE68A] text-xs font-semibold mb-3">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#E2B13C]"></span>
-        Manager Portal • <%= fy %>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#E4ECE5] text-xs font-semibold mb-3">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#C6D4C8]"></span>
+        <%= t('mgr_portal_badge') %> • <%= fy %>
       </div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Hello, <%= firstName %></h2>
+      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight"><%= t('hello') %>, <%= firstName %></h2>
       <p class="text-slate-300 text-sm mt-1.5 max-w-lg">
-        Recognise top contributors, review pending team approvals, and track your FY budget pool in real time.
+        <%= t('mgr_hero_sub') %>
       </p>
       <div class="flex flex-wrap items-center gap-3 mt-5">
         <a href="/manager/nominate" class="btn-gold">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
-          Nominate a Colleague
+          <%= t('nominate_colleague') %>
         </a>
         <a href="/manager/nominate/bulk" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
-          Bulk Upload
+          <%= t('bulk_upload') %>
         </a>
         <a href="/manager/budget" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
-          Budget Statement
+          <%= t('budget_statement') %>
         </a>
       </div>
     </div>
 
     <div class="md:text-right bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-6 py-4 flex-shrink-0">
-      <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Remaining Team Budget</div>
-      <div class="text-3xl sm:text-4xl font-extrabold text-[#FDE68A] tabular-nums mt-1" data-countup="<%= rem %>" data-suffix=" pts">
-        <%= rem.toLocaleString('en-IN') %> pts
+      <div class="text-xs font-semibold uppercase tracking-wider text-slate-300"><%= t('remaining_team_budget') %></div>
+      <div class="text-3xl sm:text-4xl font-extrabold text-[#E4ECE5] tabular-nums mt-1" data-countup="<%= rem %>" data-suffix=" <%= t('pts_suffix') %>">
+        <%= rem.toLocaleString('en-IN') %> <%= t('pts_suffix') %>
       </div>
       <div class="text-xs text-slate-300 mt-1">
-        Pending approvals: <strong class="text-white tabular-nums"><%= pendingApprovals %></strong>
+        <%= t('pending_approvals_lbl') %>: <strong class="text-white tabular-nums"><%= pendingApprovals %></strong>
       </div>
     </div>
   </div>
 </section>
 
 <% if (showNudge) { %>
-  <div class="mb-6 p-4 rounded-2xl bg-[#FEF9EB] border border-[#F4DFA0] flex flex-wrap items-center justify-between gap-3">
-    <div class="text-sm text-[#714E09]">
-      <strong>Gentle reminder:</strong> It has been <span class="tabular-nums font-bold"><%= daysSinceLastNom %> days</span> since your last nomination. Spot someone living our values this week.
+  <div class="mb-6 p-4 rounded-2xl bg-[#F2F6F3] border border-[#C6D4C8] flex flex-wrap items-center justify-between gap-3">
+    <div class="text-sm text-[#1E3021]">
+      <strong><%= t('gentle_reminder') %></strong> <%= t('nudge_text').replace('{days}', daysSinceLastNom) %>
     </div>
-    <a href="/manager/nominate" class="btn-primary text-xs py-2">Nominate now</a>
+    <a href="/manager/nominate" class="btn-primary text-xs py-2"><%= t('nominate_now') %></a>
   </div>
 <% } %>
 
 <!-- 4-Bucket FY Budget Cards -->
 <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
   <div class="rnr-card p-5">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Allocated Pool</div>
-    <div class="text-2xl font-extrabold text-[#0F2544] tabular-nums mt-1" data-countup="<%= alloc %>"><%= alloc.toLocaleString('en-IN') %></div>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t('allocated_pool') %></div>
+    <div class="text-2xl font-extrabold text-[#101010] tabular-nums mt-1" data-countup="<%= alloc %>"><%= alloc.toLocaleString('en-IN') %></div>
   </div>
-  <div class="rnr-card p-5 border-l-4 border-l-[#C8941A]">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Committed (Pending)</div>
-    <div class="text-2xl font-extrabold text-[#93680C] tabular-nums mt-1" data-countup="<%= comm %>"><%= comm.toLocaleString('en-IN') %></div>
+  <div class="rnr-card p-5 border-l-4 border-l-[#2D4731]">
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t('committed_pending') %></div>
+    <div class="text-2xl font-extrabold text-[#2D4731] tabular-nums mt-1" data-countup="<%= comm %>"><%= comm.toLocaleString('en-IN') %></div>
   </div>
   <div class="rnr-card p-5 border-l-4 border-l-emerald-600">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Debited (Approved)</div>
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t('debited_approved') %></div>
     <div class="text-2xl font-extrabold text-emerald-700 tabular-nums mt-1" data-countup="<%= deb %>"><%= deb.toLocaleString('en-IN') %></div>
   </div>
-  <div class="rnr-card p-5 border-l-4 border-l-[#1B3B6F]">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Remaining Available</div>
-    <div class="text-2xl font-extrabold text-[#1B3B6F] tabular-nums mt-1" data-countup="<%= rem %>"><%= rem.toLocaleString('en-IN') %></div>
+  <div class="rnr-card p-5 border-l-4 border-l-[#2D4731]">
+    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500"><%= t('remaining_available') %></div>
+    <div class="text-2xl font-extrabold text-[#2D4731] tabular-nums mt-1" data-countup="<%= rem %>"><%= rem.toLocaleString('en-IN') %></div>
   </div>
 </section>
 
 <!-- Budget Utilization Bar -->
 <div class="rnr-card p-4 mb-6">
   <div class="flex items-center justify-between text-xs text-slate-500 mb-2">
-    <span class="font-semibold text-[#0F2544]">FY Budget Utilisation</span>
-    <span class="tabular-nums"><%= debPct + commPct %>% used or committed</span>
+    <span class="font-semibold text-[#101010]"><%= t('fy_budget_util') %></span>
+    <span class="tabular-nums"><%= debPct + commPct %>% <%= t('used_or_committed') %></span>
   </div>
   <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex">
-    <div class="bg-emerald-600 h-full rnr-bar-fill" data-bar-width="<%= debPct %>%" title="Debited: <%= debPct %>%"></div>
-    <div class="bg-[#C8941A] h-full rnr-bar-fill" data-bar-width="<%= commPct %>%" title="Committed: <%= commPct %>%"></div>
+    <div class="bg-emerald-600 h-full rnr-bar-fill" data-bar-width="<%= debPct %>%" title="<%= t('th_debited') %>: <%= debPct %>%"></div>
+    <div class="bg-[#2D4731] h-full rnr-bar-fill" data-bar-width="<%= commPct %>%" title="<%= t('th_committed') %>: <%= commPct %>%"></div>
   </div>
 </div>
 
@@ -98,16 +104,16 @@
 <section class="mb-6">
   <div class="flex items-center justify-between mb-3">
     <div class="flex items-center gap-2">
-      <h3 class="text-base font-bold text-[#0F2544]">Pending Approvals</h3>
+      <h3 class="text-base font-bold text-[#101010]"><%= t('pending_approval') %></h3>
       <span class="rnr-badge <%= pendingApprovals > 0 ? 'rnr-badge-pending' : 'rnr-badge-approved' %> tabular-nums"><%= pendingApprovals %></span>
     </div>
-    <a href="/manager/approvals" class="text-xs font-semibold text-[#1B3B6F] hover:underline">Open full queue →</a>
+    <a href="/manager/approvals" class="text-xs font-semibold text-[#2D4731] hover:underline"><%= t('open_full_queue') %> →</a>
   </div>
 
   <% const safePendingQueue = (typeof pendingQueue !== 'undefined' && pendingQueue) ? pendingQueue : []; %>
   <% if (safePendingQueue.length === 0) { %>
     <div class="rnr-card p-6 text-center text-sm text-slate-500">
-      All caught up — no pending nominations require your review right now.
+      <%= t('no_pending_mgr') %>
     </div>
   <% } else { %>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -115,14 +121,14 @@
         <div class="rnr-card p-5 space-y-3" id="approval-card-<%= n.id %>">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="text-sm font-bold text-[#0F2544]"><%= n.award.title %></div>
+              <div class="text-sm font-bold text-[#101010]"><%= tVal(n.award.title) %></div>
               <div class="text-xs text-slate-500 mt-0.5">
-                For <strong class="text-slate-800"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong>
-                • Nominated by <%= n.nominator.fullName %>
+                <%= t('for_recipient') %> <strong class="text-slate-800"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong>
+                • <%= t('nominated_by') %> <%= n.nominator.fullName %>
               </div>
             </div>
             <div class="text-right flex-shrink-0">
-              <div class="rnr-badge rnr-badge-gold tabular-nums"><%= n.totalPts.toLocaleString('en-IN') %> pts</div>
+              <div class="rnr-badge rnr-badge-gold tabular-nums"><%= n.totalPts.toLocaleString('en-IN') %> <%= t('pts_suffix') %></div>
               <div class="text-[11px] font-semibold text-[#B45309] mt-1"><%= ageLabel(n.createdAt) %></div>
             </div>
           </div>
@@ -131,18 +137,18 @@
 
           <!-- Reject Comment Box (toggled inline) -->
           <div id="reject-box-<%= n.id %>" class="hidden space-y-2">
-            <label for="reject-reason-<%= n.id %>" class="block text-[11px] font-semibold text-slate-600">Reason for rejection (required)</label>
-            <input id="reject-reason-<%= n.id %>" type="text" placeholder="Provide brief feedback for the nominator…"
+            <label for="reject-reason-<%= n.id %>" class="block text-[11px] font-semibold text-slate-600"><%= t('reason_reject_req') %></label>
+            <input id="reject-reason-<%= n.id %>" type="text" placeholder="<%= t('reason_reject_ph') %>"
               class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white" />
             <div class="flex gap-2 justify-end">
-              <button type="button" onclick="toggleReject('<%= n.id %>', false)" class="btn-secondary text-xs py-1.5 px-3">Cancel</button>
-              <button type="button" onclick="submitDecision('<%= n.id %>', 'REJECT')" class="px-3 py-1.5 rounded-lg bg-[#B91C1C] hover:bg-red-800 text-white text-xs font-semibold">Confirm Reject</button>
+              <button type="button" onclick="toggleReject('<%= n.id %>', false)" class="btn-secondary text-xs py-1.5 px-3"><%= t('cancel') %></button>
+              <button type="button" onclick="submitDecision('<%= n.id %>', 'REJECT')" class="px-3 py-1.5 rounded-lg bg-[#B91C1C] hover:bg-red-800 text-white text-xs font-semibold"><%= t('confirm_reject') %></button>
             </div>
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100" id="approval-actions-<%= n.id %>">
-            <button type="button" onclick="toggleReject('<%= n.id %>', true)" class="btn-secondary text-xs py-1.5 px-3 text-[#B91C1C] border-red-200 hover:bg-red-50">Reject</button>
-            <button type="button" onclick="submitDecision('<%= n.id %>', 'APPROVE')" class="btn-primary text-xs py-1.5 px-4 bg-emerald-700 hover:bg-emerald-800">Approve Award</button>
+            <button type="button" onclick="toggleReject('<%= n.id %>', true)" class="btn-secondary text-xs py-1.5 px-3 text-[#B91C1C] border-red-200 hover:bg-red-50"><%= t('reject') %></button>
+            <button type="button" onclick="submitDecision('<%= n.id %>', 'APPROVE')" class="btn-primary text-xs py-1.5 px-4 bg-emerald-700 hover:bg-emerald-800"><%= t('approve_award') %></button>
           </div>
         </div>
       <% }) %>
@@ -154,8 +160,8 @@
 <% if (typeof wallOfFame !== 'undefined' && wallOfFame.length > 0) { %>
 <section class="mb-6">
   <div class="flex items-center justify-between mb-3">
-    <h3 class="text-base font-bold text-[#0F2544]">Wall of Fame</h3>
-    <a href="/feed" class="text-xs font-semibold text-[#1B3B6F] hover:underline">View social feed →</a>
+    <h3 class="text-base font-bold text-[#101010]"><%= t('wall_of_fame') %></h3>
+    <a href="/feed" class="text-xs font-semibold text-[#2D4731] hover:underline"><%= t('view_social_feed') %> →</a>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <% wallOfFame.forEach((item) => { %>
@@ -164,14 +170,14 @@
           <div class="relative flex-shrink-0 group/award">
             <span class="rnr-avatar rnr-avatar-gold w-9 h-9 text-xs"><%= makeInitials(item.actor ? item.actor.fullName : item.title) %></span>
             <% if (item.postType === 'AWARD') { %>
-              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-[#E2B13C]/70 shadow-sm flex items-center justify-center p-0.5 overflow-hidden">
-                <img src="<%= resolveAwardImage(item.award) %>" alt="<%= item.award ? item.award.title + ' illustration' : 'Recognition Award illustration' %>" class="w-full h-full object-contain transition-transform duration-300 group-hover/award:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
+              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-[#C6D4C8]/70 shadow-sm flex items-center justify-center p-0.5 overflow-hidden">
+                <img src="<%= resolveAwardImage(item.award) %>" alt="<%= item.award ? tVal(item.award.title) : t('recognition') %>" class="w-full h-full object-contain transition-transform duration-300 group-hover/award:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
               </span>
             <% } %>
           </div>
           <div class="min-w-0">
-            <div class="text-xs font-bold text-[#0F2544] truncate"><%= item.actor ? item.actor.fullName : 'Team Stanley' %></div>
-            <div class="text-[11px] text-[#93680C] font-semibold truncate"><%= item.title %></div>
+            <div class="text-xs font-bold text-[#101010] truncate"><%= item.actor ? item.actor.fullName : t('stanley_team') %></div>
+            <div class="text-[11px] text-[#2D4731] font-semibold truncate"><%= translatePostTitle(item.title) %></div>
           </div>
         </div>
         <p class="text-[11px] text-slate-600 mt-2.5 line-clamp-2"><%= item.body %></p>
@@ -184,12 +190,12 @@
 <!-- Recent Nominations with Status Timeline -->
 <section class="rnr-card overflow-hidden">
   <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-    <h3 class="text-base font-bold text-[#0F2544]">My Recent Nominations</h3>
-    <a href="/manager/team" class="text-xs font-semibold text-[#1B3B6F] hover:underline">View full team history →</a>
+    <h3 class="text-base font-bold text-[#101010]"><%= t('my_recent_noms') %></h3>
+    <a href="/manager/team" class="text-xs font-semibold text-[#2D4731] hover:underline"><%= t('view_full_team_hist') %> →</a>
   </div>
   <% if (!recentNominations || recentNominations.length === 0) { %>
     <div class="p-8 text-center text-sm text-slate-500">
-      No nominations yet. <a href="/manager/nominate" class="text-[#1B3B6F] font-semibold underline">Nominate your first colleague</a>.
+      <%= t('no_noms_yet') %> <a href="/manager/nominate" class="text-[#2D4731] font-semibold underline"><%= t('nominate_first') %></a>.
     </div>
   <% } else { %>
     <div class="divide-y divide-slate-100">
@@ -203,31 +209,31 @@
         <div class="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 transition">
           <div class="min-w-0 lg:w-5/12">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-sm font-bold text-[#0F2544]"><%= n.award.title %></span>
-              <span class="rnr-badge <%= badgeCls %>"><%= n.status.replace('_', ' ') %></span>
+              <span class="text-sm font-bold text-[#101010]"><%= tVal(n.award.title) %></span>
+              <span class="rnr-badge <%= badgeCls %>"><%= tVal(n.status) %></span>
             </div>
             <div class="text-xs text-slate-500 mt-1">
-              Recipient: <strong class="text-slate-700"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong> •
-              <span class="font-bold text-[#93680C] tabular-nums"><%= n.totalPts.toLocaleString('en-IN') %> pts</span>
+              <%= t('recipient_lbl') %>: <strong class="text-slate-700"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong> •
+              <span class="font-bold text-[#2D4731] tabular-nums"><%= n.totalPts.toLocaleString('en-IN') %> <%= t('pts_suffix') %></span>
             </div>
           </div>
 
           <!-- Status Timeline -->
           <div class="lg:w-6/12">
-            <div class="rnr-timeline" aria-label="Nomination status timeline">
+            <div class="rnr-timeline" aria-label="<%= t('nominations_by_status') %>">
               <div class="rnr-timeline-step is-done">
                 <span class="rnr-timeline-dot">✓</span>
-                <span>Submitted</span>
+                <span><%= t('tl_submitted') %></span>
               </div>
               <div class="rnr-timeline-line <%= isPending ? '' : isRejected ? 'is-rejected' : 'is-done' %>"></div>
               <div class="rnr-timeline-step <%= isPending ? 'is-current' : isRejected ? 'is-rejected' : 'is-done' %>">
                 <span class="rnr-timeline-dot"><%= isPending ? '•' : isRejected ? '×' : '✓' %></span>
-                <span><%= n.status === 'AUTO_APPROVED' ? 'Auto' : 'Review' %></span>
+                <span><%= n.status === 'AUTO_APPROVED' ? t('tl_auto') : t('tl_review') %></span>
               </div>
               <div class="rnr-timeline-line <%= isApproved ? 'is-done' : isRejected ? 'is-rejected' : '' %>"></div>
               <div class="rnr-timeline-step <%= isApproved ? 'is-done' : isRejected ? 'is-rejected' : '' %>">
                 <span class="rnr-timeline-dot"><%= isApproved ? '✓' : isRejected ? '×' : '' %></span>
-                <span><%= isRejected ? 'Rejected' : 'Approved' %></span>
+                <span><%= isRejected ? t('tl_rejected') : t('tl_approved') %></span>
               </div>
             </div>
           </div>
@@ -251,7 +257,7 @@
       comment = input.value.trim();
       clearFieldError(input);
       if (!comment) {
-        setFieldError(input, 'Please add a short reason before rejecting.');
+        setFieldError(input, window.t('err_reject_reason'));
         return;
       }
     }
@@ -261,9 +267,9 @@
         body: JSON.stringify({ decision, comment: comment || 'Approved from Manager Home' }),
       });
       if (decision === 'APPROVE') {
-        flagCelebration('Nomination approved! Points credited.');
+        flagCelebration(window.t('toast_award_approved'));
       } else {
-        showToast('Nomination rejected and budget released.', 'info');
+        showToast(window.t('toast_nom_rejected'), 'info');
       }
       window.location.reload();
     } catch (e) {

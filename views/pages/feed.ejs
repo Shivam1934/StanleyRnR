@@ -1,154 +1,274 @@
 <%- include('../partials/header') %>
 <%
   const firstName = (user.fullName || 'Colleague').split(' ')[0];
+  const translate = typeof t === 'function' ? t : (k) => k;
   const makeInitials = (name) => (name || 'S').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
   const timeAgo = (d) => {
     const mins = Math.max(1, Math.floor((Date.now() - new Date(d).getTime()) / 60000));
-    if (mins < 60) return `${mins}m ago`;
+    if (mins < 60) return translate('time_m_ago').replace('{n}', mins);
     const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return `${hrs}h ago`;
-    return `${Math.floor(hrs / 24)}d ago`;
+    if (hrs < 24) return translate('time_h_ago').replace('{n}', hrs);
+    return translate('time_d_ago').replace('{n}', Math.floor(hrs / 24));
   };
+  const translatePostTitle = (title) => {
+    if (!title) return '';
+    let m;
+    if ((m = title.match(/^(.+?) awarded to (.+)$/))) {
+      return translate('awarded_to').replace('{award}', tVal(m[1])).replace('{name}', m[2]);
+    }
+    if ((m = title.match(/^Happy Birthday, (.+?)! 🎂$/))) {
+      return translate('bday_post_title').replace('{name}', m[1]);
+    }
+    if ((m = title.match(/^Happy (\d+)-Year Work Anniversary, (.+?)! 🎉$/))) {
+      return translate('anniv_post_title').replace('{years}', m[1]).replace('{name}', m[2]);
+    }
+    return tVal(title);
+  };
+  const translatePostBody = (body) => {
+    if (!body) return '';
+    let m;
+    if ((m = body.match(/^Wishing (.+?) a wonderful birthday filled with joy and success! \(\+(\d+) pts\)$/))) {
+      return translate('bday_post_body').replace('{name}', m[1]).replace('{pts}', m[2]);
+    }
+    if ((m = body.match(/^Congratulations on completing (\d+) remarkable year\(s\) with Stanley! \(\+(\d+) pts\)$/))) {
+      return translate('anniv_post_body').replace('{years}', m[1]).replace('{pts}', m[2]);
+    }
+    return body;
+  };
+  const translateWinnerBanner = (txt) => {
+    if (!txt) return '';
+    const m = txt.match(/^Congratulations to (.+?) for winning with "(.+?)"!$/);
+    if (m) return translate('contest_winner_banner_tpl').replace('{name}', m[1]).replace('{title}', m[2]);
+    return txt;
+  };
+  const fyLabel = typeof fy !== 'undefined' ? fy : 'FY26-27';
+  const maxPeerPts = (typeof policies !== 'undefined' && policies && policies.peer_kudos_max_pts) ? policies.peer_kudos_max_pts : 100;
 %>
 
-<!-- Hero Banner -->
-<section class="rnr-hero p-6 sm:p-8 mb-6">
-  <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-    <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FDE68A] text-xs font-semibold mb-3">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#E2B13C]"></span>
-        Stanley Recognition Home
-      </div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome back, <%= firstName %></h2>
-      <p class="text-slate-300 text-sm mt-1.5 max-w-lg">
-        Celebrate great work on the Wall of Fame or send instant appreciation to a colleague today.
-      </p>
-      <div class="flex flex-wrap items-center gap-3 mt-5">
-        <a href="/kudos/new" class="btn-gold">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
-          Give Peer Kudos
-        </a>
-        <a href="/rewards" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
-          Explore Rewards Store
+<!-- Stanley Lifestyles Home Banner Carousel (Recognition, Contests & Birthdays) -->
+<section class="sl-banner-carousel mb-6" aria-label="<%= translate('featured_highlights_aria') %>">
+  <div id="sl-banner-track" class="sl-banner-track">
+    <!-- Slide 1: Employee Recognition -->
+    <div class="sl-banner-slide bg-gradient-to-br from-[#101010] via-[#1C2A1E] to-[#2D4731] text-white px-6 py-8 sm:px-10 sm:py-10">
+      <div class="pointer-events-none absolute -right-16 -top-20 w-80 h-80 rounded-full" style="background: radial-gradient(circle, rgba(250,245,245,0.12) 0%, rgba(250,245,245,0) 70%);"></div>
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/90 text-[11px] font-medium uppercase tracking-[0.16em] mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C6D4C8]"></span>
+            <%= translate('badge_recognition') %>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-light tracking-tight leading-tight">
+            <%= translate('welcome_back') %>, <span class="font-semibold"><%= firstName %></span>
+          </h2>
+          <p class="text-white/75 text-sm mt-2.5 max-w-lg leading-relaxed">
+            <%= translate('hero_recognition_sub') %>
+          </p>
+          <div class="flex flex-wrap items-center gap-3 mt-5">
+            <button type="button" onclick="openKudosModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white text-[#101010] hover:bg-[#FAF5F5] text-sm font-semibold transition">
+              <svg class="w-4 h-4 text-[#2D4731]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+              <%= translate('give_kudos') %>
+            </button>
+            <a href="/rewards" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition">
+              <%= translate('explore_rewards') %>
+            </a>
+          </div>
+        </div>
+        <a href="/points-statement" class="md:text-right bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl px-6 py-4 flex-shrink-0 min-w-[200px] hover:bg-white/15 transition">
+          <div class="text-[11px] font-medium uppercase tracking-[0.14em] text-white/70"><%= translate('available_balance') %></div>
+          <div class="text-3xl font-semibold text-white tabular-nums mt-1"><%= (user.walletBalancePts || 0).toLocaleString('en-IN') %> <%= translate('pts_suffix') %></div>
+          <div class="text-[11px] text-white/70 mt-1 underline underline-offset-2"><%= translate('nav_points_statement') %> →</div>
         </a>
       </div>
     </div>
 
-    <div class="md:text-right bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-6 py-4 flex-shrink-0">
-      <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Available Wallet Balance</div>
-      <div class="text-3xl sm:text-4xl font-extrabold text-[#FDE68A] tabular-nums mt-1" data-countup="<%= user.walletBalancePts || 0 %>" data-suffix=" pts">
-        <%= (user.walletBalancePts || 0).toLocaleString('en-IN') %> pts
+    <!-- Slide 2: Contests & Challenges -->
+    <div class="sl-banner-slide bg-gradient-to-br from-[#2D4731] via-[#223625] to-[#101010] text-white px-6 py-8 sm:px-10 sm:py-10">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-white/90 text-[11px] font-medium uppercase tracking-[0.16em] mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+            <%= translate('badge_contests') %>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-light tracking-tight leading-tight">
+            <%= translate('hero_contests_title') %> <span class="font-semibold"><%= translate('hero_contests_highlight') %></span>
+          </h2>
+          <p class="text-white/75 text-sm mt-2.5 max-w-lg leading-relaxed">
+            <%= translate('hero_contests_sub') %>
+          </p>
+          <div class="flex flex-wrap items-center gap-3 mt-5">
+            <a href="/contests" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white text-[#101010] hover:bg-[#FAF5F5] text-sm font-semibold transition"><%= translate('view_contests') %></a>
+            <a href="/engagement" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-medium transition"><%= translate('quiz_spin_wheel') %></a>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center justify-center w-24 h-24 rounded-full border border-white/20 bg-white/5 flex-shrink-0">
+          <svg class="w-10 h-10 text-white/85" fill="none" stroke="currentColor" stroke-width="1.35" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 21h8m-4-4v4m-4-8a4 4 0 01-4-4V5h16v4a4 4 0 01-4 4m-8 0a4 4 0 008 0"/></svg>
+        </div>
       </div>
-      <div class="text-xs text-slate-300 mt-1">Tier: <strong class="text-white"><%= typeof level !== 'undefined' ? level.name : 'Bronze' %></strong></div>
     </div>
+
+    <!-- Slide 3: Birthdays & Milestones -->
+    <div class="sl-banner-slide bg-[#FAF5F5] text-[#101010] border border-[#E8E4E1] px-6 py-8 sm:px-10 sm:py-10">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div class="max-w-xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#2D4731]/10 text-[#2D4731] text-[11px] font-medium uppercase tracking-[0.16em] mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#2D4731]"></span>
+            <%= translate('birthdays_milestones_badge') %>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-light tracking-tight leading-tight text-[#101010]">
+            <%= translate('hero_bday_title_pre') %> <span class="font-semibold"><%= translate('hero_bday_title_hi') %></span> <%= translate('hero_bday_title_post') %>
+          </h2>
+          <p class="text-[#4D4D4D] text-sm mt-2.5 max-w-lg leading-relaxed">
+            <%= translate('hero_bday_sub') %>
+          </p>
+          <div class="flex flex-wrap items-center gap-3 mt-5">
+            <button type="button" onclick="openKudosModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#2D4731] text-white hover:bg-[#243928] text-sm font-semibold transition"><%= translate('send_bday_wish') %></button>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center justify-center w-24 h-24 rounded-full border border-[#D4CEC9] bg-white flex-shrink-0 text-4xl">🎂</div>
+      </div>
+    </div>
+  </div>
+  <div class="absolute bottom-3.5 right-6 z-20 flex items-center gap-2" role="tablist" aria-label="<%= translate('banner_slides_aria') %>">
+    <button type="button" class="sl-banner-dot is-active" onclick="slGoToSlide(0)" aria-label="<%= translate('slide_n_aria').replace('{n}', 1) %>"></button>
+    <button type="button" class="sl-banner-dot" onclick="slGoToSlide(1)" aria-label="<%= translate('slide_n_aria').replace('{n}', 2) %>"></button>
+    <button type="button" class="sl-banner-dot" onclick="slGoToSlide(2)" aria-label="<%= translate('slide_n_aria').replace('{n}', 3) %>"></button>
   </div>
 </section>
 
-<!-- Employee Stat Cards -->
-<section class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-  <div class="rnr-card rnr-card-hover p-5 flex items-center justify-between">
-    <div>
-      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">My Awards Received</div>
-      <div class="text-2xl font-extrabold text-[#0F2544] tabular-nums mt-1" data-countup="<%= typeof myAwardsCount !== 'undefined' ? myAwardsCount : 0 %>">
-        <%= typeof myAwardsCount !== 'undefined' ? myAwardsCount : 0 %>
+<!-- Contest Winner Banner (Feedback #16) -->
+<% if (typeof winnerContest !== 'undefined' && winnerContest && winnerContest.winnerBannerText) { %>
+  <a href="/contests" class="mb-6 block rounded-xl border border-[#C6D4C8] bg-gradient-to-r from-[#F2F6F3] via-white to-[#FAF5F5] px-5 py-3.5 hover:border-[#2D4731] transition">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-9 h-9 rounded-full bg-[#2D4731] text-white flex items-center justify-center flex-shrink-0 text-base">🏆</span>
+        <div class="min-w-0">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-[#2D4731]"><%= translate('contest_winner_lbl') %> • <%= tVal(winnerContest.title) %></div>
+          <div class="text-sm font-semibold text-[#101010] truncate"><%= translateWinnerBanner(winnerContest.winnerBannerText) %></div>
+        </div>
       </div>
-    </div>
-    <div class="w-11 h-11 rounded-xl bg-[#FEF9EB] border border-[#F4DFA0] text-[#B38112] flex items-center justify-center">
-      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
-    </div>
-  </div>
-
-  <div class="rnr-card rnr-card-hover p-5 flex items-center justify-between">
-    <div>
-      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lifetime Points Earned</div>
-      <div class="text-2xl font-extrabold text-[#0F2544] tabular-nums mt-1" data-countup="<%= typeof lifetimePts !== 'undefined' ? lifetimePts : 0 %>">
-        <%= (typeof lifetimePts !== 'undefined' ? lifetimePts : 0).toLocaleString('en-IN') %>
-      </div>
-    </div>
-    <div class="w-11 h-11 rounded-xl bg-[#F2F5FA] text-[#1B3B6F] flex items-center justify-center">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
-    </div>
-  </div>
-
-  <a href="/gamification" class="rnr-card rnr-card-hover p-5 flex flex-col justify-between">
-    <div class="flex items-center justify-between">
-      <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Recognition Tier</div>
-      <span class="rnr-badge rnr-badge-gold"><%= typeof level !== 'undefined' ? level.name : 'Bronze' %></span>
-    </div>
-    <div class="mt-3">
-      <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-        <div class="h-full rounded-full bg-gradient-to-r from-[#E2B13C] to-[#B38112] rnr-bar-fill" data-bar-width="<%= typeof level !== 'undefined' ? level.pct : 0 %>%"></div>
-      </div>
-      <div class="text-[11px] text-slate-500 mt-1.5 tabular-nums"><%= typeof level !== 'undefined' ? level.pct : 0 %>% toward next tier</div>
+      <span class="text-xs font-semibold text-[#2D4731] whitespace-nowrap"><%= translate('view_contests') %> →</span>
     </div>
   </a>
-</section>
-
-<!-- Wall of Fame Spotlight -->
-<% if (typeof wallOfFame !== 'undefined' && wallOfFame.length > 0) { %>
-<section class="mb-6">
-  <div class="flex items-center justify-between mb-3">
-    <div class="flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-[#C8941A]"></span>
-      <h3 class="text-base font-bold text-[#0F2544]">Wall of Fame</h3>
-      <span class="text-xs text-slate-500">Recent winners &amp; shout-outs</span>
-    </div>
-    <a href="/gamification" class="text-xs font-semibold text-[#1B3B6F] hover:underline">View leaderboard →</a>
-  </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-    <% wallOfFame.forEach((item) => { %>
-      <div class="rnr-card-gold rnr-card-hover p-4 flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span class="rnr-badge rnr-badge-gold"><%= item.postType === 'AWARD' ? 'Award' : 'Kudos' %></span>
-            <% if (item.pointsShown > 0) { %>
-              <span class="text-xs font-bold text-[#93680C] tabular-nums">+<%= item.pointsShown.toLocaleString('en-IN') %> pts</span>
-            <% } %>
-          </div>
-          <div class="flex items-center gap-3">
-            <div class="relative flex-shrink-0 group/award">
-              <span class="rnr-avatar rnr-avatar-gold w-10 h-10 text-xs flex-shrink-0"><%= makeInitials(item.actor ? item.actor.fullName : item.title) %></span>
-              <% if (item.postType === 'AWARD') { %>
-                <% const wofImg = resolveAwardImage(item.award); %>
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-[#E2B13C]/70 shadow-sm flex items-center justify-center p-0.5 overflow-hidden">
-                  <img src="<%= wofImg %>" alt="<%= item.award ? item.award.title : 'Recognition Award' %>" class="w-full h-full object-contain transition-transform duration-300 group-hover/award:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
-                </span>
-              <% } %>
-            </div>
-            <div class="min-w-0">
-              <div class="text-sm font-bold text-[#0F2544] truncate"><%= item.actor ? item.actor.fullName : 'Stanley Team' %></div>
-              <div class="text-[11px] text-slate-500 truncate"><%= item.actor && item.actor.department ? item.actor.department.name : (item.valueTag || 'Excellence') %></div>
-            </div>
-          </div>
-          <p class="text-xs text-slate-600 mt-3 line-clamp-2 leading-relaxed"><%= item.body %></p>
-        </div>
-        <div class="mt-3 pt-2.5 border-t border-[#F4DFA0]/60 text-[11px] text-slate-400 flex items-center justify-between">
-          <span class="truncate font-medium text-[#714E09]"><%= item.title %></span>
-          <span class="flex-shrink-0 ml-2"><%= timeAgo(item.createdAt) %></span>
-        </div>
-      </div>
-    <% }) %>
-  </div>
-</section>
 <% } %>
 
-<!-- Main Feed Grid -->
+<!-- 3-Column Home Layout: Left FY Leaderboard | Center Unified Feed | Right Birthdays Grid -->
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-  <!-- Timeline -->
-  <section class="lg:col-span-8 space-y-4">
-    <div class="flex items-center justify-between">
-      <h3 class="text-base font-bold text-[#0F2544]">Company Recognition Feed</h3>
-      <span class="text-xs text-slate-500"><%= posts.length %> recent moments</span>
+  <!-- LEFT PANE: FY Top Award Winners Leaderboard (Feedback #5, no tiering #6) -->
+  <aside class="lg:col-span-3 space-y-4 order-2 lg:order-1">
+    <!-- Manager Budget ONLY on Manager Home (Feedback #26) -->
+    <% if (typeof managerBudget !== 'undefined' && managerBudget) { %>
+      <div class="rnr-card p-4 border-l-4 border-l-[#2D4731]">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#2D4731]"><%= translate('my_mgr_budget_lbl') %> (<%= fyLabel %>)</div>
+        <div class="text-2xl font-bold text-[#101010] tabular-nums mt-1"><%= (managerBudget.remainingPts || 0).toLocaleString('en-IN') %> <%= translate('pts_suffix') %></div>
+        <div class="text-xs text-[#73706D] mt-0.5"><%= translate('remaining_of_alloc').replace('{n}', (managerBudget.allocatedPts || 0).toLocaleString('en-IN')) %></div>
+      </div>
+    <% } %>
+
+    <div class="rnr-card p-4">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-sm font-bold text-[#101010]"><%= translate('leaderboard_fy') %></h3>
+          <div class="text-[11px] text-[#73706D]"><%= fyLabel %> (<%= translate('fy_apr_mar_short') %>)</div>
+        </div>
+        <span class="text-base">🏅</span>
+      </div>
+      <div class="space-y-2.5">
+        <% (fyLeaderboard || []).forEach((w, idx) => { %>
+          <div class="flex items-center gap-2.5 p-2 rounded-lg <%= idx === 0 ? 'bg-[#F2F6F3] border border-[#C6D4C8]' : 'hover:bg-[#FAF8F7]' %>">
+            <span class="w-6 h-6 rounded-full text-[11px] font-bold flex items-center justify-center flex-shrink-0 <%= idx === 0 ? 'bg-[#2D4731] text-white' : idx === 1 ? 'bg-[#101010] text-white' : 'bg-[#E8E4E1] text-[#4D4D4D]' %>"><%= idx + 1 %></span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold text-[#101010] truncate"><%= w.fullName %></div>
+              <div class="text-[10px] text-[#73706D] truncate"><%= tVal(w.department) %></div>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <div class="text-[11px] font-bold text-[#2D4731] tabular-nums"><%= (w.pointsPts || 0).toLocaleString('en-IN') %></div>
+              <div class="text-[9px] text-[#73706D]"><%= w.awardsCount > 0 ? translate('award_word_s').replace('{n}', w.awardsCount) : translate('pts_suffix') %></div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
     </div>
 
-    <% if (posts.length === 0) { %>
-      <div class="rnr-card p-10 text-center">
-        <div class="w-12 h-12 rounded-2xl bg-[#FEF9EB] text-[#C8941A] mx-auto flex items-center justify-center mb-3">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
+    <!-- Engagement Shortcuts -->
+    <div class="rnr-card p-4 space-y-2">
+      <div class="text-xs font-bold text-[#101010] mb-2"><%= translate('daily_engagement') %></div>
+      <a href="/engagement" class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[#F2F6F3] hover:bg-[#E4ECE5] text-xs font-semibold text-[#2D4731] transition">
+        <span><%= translate('daily_quiz_50') %></span><span>→</span>
+      </a>
+      <a href="/engagement#spin" class="flex items-center justify-between px-3 py-2.5 rounded-lg bg-[#FAF5F5] hover:bg-[#F3F0EE] text-xs font-semibold text-[#101010] transition">
+        <span><%= translate('spin_the_wheel') %></span><span>→</span>
+      </a>
+      <a href="/contests" class="flex items-center justify-between px-3 py-2.5 rounded-lg border border-[#E8E4E1] hover:bg-[#FAF8F7] text-xs font-semibold text-[#4D4D4D] transition">
+        <span><%= translate('ongoing_contests_sc') %></span><span>→</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- CENTER PANE: Composer + Recent Birthdays + Unified Feed (Feedback #10, #11, #12, #17) -->
+  <section class="lg:col-span-6 space-y-4 order-1 lg:order-2">
+    <!-- Post Composer (text, image, or both) -->
+    <div class="rnr-card p-4 sm:p-5">
+      <div class="flex items-start gap-3">
+        <span class="rnr-avatar w-10 h-10 text-xs flex-shrink-0"><%= makeInitials(user.fullName) %></span>
+        <form id="feed-post-form" onsubmit="event.preventDefault(); submitFeedPost();" class="flex-1 space-y-3">
+          <textarea id="post-body" rows="2" placeholder="<%= translate('share_placeholder') %>"
+            class="w-full text-sm border border-[#E8E4E1] rounded-xl px-3.5 py-2.5 bg-[#FAF8F7] focus:bg-white focus:border-[#2D4731] focus:outline-none resize-none transition"></textarea>
+          <div id="post-image-preview-wrap" class="hidden relative rounded-xl overflow-hidden border border-[#E8E4E1]">
+            <img id="post-image-preview" src="" alt="Preview" class="w-full max-h-64 object-cover" />
+            <button type="button" onclick="clearPostImage()" class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/70 text-white text-xs font-bold hover:bg-black">✕</button>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#D4CEC9] bg-white hover:bg-[#FAF5F5] text-xs font-medium text-[#4D4D4D] transition">
+                <svg class="w-4 h-4 text-[#2D4731]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span><%= translate('add_image') %></span>
+                <input id="post-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" onchange="previewPostImage(this)" />
+              </label>
+              <button type="button" onclick="openKudosModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C6D4C8] bg-[#F2F6F3] hover:bg-[#E4ECE5] text-xs font-semibold text-[#2D4731] transition">
+                ⭐ <%= translate('give_kudos') %>
+              </button>
+            </div>
+            <button type="submit" id="btn-post-submit" class="px-4 py-1.5 rounded-lg bg-[#2D4731] hover:bg-[#243928] text-white text-xs font-semibold transition">
+              <%= translate('post_btn') %>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Recent Birthdays inside Feed Wall (Feedback #17) -->
+    <% if (typeof recentBirthdays !== 'undefined' && recentBirthdays.length > 0) { %>
+      <div class="rnr-card p-4 bg-gradient-to-r from-[#FAF5F5] to-white border-[#E8E4E1]">
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2 text-xs font-bold text-[#101010]">
+            <span>🎂</span>
+            <span><%= translate('recent_birthdays') %></span>
+          </div>
+          <span class="text-[11px] text-[#73706D]"><%= translate('last_7_days') %></span>
         </div>
-        <div class="text-sm font-bold text-[#0F2544]">No recognition posts yet</div>
-        <p class="text-xs text-slate-500 mt-1 mb-4">Be the first to celebrate a colleague’s great work.</p>
-        <a href="/kudos/new" class="btn-primary text-xs">Give Peer Kudos</a>
+        <div class="flex flex-wrap gap-2">
+          <% recentBirthdays.forEach((b) => { %>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-[#E8E4E1] text-xs">
+              <span class="w-6 h-6 rounded-full bg-[#2D4731] text-white text-[10px] font-bold flex items-center justify-center"><%= makeInitials(b.fullName) %></span>
+              <span class="font-semibold text-[#101010]"><%= b.fullName %></span>
+              <span class="text-[10px] text-[#73706D]"><%= b.diffDays === 0 ? translate('today_bang') : b.dateLabel %></span>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Feed Header -->
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-bold text-[#101010]"><%= translate('feed_title') %></h3>
+      <span class="text-xs text-[#73706D]"><%= translate('posts_recognitions_count').replace('{n}', posts.length) %></span>
+    </div>
+
+    <!-- Unified Feed Stream -->
+    <% if (posts.length === 0) { %>
+      <div class="rnr-card p-8 text-center">
+        <p class="text-sm font-semibold text-[#101010]"><%= translate('no_posts_heading') %></p>
+        <p class="text-xs text-[#73706D] mt-1"><%= translate('no_posts_sub') %></p>
       </div>
     <% } %>
 
@@ -156,82 +276,82 @@
       <%
         const counts = {};
         (post.reactions || []).forEach(r => { counts[r.emoji] = (counts[r.emoji] || 0) + 1; });
-        const typeLabel = post.postType === 'AWARD' ? 'Award' : post.postType === 'KUDOS' ? 'Peer Kudos' : post.postType === 'BIRTHDAY' ? 'Birthday' : post.postType === 'ANNIVERSARY' ? 'Anniversary' : 'Announcement';
+        const typeLabel = post.postType === 'AWARD' ? translate('type_award') : post.postType === 'KUDOS' ? translate('type_peer_kudos') : post.postType === 'BIRTHDAY' ? translate('type_birthday') : post.postType === 'ANNIVERSARY' ? translate('type_anniversary') : translate('type_post');
       %>
-      <article class="rnr-card p-4 sm:p-5 space-y-3.5" data-post-id="<%= post.id %>">
-        <div class="flex flex-wrap items-start justify-between gap-2.5">
-          <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-            <span class="rnr-avatar <%= post.postType === 'AWARD' ? 'rnr-avatar-gold' : '' %> w-12 h-12 text-xs flex-shrink-0">
+      <article class="rnr-card p-4 sm:p-5 space-y-3" data-post-id="<%= post.id %>">
+        <div class="flex items-start justify-between gap-2.5">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <span class="rnr-avatar <%= post.postType === 'AWARD' ? 'rnr-avatar-gold' : '' %> w-10 h-10 text-xs flex-shrink-0">
               <%= makeInitials(post.actor ? post.actor.fullName : typeLabel) %>
             </span>
             <div class="min-w-0">
-              <div class="text-sm font-bold text-[#0F2544] leading-snug"><%= post.title %></div>
-              <div class="text-xs text-slate-500 flex flex-wrap items-center gap-1.5 mt-1">
-                <span class="font-semibold text-[#0F2544]"><%= post.actor ? post.actor.fullName : typeLabel %></span>
+              <div class="text-sm font-semibold text-[#101010] leading-snug"><%= translatePostTitle(post.title) %></div>
+              <div class="text-[11px] text-[#73706D] flex flex-wrap items-center gap-1.5 mt-0.5">
+                <span class="font-medium text-[#101010]"><%= post.actor ? post.actor.fullName : typeLabel %></span>
                 <% if (post.nominator) { %>
-                  <span class="text-slate-400">•</span>
-                  <span>Nominated by <span class="text-[#B38112] font-medium"><%= post.nominator.fullName %></span></span>
+                  <span>•</span><span><%= translate('by_author') %> <span class="text-[#2D4731] font-medium"><%= post.nominator.fullName %></span></span>
                 <% } %>
-                <span class="text-slate-400">•</span>
-                <span><%= timeAgo(post.createdAt) %></span>
+                <span>•</span><span><%= timeAgo(post.createdAt) %></span>
               </div>
             </div>
           </div>
-          <div class="flex items-center gap-2 flex-shrink-0">
+          <div class="flex items-center gap-1.5 flex-shrink-0">
             <% if (post.pointsShown > 0) { %>
-              <span class="rnr-badge rnr-badge-gold tabular-nums">+<%= post.pointsShown.toLocaleString('en-IN') %> pts</span>
+              <span class="rnr-badge rnr-badge-gold tabular-nums">+<%= post.pointsShown.toLocaleString('en-IN') %> <%= translate('pts_suffix') %></span>
             <% } %>
-            <span class="rnr-badge <%= post.postType === 'AWARD' ? 'rnr-badge-navy' : 'bg-slate-100 text-slate-600' %>"><%= typeLabel %></span>
+            <span class="rnr-badge <%= post.postType === 'AWARD' ? 'rnr-badge-navy' : 'bg-[#F3F0EE] text-[#4D4D4D]' %>"><%= typeLabel %></span>
           </div>
         </div>
 
-        <!-- Banner Layout: ~140px banner right of details on desktop, full width above citation on mobile -->
         <% if (post.postType === 'AWARD') { %>
           <% const awardImg = resolveAwardImage(post.award); %>
-          <% const awardAlt = post.award ? `${post.award.title} illustration` : 'Recognition Award illustration'; %>
-          <div class="group/award flex flex-col-reverse md:flex-row md:items-stretch gap-4 bg-gradient-to-br from-[#FEF9EB]/70 to-[#F4DFA0]/25 rounded-xl p-4 border border-[#F4DFA0]">
-            <div class="flex-1 min-w-0 flex flex-col justify-center space-y-2.5">
-              <p class="text-sm text-slate-700 leading-relaxed"><%= post.body %></p>
+          <div class="flex flex-col-reverse sm:flex-row sm:items-stretch gap-3 bg-[#F2F6F3]/70 rounded-xl p-3.5 border border-[#C6D4C8]">
+            <div class="flex-1 min-w-0 flex flex-col justify-center space-y-2">
+              <p class="text-sm text-[#333333] leading-relaxed"><%= translatePostBody(post.body) %></p>
               <% if (post.valueTag) { %>
-                <div>
-                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-white/80 border border-[#E2B13C]/30 text-[#1B3B6F] text-xs font-semibold">
-                    #<%= post.valueTag %>
-                  </span>
-                </div>
+                <div><span class="inline-flex px-2 py-0.5 rounded bg-white border border-[#C6D4C8]/60 text-[#2D4731] text-[11px] font-semibold">#<%= tVal(post.valueTag) %></span></div>
               <% } %>
             </div>
-            <div class="w-full md:w-[140px] md:flex-shrink-0 h-32 md:h-auto min-h-[112px] overflow-hidden rounded-xl bg-gradient-to-br from-[#FEF9EB] via-[#FBF1D0] to-[#F4DFA0] flex items-center justify-center p-3 shadow-sm border border-[#E2B13C]/35">
-              <img src="<%= awardImg %>" alt="<%= awardAlt %>" class="w-24 h-24 md:w-20 md:h-20 object-contain transition-transform duration-300 ease-out group-hover/award:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
+            <div class="w-full sm:w-28 sm:flex-shrink-0 h-24 sm:h-auto rounded-lg bg-white/80 flex items-center justify-center p-2 border border-[#C6D4C8]/50">
+              <img src="<%= awardImg %>" alt="<%= translate('type_award') %>" class="w-20 h-20 object-contain" loading="lazy" />
             </div>
           </div>
         <% } else { %>
-          <p class="text-sm text-slate-700 leading-relaxed"><%= post.body %></p>
-          <% if (post.valueTag) { %>
-            <div>
-              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-[#F2F5FA] text-[#1B3B6F] text-xs font-semibold">
-                #<%= post.valueTag %>
-              </span>
+          <p class="text-sm text-[#333333] leading-relaxed whitespace-pre-line"><%= translatePostBody(post.body) %></p>
+          <% if (post.imageUrl) { %>
+            <div class="rounded-xl overflow-hidden border border-[#E8E4E1] bg-[#FAF8F7]">
+              <img src="<%= post.imageUrl %>" alt="Post attachment" class="w-full max-h-96 object-cover" loading="lazy" />
             </div>
+          <% } %>
+          <% if (post.valueTag) { %>
+            <div><span class="inline-flex px-2 py-0.5 rounded bg-[#FAF5F5] text-[#2D4731] text-[11px] font-semibold">#<%= tVal(post.valueTag) %></span></div>
           <% } %>
         <% } %>
 
-        <!-- Reaction Bar -->
-        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
-          <% ['👏', '🎉', '🔥', '❤️'].forEach((emoji) => { %>
-            <button type="button" onclick="reactPost('<%= post.id %>', '<%= emoji %>')"
-              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-200 bg-white hover:bg-[#FEF9EB] hover:border-[#E2B13C] text-xs font-semibold text-slate-700 transition">
-              <span><%= emoji %></span>
-              <span class="tabular-nums text-slate-500" id="react-<%= post.id %>-<%= emoji %>"><%= counts[emoji] || 0 %></span>
-            </button>
-          <% }) %>
+        <!-- Dedicated Like, Clap & Comment Bar (Feedback #12) -->
+        <div class="pt-2.5 border-t border-[#F3F0EE] flex flex-wrap items-center gap-2">
+          <button type="button" onclick="reactPost('<%= post.id %>', '👍')"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#E8E4E1] bg-white hover:bg-[#F2F6F3] hover:border-[#C6D4C8] text-xs font-medium text-[#333333] transition">
+            <span>👍</span><span><%= translate('like') %></span>
+            <span class="tabular-nums text-[#73706D]"><%= counts['👍'] || 0 %></span>
+          </button>
+          <button type="button" onclick="reactPost('<%= post.id %>', '👏')"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#E8E4E1] bg-white hover:bg-[#F2F6F3] hover:border-[#C6D4C8] text-xs font-medium text-[#333333] transition">
+            <span>👏</span><span><%= translate('clap') %></span>
+            <span class="tabular-nums text-[#73706D]"><%= counts['👏'] || 0 %></span>
+          </button>
+          <button type="button" onclick="document.getElementById('comment-input-<%= post.id %>').focus()"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#E8E4E1] bg-white hover:bg-[#FAF5F5] text-xs font-medium text-[#333333] transition">
+            <span>💬</span><span><%= translate('comment') %></span>
+            <span class="tabular-nums text-[#73706D]"><%= (post.comments || []).length %></span>
+          </button>
         </div>
 
-        <!-- Comments -->
         <% if (post.comments && post.comments.length > 0) { %>
-          <div class="space-y-2 bg-slate-50 rounded-xl p-3">
+          <div class="space-y-1.5 bg-[#FAF8F7] rounded-xl p-3">
             <% post.comments.forEach((c) => { %>
-              <div class="text-xs text-slate-700">
-                <strong class="text-[#0F2544] font-semibold"><%= c.employee ? c.employee.fullName : 'Colleague' %>:</strong>
+              <div class="text-xs text-[#4D4D4D]">
+                <strong class="text-[#101010] font-semibold"><%= c.employee ? c.employee.fullName : translate('colleague') %>:</strong>
                 <span><%= c.body %></span>
               </div>
             <% }) %>
@@ -239,27 +359,47 @@
         <% } %>
 
         <form onsubmit="event.preventDefault(); commentPost('<%= post.id %>', this);" class="flex gap-2">
-          <input type="text" name="body" placeholder="Write a congratulatory note…" aria-label="Add a comment"
-            class="flex-1 text-xs border border-slate-200 rounded-lg px-3 py-2 bg-white focus:border-[#0F2544]" />
-          <button type="submit" class="btn-secondary py-1.5 px-3 text-xs">Post</button>
+          <input id="comment-input-<%= post.id %>" type="text" name="body" placeholder="<%= translate('write_comment') %>" aria-label="<%= translate('add_comment_aria') %>"
+            class="flex-1 text-xs border border-[#E8E4E1] rounded-lg px-3 py-2 bg-white focus:border-[#2D4731] focus:outline-none" />
+          <button type="submit" class="px-3 py-1.5 rounded-lg border border-[#D4CEC9] hover:bg-[#FAF5F5] text-xs font-semibold text-[#101010] transition"><%= translate('post_btn') %></button>
         </form>
       </article>
     <% }) %>
   </section>
 
-  <!-- Right Sidebar -->
-  <aside class="lg:col-span-4 space-y-4">
-    <div class="rnr-card p-5">
-      <h3 class="text-sm font-bold text-[#0F2544] mb-3">Core Company Values</h3>
-      <div class="space-y-2.5">
+  <!-- RIGHT PANE: Upcoming Birthdays Grid + Values (Feedback #18) -->
+  <aside class="lg:col-span-3 space-y-4 order-3">
+    <div class="rnr-card p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-[#101010]"><%= translate('upcoming_birthdays') %></h3>
+        <span class="text-base">🎈</span>
+      </div>
+      <% if (typeof upcomingBirthdays !== 'undefined' && upcomingBirthdays.length > 0) { %>
+        <div class="grid grid-cols-2 gap-2.5">
+          <% upcomingBirthdays.forEach((b) => { %>
+            <div class="p-2.5 rounded-xl bg-[#FAF5F5] border border-[#E8E4E1] text-center">
+              <span class="rnr-avatar w-9 h-9 text-xs mx-auto mb-1.5"><%= makeInitials(b.fullName) %></span>
+              <div class="text-[11px] font-semibold text-[#101010] truncate"><%= b.fullName.split(' ')[0] %></div>
+              <div class="text-[10px] text-[#2D4731] font-medium mt-0.5"><%= b.dateLabel %></div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="text-xs text-[#73706D]"><%= translate('no_upcoming_bday_45') %></p>
+      <% } %>
+    </div>
+
+    <div class="rnr-card p-4">
+      <h3 class="text-sm font-bold text-[#101010] mb-2.5"><%= translate('core_values') %></h3>
+      <div class="space-y-2">
         <% (values || []).forEach((v) => { %>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
-            <div class="text-xs font-bold text-[#0F2544] flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full" style="background:<%= v.colorHex || '#C8941A' %>"></span>
-              <%= v.name %>
+          <div class="p-2.5 rounded-lg bg-[#FAF8F7] border border-[#E8E4E1]">
+            <div class="text-xs font-semibold text-[#101010] flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full" style="background:<%= v.colorHex || '#2D4731' %>"></span>
+              <%= tVal(v.name) %>
             </div>
             <% if (v.description) { %>
-              <p class="text-[11px] text-slate-500 mt-1"><%= v.description %></p>
+              <p class="text-[11px] text-[#73706D] mt-0.5"><%= tVal(v.description) %></p>
             <% } %>
           </div>
         <% }) %>
@@ -268,7 +408,139 @@
   </aside>
 </div>
 
+<!-- GIVE KUDOS POPUP MODAL (Feedback #8 — with award images) -->
+<div id="kudos-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="kudos-modal-title">
+  <div class="bg-white rounded-2xl border border-[#E8E4E1] shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+    <div class="px-6 py-4 border-b border-[#E8E4E1] flex items-center justify-between">
+      <div>
+        <h3 id="kudos-modal-title" class="text-base font-bold text-[#101010]"><%= translate('give_peer_kudos') %></h3>
+        <p class="text-xs text-[#73706D]"><%= translate('kudos_modal_sub') %></p>
+      </div>
+      <button type="button" onclick="closeKudosModal()" class="w-8 h-8 rounded-full hover:bg-[#FAF5F5] text-[#4D4D4D] flex items-center justify-center">✕</button>
+    </div>
+
+    <form onsubmit="event.preventDefault(); submitKudosModal();" class="p-6 space-y-4">
+      <!-- Award Images Strip -->
+      <% if (typeof awards !== 'undefined' && awards.length > 0) { %>
+        <div>
+          <label class="block text-xs font-semibold text-[#4D4D4D] mb-2"><%= translate('pick_insp_badge') %></label>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+            <% awards.slice(0, 5).forEach((aw) => { %>
+              <button type="button" onclick="pickAwardHint('<%= tVal(aw.title).replace(/'/g, '') %>', <%= Math.min(maxPeerPts, aw.pointsValue || 50) %>, this)"
+                class="kudos-awd-btn p-2 rounded-xl border border-[#E8E4E1] hover:border-[#2D4731] bg-[#FAF8F7] text-center transition">
+                <img src="<%= resolveAwardImage(aw) %>" alt="<%= tVal(aw.title) %>" class="w-9 h-9 mx-auto object-contain" />
+                <div class="text-[10px] font-medium text-[#101010] truncate mt-1"><%= tVal(aw.title) %></div>
+              </button>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <div>
+        <label for="kudos-receiver" class="block text-xs font-semibold text-[#4D4D4D] mb-1"><%= translate('colleague_lbl') %></label>
+        <select id="kudos-receiver" required class="w-full text-sm border border-[#D4CEC9] rounded-xl px-3 py-2.5 bg-white focus:border-[#2D4731] focus:outline-none">
+          <option value=""><%= translate('select_colleague_ph') %></option>
+          <% (employees || []).forEach((emp) => { %>
+            <% if (emp.id !== user.id) { %>
+              <option value="<%= emp.id %>"><%= emp.fullName %> (<%= emp.department ? tVal(emp.department.name) : 'Stanley' %>)</option>
+            <% } %>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="kudos-value" class="block text-xs font-semibold text-[#4D4D4D] mb-1"><%= translate('core_value_lbl') %></label>
+          <select id="kudos-value" class="w-full text-sm border border-[#D4CEC9] rounded-xl px-3 py-2.5 bg-white">
+            <% (values || []).forEach((v) => { %>
+              <option value="<%= v.name %>"><%= tVal(v.name) %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label for="kudos-points" class="block text-xs font-semibold text-[#4D4D4D] mb-1"><%= translate('points_range_lbl').replace('{max}', maxPeerPts) %></label>
+          <input id="kudos-points" type="number" min="0" max="<%= maxPeerPts %>" value="50"
+            class="w-full text-sm border border-[#D4CEC9] rounded-xl px-3 py-2.5 bg-white tabular-nums" />
+        </div>
+      </div>
+
+      <div>
+        <label for="kudos-message" class="block text-xs font-semibold text-[#4D4D4D] mb-1"><%= translate('appreciation_msg') %></label>
+        <textarea id="kudos-message" rows="3" required placeholder="<%= translate('kudos_msg_ph') %>"
+          class="w-full text-sm border border-[#D4CEC9] rounded-xl px-3 py-2.5 bg-white focus:border-[#2D4731] focus:outline-none"></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" onclick="closeKudosModal()" class="px-4 py-2 rounded-lg border border-[#D4CEC9] text-xs font-semibold text-[#4D4D4D] hover:bg-[#FAF5F5]"><%= translate('cancel') %></button>
+        <button type="submit" id="btn-kudos-submit" class="px-5 py-2 rounded-lg bg-[#2D4731] hover:bg-[#243928] text-white text-xs font-semibold transition"><%= translate('send_kudos') %></button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
+  // Banner Carousel
+  (function () {
+    let idx = 0;
+    const total = 3;
+    const track = document.getElementById('sl-banner-track');
+    const dots = document.querySelectorAll('.sl-banner-dot');
+    window.slGoToSlide = function (n) {
+      idx = ((n % total) + total) % total;
+      if (track) track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      dots.forEach((d, i) => {
+        const active = i === idx;
+        d.classList.toggle('is-active', active);
+        d.style.background = idx === 2 ? (active ? '#2D4731' : 'rgba(16,16,16,0.22)') : '';
+      });
+    };
+    setInterval(() => window.slGoToSlide(idx + 1), 6500);
+  })();
+
+  // Post Composer Image Handling
+  let pendingPostImageDataUrl = null;
+  function previewPostImage(input) {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    if (file.size > 4.5 * 1024 * 1024) {
+      showToast(window.t('toast_img_too_large'), 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingPostImageDataUrl = reader.result;
+      document.getElementById('post-image-preview').src = pendingPostImageDataUrl;
+      document.getElementById('post-image-preview-wrap').classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+  }
+  function clearPostImage() {
+    pendingPostImageDataUrl = null;
+    document.getElementById('post-image-input').value = '';
+    document.getElementById('post-image-preview-wrap').classList.add('hidden');
+  }
+  async function submitFeedPost() {
+    const body = document.getElementById('post-body').value.trim();
+    if (!body && !pendingPostImageDataUrl) {
+      showToast(t('toast_empty_post', 'Write a message or attach an image to post.'), 'error');
+      return;
+    }
+    const btn = document.getElementById('btn-post-submit');
+    btn.disabled = true;
+    try {
+      await apiFetch('/api/v1/feed/posts', {
+        method: 'POST',
+        body: JSON.stringify({ body, imageDataUrl: pendingPostImageDataUrl }),
+      });
+      showToast(t('toast_posted', 'Posted to the feed!'), 'success');
+      window.location.reload();
+    } catch (e) {
+      btn.disabled = false;
+      showToast(e.message, 'error');
+    }
+  }
+
+  // Reactions & Comments
   async function reactPost(postId, emoji) {
     try {
       await apiFetch(`/api/v1/feed/${postId}/react`, { method: 'POST', body: JSON.stringify({ emoji }) });
@@ -280,16 +552,60 @@
   async function commentPost(postId, form) {
     const input = form.querySelector('input[name="body"]');
     const body = input.value.trim();
-    clearFieldError(input);
-    if (!body) {
-      setFieldError(input, 'Please enter a short message.');
-      return;
-    }
+    if (!body) return;
     try {
       await apiFetch(`/api/v1/feed/${postId}/comments`, { method: 'POST', body: JSON.stringify({ body }) });
-      showToast('Comment posted!', 'success');
+      showToast(t('toast_comment_posted', 'Comment posted!'), 'success');
       window.location.reload();
     } catch (e) {
+      showToast(e.message, 'error');
+    }
+  }
+
+  // Kudos Modal
+  function openKudosModal() {
+    const m = document.getElementById('kudos-modal');
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+  function closeKudosModal() {
+    const m = document.getElementById('kudos-modal');
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
+  function pickAwardHint(title, pts, el) {
+    document.querySelectorAll('.kudos-awd-btn').forEach(b => b.classList.remove('border-[#2D4731]', 'bg-[#E4ECE5]'));
+    el.classList.add('border-[#2D4731]', 'bg-[#E4ECE5]');
+    document.getElementById('kudos-points').value = pts;
+    const msg = document.getElementById('kudos-message');
+    if (!msg.value.trim()) msg.value = window.t('kudos_shoutout_tpl').replace('{title}', title);
+  }
+  async function submitKudosModal() {
+    const receiverId = document.getElementById('kudos-receiver').value;
+    const valueTag = document.getElementById('kudos-value').value;
+    const points = parseInt(document.getElementById('kudos-points').value || '0', 10);
+    const message = document.getElementById('kudos-message').value.trim();
+    if (!receiverId || !message) {
+      showToast(t('toast_select_colleague', 'Select a colleague and write a message.'), 'error');
+      return;
+    }
+    const btn = document.getElementById('btn-kudos-submit');
+    btn.disabled = true;
+    try {
+      await apiFetch('/api/v1/kudos', {
+        method: 'POST',
+        body: JSON.stringify({
+          receiverId,
+          valueTag,
+          points,
+          message,
+          idempotencyKey: 'KUD-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+        }),
+      });
+      showToast(t('toast_kudos_sent', 'Peer kudos sent!'), 'success');
+      window.location.reload();
+    } catch (e) {
+      btn.disabled = false;
       showToast(e.message, 'error');
     }
   }

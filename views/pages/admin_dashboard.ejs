@@ -1,182 +1,278 @@
 <%- include('../partials/header') %>
-<%
-  const firstName = (user.fullName || 'Admin').split(' ')[0];
+  <% const firstName=(user.fullName || 'Admin' ).split(' ')[0];
   const deptEntries = Object.entries(deptSpend || {}).sort((a, b) => b[1] - a[1]);
   const maxDept = Math.max(1, ...deptEntries.map(e => e[1]));
-  const safeStatusCounts = (typeof statusCounts !== 'undefined' && statusCounts) ? statusCounts : { AUTO_APPROVED: 0, APPROVED: 0, PENDING_APPROVAL: 0, REJECTED: 0 };
-  const totalNoms = Object.values(safeStatusCounts).reduce((s, n) => s + n, 0);
-  const usedPct = kpis.totalAllocated > 0 ? Math.min(100, Math.round(((kpis.totalDebited + kpis.totalCommitted) / kpis.totalAllocated) * 100)) : 0;
-  const makeInitials = (name) => (name || 'S').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
-%>
+  const safeStatusCounts = (typeof statusCounts !== ' undefined' && statusCounts) ? statusCounts : { AUTO_APPROVED: 0,
+    APPROVED: 0, PENDING_APPROVAL: 0, REJECTED: 0 }; const totalNoms=Object.values(safeStatusCounts).reduce((s, n)=> s +
+    n, 0);
+    const usedPct = kpis.totalAllocated > 0 ? Math.min(100, Math.round(((kpis.totalDebited + kpis.totalCommitted) /
+    kpis.totalAllocated) * 100)) : 0;
+    const makeInitials = (name) => (name || 'S').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+    const deptKeyMap = {
+    'Engineering': 'dept_engineering',
+    'Sales & Commercial': 'dept_sales_commercial',
+    'Manufacturing & Ops': 'dept_manufacturing_ops',
+    'Finance & HR': 'dept_finance_hr',
+    };
+    const translateDept = (deptName) => deptKeyMap[deptName] ? t(deptKeyMap[deptName]) : deptName;
+    %>
 
-<!-- Executive Hero -->
-<section class="rnr-hero p-6 sm:p-8 mb-6">
-  <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-    <div>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#FDE68A] text-xs font-semibold mb-3">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#E2B13C]"></span>
-        Executive HR Overview • <%= fy %>
-      </div>
-      <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome, <%= firstName %></h2>
-      <p class="text-slate-300 text-sm mt-1.5 max-w-lg">
-        Monitor program health, department spend, recognition participation, and pending approvals across Stanley.
-      </p>
-      <div class="flex flex-wrap items-center gap-3 mt-5">
-        <a href="/manager/nominate" class="btn-gold">Nominate a Colleague</a>
-        <a href="/admin/budgets" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">Manage Budgets</a>
-        <a href="/admin/reports" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">Reports Hub</a>
-      </div>
-    </div>
-
-    <div class="md:text-right bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-6 py-4 flex-shrink-0">
-      <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">Active Participation</div>
-      <div class="text-3xl sm:text-4xl font-extrabold text-[#FDE68A] tabular-nums mt-1" data-countup="<%= kpis.participationPct %>" data-suffix="%">
-        <%= kpis.participationPct %>%
-      </div>
-      <div class="text-xs text-slate-300 mt-1"><strong class="text-white tabular-nums"><%= kpis.activeEmployees %></strong> active employees</div>
-    </div>
-  </div>
-</section>
-
-<!-- KPI Stat Cards -->
-<section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-  <div class="rnr-card rnr-card-hover p-5">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total FY Budget</div>
-    <div class="text-2xl font-extrabold text-[#0F2544] tabular-nums mt-1" data-countup="<%= kpis.totalBudget %>"><%= kpis.totalBudget.toLocaleString('en-IN') %></div>
-    <div class="text-[11px] text-slate-400 mt-1">points sanctioned</div>
-  </div>
-  <div class="rnr-card rnr-card-hover p-5 border-l-4 border-l-[#1B3B6F]">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Allocated to Mgrs</div>
-    <div class="text-2xl font-extrabold text-[#1B3B6F] tabular-nums mt-1" data-countup="<%= kpis.totalAllocated %>"><%= kpis.totalAllocated.toLocaleString('en-IN') %></div>
-    <div class="text-[11px] text-slate-400 mt-1"><%= usedPct %>% utilised/committed</div>
-  </div>
-  <div class="rnr-card rnr-card-hover p-5 border-l-4 border-l-emerald-600">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Debited (Issued)</div>
-    <div class="text-2xl font-extrabold text-emerald-700 tabular-nums mt-1" data-countup="<%= kpis.totalDebited %>"><%= kpis.totalDebited.toLocaleString('en-IN') %></div>
-    <div class="text-[11px] text-slate-400 mt-1"><%= kpis.activeAwards %> active awards</div>
-  </div>
-  <a href="/manager/approvals" class="rnr-card rnr-card-hover p-5 border-l-4 border-l-[#C8941A] block">
-    <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Approvals</div>
-    <div class="text-2xl font-extrabold text-[#93680C] tabular-nums mt-1" data-countup="<%= kpis.pendingApprovals %>"><%= kpis.pendingApprovals %></div>
-    <div class="text-[11px] text-[#93680C] font-semibold mt-1">Review queue →</div>
-  </a>
-</section>
-
-<!-- Charts Row: Nominations by Status + Department Spend -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
-  <!-- Nominations by Status -->
-  <section class="rnr-card p-6 lg:col-span-5">
-    <div class="flex items-center justify-between mb-5">
-      <h3 class="text-base font-bold text-[#0F2544]">Nominations by Status</h3>
-      <span class="rnr-badge rnr-badge-navy tabular-nums"><%= totalNoms %> total</span>
-    </div>
-    <div class="space-y-4">
-      <%
-        const statuses = [
-          { label: 'Auto-Approved', key: 'AUTO_APPROVED', color: 'bg-emerald-600' },
-          { label: 'Approved', key: 'APPROVED', color: 'bg-[#1B3B6F]' },
-          { label: 'Pending Approval', key: 'PENDING_APPROVAL', color: 'bg-[#C8941A]' },
-          { label: 'Rejected', key: 'REJECTED', color: 'bg-[#B91C1C]' },
-        ];
-      %>
-      <% statuses.forEach((st) => { %>
-        <%
-          const count = safeStatusCounts[st.key] || 0;
-          const pct = totalNoms > 0 ? Math.round((count / totalNoms) * 100) : 0;
-        %>
+    <!-- Executive Hero -->
+    <section class="rnr-hero p-6 sm:p-8 mb-6">
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <div class="flex items-center justify-between text-xs mb-1.5">
-            <span class="font-semibold text-slate-700"><%= st.label %></span>
-            <span class="tabular-nums text-slate-500"><strong class="text-[#0F2544]"><%= count %></strong> (<%= pct %>%)</span>
+          <div
+            class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#E4ECE5] text-xs font-semibold mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#C6D4C8]"></span>
+            <%= t('admin_dashboard_title') %> • <%= fy %>
           </div>
-          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-            <div class="h-full rounded-full <%= st.color %> rnr-bar-fill" data-bar-width="<%= pct %>%"></div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            <%= t('welcome_back') %>, <%= firstName %>
+          </h2>
+          <p class="text-slate-300 text-sm mt-1.5 max-w-lg">
+            <%= t('hero_recognition_sub') %>
+          </p>
+          <div class="flex flex-wrap items-center gap-3 mt-5">
+            <a href="/manager/nominate" class="btn-gold">
+              <%= t('nav_nominate') %>
+            </a>
+            <a href="/admin/budgets"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
+              <%= t('nav_budgets') %>
+            </a>
+            <a href="/admin/reports"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
+              <%= t('nav_reports') %>
+            </a>
           </div>
         </div>
-      <% }) %>
-    </div>
-  </section>
 
-  <!-- Department Spend Chart (Lightweight CSS/HTML bars) -->
-  <section class="rnr-card p-6 lg:col-span-7">
-    <div class="flex items-center justify-between mb-5">
-      <h3 class="text-base font-bold text-[#0F2544]">Department Spend</h3>
-      <span class="text-xs text-slate-500">Debited + Committed (pts)</span>
-    </div>
-    <% if (deptEntries.length === 0) { %>
-      <div class="py-10 text-center text-sm text-slate-500">No department allocations yet for <%= fy %>.</div>
-    <% } else { %>
-      <div class="space-y-4">
-        <% deptEntries.forEach(([dept, val]) => { %>
-          <% const pct = Math.round((val / maxDept) * 100); %>
-          <div>
-            <div class="flex items-center justify-between text-xs mb-1.5">
-              <span class="font-semibold text-slate-700"><%= dept %></span>
-              <span class="font-bold text-[#0F2544] tabular-nums"><%= val.toLocaleString('en-IN') %> pts</span>
-            </div>
-            <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full rounded-full bg-gradient-to-r from-[#0F2544] to-[#3D649C] rnr-bar-fill" data-bar-width="<%= pct %>%"></div>
-            </div>
+        <div
+          class="md:text-right bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-6 py-4 flex-shrink-0">
+          <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">
+            <%= t('active_recognition') %>
           </div>
-        <% }) %>
+          <div class="text-3xl sm:text-4xl font-extrabold text-[#E4ECE5] tabular-nums mt-1"
+            data-countup="<%= kpis.participationPct %>" data-suffix="%">
+            <%= kpis.participationPct %>%
+          </div>
+          <div class="text-xs text-slate-300 mt-1"><strong class="text-white tabular-nums">
+              <%= kpis.activeEmployees %>
+            </strong>
+            <%= t('active_employees') %>
+          </div>
+        </div>
       </div>
-    <% } %>
-  </section>
-</div>
+    </section>
 
-<!-- Budget Alerts -->
-<% if (alerts && alerts.length > 0) { %>
-  <section class="rnr-card p-5 mb-6 border-l-4 border-l-[#C8941A]">
-    <h3 class="text-sm font-bold text-[#0F2544] mb-3">Budget Threshold Alerts (≥ 80% or Frozen)</h3>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      <% alerts.forEach((a) => { %>
-        <div class="p-3 rounded-xl bg-[#FEF9EB] border border-[#F4DFA0] flex items-center justify-between gap-2 text-xs">
-          <div>
-            <div class="font-bold text-[#0F2544]"><%= a.manager %></div>
-            <div class="text-[#714E09] tabular-nums">Remaining: <%= a.remaining.toLocaleString('en-IN') %> pts</div>
-          </div>
-          <span class="rnr-badge <%= a.isFrozen ? 'rnr-badge-rejected' : 'rnr-badge-pending' %> tabular-nums">
-            <%= a.isFrozen ? 'FROZEN' : `${a.pct}% used` %>
+    <!-- KPI Stat Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="rnr-card rnr-card-hover p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <%= t('total_fy_budget') %>
+        </div>
+        <div class="text-2xl font-extrabold text-[#101010] tabular-nums mt-1" data-countup="<%= kpis.totalBudget %>">
+          <%= kpis.totalBudget.toLocaleString('en-IN') %>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">
+          <%= t('kpi_total_pts_sanctioned') %>
+        </div>
+      </div>
+      <div class="rnr-card rnr-card-hover p-5 border-l-4 border-l-[#2D4731]">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <%= t('allocated_to_mgrs') %>
+        </div>
+        <div class="text-2xl font-extrabold text-[#2D4731] tabular-nums mt-1" data-countup="<%= kpis.totalAllocated %>">
+          <%= kpis.totalAllocated.toLocaleString('en-IN') %>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">
+          <%= usedPct %>% <%= t('utilised_committed') %>
+        </div>
+      </div>
+      <div class="rnr-card rnr-card-hover p-5 border-l-4 border-l-emerald-600">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <%= t('debited_issued') %>
+        </div>
+        <div class="text-2xl font-extrabold text-emerald-700 tabular-nums mt-1" data-countup="<%= kpis.totalDebited %>">
+          <%= kpis.totalDebited.toLocaleString('en-IN') %>
+        </div>
+        <div class="text-[11px] text-slate-400 mt-1">
+          <%= kpis.activeAwards %>
+            <%= t('active_awards') %>
+        </div>
+      </div>
+      <a href="/manager/approvals" class="rnr-card rnr-card-hover p-5 border-l-4 border-l-[#2D4731] block">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <%= t('pending_approval') %>
+        </div>
+        <div class="text-2xl font-extrabold text-[#2D4731] tabular-nums mt-1"
+          data-countup="<%= kpis.pendingApprovals %>">
+          <%= kpis.pendingApprovals %>
+        </div>
+        <div class="text-[11px] text-[#2D4731] font-semibold mt-1">
+          <%= t('review_queue') %> →
+        </div>
+      </a>
+    </section>
+
+    <!-- Charts Row: Nominations by Status + Department Spend -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+      <!-- Nominations by Status -->
+      <section class="rnr-card p-6 lg:col-span-5">
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="text-base font-bold text-[#101010]">
+            <%= t('nominations_by_status') %>
+          </h3>
+          <span class="rnr-badge rnr-badge-navy tabular-nums">
+            <%= totalNoms %>
+              <%= t('total') %>
           </span>
         </div>
-      <% }) %>
-    </div>
-  </section>
-<% } %>
-
-<!-- Wall of Fame -->
-<% if (typeof wallOfFame !== 'undefined' && wallOfFame.length > 0) { %>
-<section>
-  <div class="flex items-center justify-between mb-3">
-    <h3 class="text-base font-bold text-[#0F2544]">Wall of Fame</h3>
-    <a href="/feed" class="text-xs font-semibold text-[#1B3B6F] hover:underline">Open social feed →</a>
-  </div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    <% wallOfFame.forEach((item) => { %>
-      <div class="rnr-card-gold rnr-card-hover p-4">
-        <div class="flex items-center justify-between gap-2 mb-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="relative flex-shrink-0 group/award">
-              <span class="rnr-avatar rnr-avatar-gold w-9 h-9 text-xs"><%= makeInitials(item.actor ? item.actor.fullName : item.title) %></span>
-              <% if (item.postType === 'AWARD') { %>
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-[#E2B13C]/70 shadow-sm flex items-center justify-center p-0.5 overflow-hidden">
-                  <img src="<%= resolveAwardImage(item.award) %>" alt="<%= item.award ? item.award.title + ' illustration' : 'Recognition Award illustration' %>" class="w-full h-full object-contain transition-transform duration-300 group-hover/award:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
-                </span>
-              <% } %>
-            </div>
-            <div class="min-w-0">
-              <div class="text-sm font-bold text-[#0F2544] truncate"><%= item.actor ? item.actor.fullName : 'Stanley Team' %></div>
-              <div class="text-[11px] text-slate-500 truncate"><%= item.actor && item.actor.department ? item.actor.department.name : (item.valueTag || 'Recognition') %></div>
-            </div>
-          </div>
-          <% if (item.pointsShown > 0) { %>
-            <span class="rnr-badge rnr-badge-gold tabular-nums">+<%= item.pointsShown.toLocaleString('en-IN') %></span>
-          <% } %>
+        <div class="space-y-4">
+          <% const statuses=[ { label: t('auto_approved'), key: 'AUTO_APPROVED' , color: 'bg-emerald-600' }, { label:
+            t('approved'), key: 'APPROVED' , color: 'bg-[#2D4731]' }, { label: t('pending_approval'),
+            key: 'PENDING_APPROVAL' , color: 'bg-[#2D4731]' }, { label: t('rejected'), key: 'REJECTED' ,
+            color: 'bg-[#B91C1C]' }, ]; %>
+            <% statuses.forEach((st)=> { %>
+              <% const count=safeStatusCounts[st.key] || 0; const pct=totalNoms> 0 ? Math.round((count / totalNoms) *
+                100) : 0;
+                %>
+                <div>
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-semibold text-slate-700">
+                      <%= st.label %>
+                    </span>
+                    <span class="tabular-nums text-slate-500"><strong class="text-[#101010]">
+                        <%= count %>
+                      </strong> (<%= pct %>%)</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                    <div class="h-full rounded-full <%= st.color %> rnr-bar-fill" data-bar-width="<%= pct %>%"></div>
+                  </div>
+                </div>
+                <% }) %>
         </div>
-        <p class="text-xs text-slate-600 line-clamp-2"><%= item.body %></p>
-      </div>
-    <% }) %>
-  </div>
-</section>
-<% } %>
-<%- include('../partials/footer') %>
+      </section>
+
+      <!-- Department Spend Chart (Lightweight CSS/HTML bars) -->
+      <section class="rnr-card p-6 lg:col-span-7">
+        <div class="flex items-center justify-between mb-5">
+          <h3 class="text-base font-bold text-[#101010]">
+            <%= t('department_spend') %>
+          </h3>
+          <span class="text-xs text-slate-500">
+            <%= t('debited_committed') %> (<%= t('pts_suffix') %>)
+          </span>
+        </div>
+        <% if (deptEntries.length===0) { %>
+          <div class="py-10 text-center text-sm text-slate-500">
+            <%= t('no_dept_allocations') %>
+              <%= fy %>.
+          </div>
+          <% } else { %>
+            <div class="space-y-4">
+              <% deptEntries.forEach(([dept, val])=> { %>
+                <% const pct=Math.round((val / maxDept) * 100); %>
+                  <div>
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                      <span class="font-semibold text-slate-700">
+                        <%= translateDept(dept) %>
+                      </span>
+                      <span class="font-bold text-[#101010] tabular-nums">
+                        <%= val.toLocaleString('en-IN') %>
+                          <%= t('pts_suffix') %>
+                      </span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-slate-100 overflow-hidden">
+                      <div class="h-full rounded-full bg-gradient-to-r from-[#101010] to-[#4A6E4F] rnr-bar-fill"
+                        data-bar-width="<%= pct %>%"></div>
+                    </div>
+                  </div>
+                  <% }) %>
+            </div>
+            <% } %>
+      </section>
+    </div>
+
+    <!-- Budget Alerts -->
+    <% if (alerts && alerts.length> 0) { %>
+      <section class="rnr-card p-5 mb-6 border-l-4 border-l-[#2D4731]">
+        <h3 class="text-sm font-bold text-[#101010] mb-3">
+          <%= t('budget_alert_threshold') %>
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <% alerts.forEach((a)=> { %>
+            <div
+              class="p-3 rounded-xl bg-[#F2F6F3] border border-[#C6D4C8] flex items-center justify-between gap-2 text-xs">
+              <div>
+                <div class="font-bold text-[#101010]">
+                  <%= a.manager %>
+                </div>
+                <div class="text-[#1E3021] tabular-nums">
+                  <%= t('remaining') %>: <%= a.remaining.toLocaleString('en-IN') %>
+                      <%= t('pts_suffix') %>
+                </div>
+              </div>
+              <span class="rnr-badge <%= a.isFrozen ? 'rnr-badge-rejected' : 'rnr-badge-pending' %> tabular-nums">
+                <%= a.isFrozen ? t('budget_alert_frozen') : `${a.pct}% ${t('budget_alert_pct_used')}` %>
+              </span>
+            </div>
+            <% }) %>
+        </div>
+      </section>
+      <% } %>
+
+        <!-- Wall of Fame -->
+        <% if (typeof wallOfFame !=='undefined' && wallOfFame.length> 0) { %>
+          <section>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold text-[#101010]">
+                <%= t('wall_of_fame') %>
+              </h3>
+              <a href="/feed" class="text-xs font-semibold text-[#2D4731] hover:underline">
+                <%= t('open_social_feed') %> →
+              </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <% wallOfFame.forEach((item)=> { %>
+                <div class="rnr-card-gold rnr-card-hover p-4">
+                  <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="relative flex-shrink-0 group/award">
+                        <span class="rnr-avatar rnr-avatar-gold w-9 h-9 text-xs">
+                          <%= makeInitials(item.actor ? item.actor.fullName : item.title) %>
+                        </span>
+                        <% if (item.postType==='AWARD' ) { %>
+                          <span
+                            class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white border border-[#C6D4C8]/70 shadow-sm flex items-center justify-center p-0.5 overflow-hidden">
+                            <img src="<%= resolveAwardImage(item.award) %>"
+                              alt="<%= item.award ? item.award.title : t('recognition') %>"
+                              class="w-full h-full object-contain transition-transform duration-300 group-hover/award:scale-110 motion-reduce:transform-none motion-reduce:transition-none"
+                              loading="lazy" />
+                          </span>
+                          <% } %>
+                      </div>
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold text-[#101010] truncate">
+                          <%= item.actor ? item.actor.fullName : t('stanley_team') %>
+                        </div>
+                        <div class="text-[11px] text-slate-500 truncate">
+                          <%= item.actor && item.actor.department ? translateDept(item.actor.department.name) :
+                            (item.valueTag || t('recognition')) %>
+                        </div>
+                      </div>
+                    </div>
+                    <% if (item.pointsShown> 0) { %>
+                      <span class="rnr-badge rnr-badge-gold tabular-nums">+<%= item.pointsShown.toLocaleString('en-IN')
+                          %></span>
+                      <% } %>
+                  </div>
+                  <p class="text-xs text-slate-600 line-clamp-2">
+                    <%= item.body %>
+                  </p>
+                </div>
+                <% }) %>
+            </div>
+          </section>
+          <% } %>
+            <%- include('../partials/footer') %>

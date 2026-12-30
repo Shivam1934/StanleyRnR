@@ -34,8 +34,9 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  const tr = typeof res.locals.t === 'function' ? res.locals.t : (k) => k;
   return res.status(statusCode).render('pages/error', {
-    title: statusCode === 404 ? 'Page Not Found' : 'Something went wrong',
+    title: statusCode === 404 ? tr('error_404_title') : tr('error_generic_title'),
     statusCode,
     message,
   });
@@ -45,10 +46,11 @@ function notFoundHandler(req, res) {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ error: { code: 'NOT_FOUND', message: `Route ${req.method} ${req.path} not found` } });
   }
+  const tr = typeof res.locals.t === 'function' ? res.locals.t : (k) => k;
   return res.status(404).render('pages/error', {
-    title: 'Page Not Found',
+    title: tr('error_404_title'),
     statusCode: 404,
-    message: 'The page you are looking for does not exist.',
+    message: tr('error_404_msg'),
   });
 }
 

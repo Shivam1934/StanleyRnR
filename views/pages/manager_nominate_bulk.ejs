@@ -2,42 +2,42 @@
 <section class="rnr-card p-6 mb-6">
   <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100">
     <div>
-      <h2 class="text-lg font-extrabold text-[#0F2544]">Bulk Excel Nomination</h2>
-      <p class="text-xs text-slate-500 mt-0.5">Max file size: 5 MB • Max rows: 2,000. Dry-run validates every row before committing points.</p>
+      <h2 class="text-lg font-extrabold text-[#101010]"><%= t('bulk_nom_title') %></h2>
+      <p class="text-xs text-slate-500 mt-0.5"><%= t('bulk_nom_sub') %></p>
     </div>
-    <a href="/api/v1/nominations/bulk/template" class="btn-secondary text-xs py-2">Download Excel Template</a>
+    <a href="/api/v1/nominations/bulk/template" class="btn-secondary text-xs py-2"><%= t('download_excel_tpl') %></a>
   </div>
 
   <div class="flex flex-wrap items-center gap-3 p-4 rounded-xl bg-slate-50 border border-dashed border-slate-300">
-    <input id="nom-file" type="file" accept=".xlsx,.xls" class="text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#E6ECF5] file:text-[#0F2544] hover:file:bg-[#C8D5E8]" />
-    <button type="button" onclick="dryRunNom()" class="btn-primary text-xs py-2.5">Upload &amp; Validate (Dry Run)</button>
+    <input id="nom-file" type="file" accept=".xlsx,.xls" class="text-xs text-slate-700 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#E6ECF5] file:text-[#101010] hover:file:bg-[#C8D5E8]" />
+    <button type="button" onclick="dryRunNom()" class="btn-primary text-xs py-2.5"><%= t('upload_validate_dry') %></button>
   </div>
   <div id="nom-dry-out" class="mt-4"></div>
 </section>
 
 <section class="rnr-card overflow-hidden">
   <div class="px-5 py-4 border-b border-slate-100">
-    <h3 class="text-base font-bold text-[#0F2544]">Recent Bulk Batches</h3>
+    <h3 class="text-base font-bold text-[#101010]"><%= t('recent_bulk_batches') %></h3>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-xs text-left">
       <thead class="uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
         <tr>
-          <th class="px-5 py-3">Batch ID</th>
-          <th class="px-5 py-3">Status</th>
-          <th class="px-5 py-3 text-right">Valid</th>
-          <th class="px-5 py-3 text-right">Errors</th>
-          <th class="px-5 py-3">Created (IST)</th>
+          <th class="px-5 py-3"><%= t('th_batch_id') %></th>
+          <th class="px-5 py-3"><%= t('status') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_valid') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_errors') %></th>
+          <th class="px-5 py-3"><%= t('th_created_ist') %></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
         <% if (!batches.length) { %>
-          <tr><td colspan="5" class="px-5 py-10 text-center text-slate-400">No bulk batches uploaded yet.</td></tr>
+          <tr><td colspan="5" class="px-5 py-10 text-center text-slate-400"><%= t('no_bulk_batches') %></td></tr>
         <% } %>
         <% batches.forEach(b => { %>
           <tr class="hover:bg-slate-50/70">
             <td class="px-5 py-3 font-mono text-slate-600"><%= b.id.slice(0, 8) %></td>
-            <td class="px-5 py-3"><span class="rnr-badge <%= b.status === 'COMMITTED' ? 'rnr-badge-approved' : 'rnr-badge-pending' %>"><%= b.status %></span></td>
+            <td class="px-5 py-3"><span class="rnr-badge <%= b.status === 'COMMITTED' ? 'rnr-badge-approved' : 'rnr-badge-pending' %>"><%= tVal(b.status) %></span></td>
             <td class="px-5 py-3 text-right font-bold text-emerald-700 tabular-nums"><%= b.validCount %></td>
             <td class="px-5 py-3 text-right font-bold text-[#B91C1C] tabular-nums"><%= b.errorCount %></td>
             <td class="px-5 py-3 text-slate-500 tabular-nums"><%= new Date(b.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
@@ -52,21 +52,21 @@
   let nomBatchId = null;
   async function dryRunNom() {
     const file = document.getElementById('nom-file').files[0];
-    if (!file) return showToast('Select an Excel file first.', 'error');
+    if (!file) return showToast(window.t('toast_select_excel'), 'error');
     const fd = new FormData();
     fd.append('file', file);
     try {
       const res = await apiFetch('/api/v1/nominations/bulk', { method: 'POST', body: fd });
       nomBatchId = res.batchId;
       document.getElementById('nom-dry-out').innerHTML = `
-        <div class="p-4 rounded-xl bg-[#FEF9EB] border border-[#F4DFA0] text-sm">
+        <div class="p-4 rounded-xl bg-[#F2F6F3] border border-[#C6D4C8] text-sm">
           <div class="flex flex-wrap items-center gap-4 text-xs">
-            <span>Valid rows: <strong class="text-emerald-700 tabular-nums">${res.validCount}</strong></span>
-            <span>Failed rows: <strong class="text-[#B91C1C] tabular-nums">${res.errorCount}</strong></span>
+            <span>${window.t('valid_rows')}: <strong class="text-emerald-700 tabular-nums">${res.validCount}</strong></span>
+            <span>${window.t('failed_rows')}: <strong class="text-[#B91C1C] tabular-nums">${res.errorCount}</strong></span>
           </div>
           <div class="mt-3 flex flex-wrap gap-2">
-            ${res.errorCount > 0 ? `<a href="/api/v1/nominations/bulk/${res.batchId}/errors" class="px-3 py-1.5 rounded-lg bg-[#B91C1C] text-white text-xs font-semibold">Download Error Sheet</a>` : ''}
-            ${res.validCount > 0 ? `<button type="button" onclick="commitNom()" class="btn-primary text-xs py-1.5">Confirm &amp; Commit ${res.validCount} Nominations</button>` : ''}
+            ${res.errorCount > 0 ? `<a href="/api/v1/nominations/bulk/${res.batchId}/errors" class="px-3 py-1.5 rounded-lg bg-[#B91C1C] text-white text-xs font-semibold">${window.t('download_error_sheet')}</a>` : ''}
+            ${res.validCount > 0 ? `<button type="button" onclick="commitNom()" class="btn-primary text-xs py-1.5">${window.t('confirm_commit_noms').replace('{n}', res.validCount)}</button>` : ''}
           </div>
         </div>`;
     } catch (err) { showToast(err.message, 'error'); }
@@ -74,7 +74,7 @@
   async function commitNom() {
     try {
       const res = await apiFetch(`/api/v1/nominations/bulk/${nomBatchId}/commit`, { method: 'POST' });
-      flagCelebration(`Submitted ${res.submittedCount} nominations (${res.failedCount} failed).`);
+      flagCelebration(window.t('toast_bulk_submitted').replace('{s}', res.submittedCount).replace('{f}', res.failedCount));
       window.location.reload();
     } catch (err) { showToast(err.message, 'error'); }
   }

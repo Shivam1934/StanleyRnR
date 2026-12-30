@@ -1,49 +1,49 @@
 <%- include('../partials/header') %>
 <div class="max-w-2xl mx-auto">
   <div class="mb-5">
-    <h2 class="text-xl font-extrabold text-[#0F2544]">Give Peer Kudos</h2>
+    <h2 class="text-xl font-extrabold text-[#101010]"><%= t('give_peer_kudos') %></h2>
     <p class="text-xs text-slate-500 mt-0.5">
-      Self-recognition is <strong><%= policies.self_kudos_blocked ? 'blocked' : 'allowed' %></strong> • Monthly giver cap: <strong class="tabular-nums"><%= policies.peer_monthly_cap_pts %> pts</strong>.
+      <%= t('kudos_self_line').replace('{mode}', policies.self_kudos_blocked ? t('self_blocked') : t('self_allowed')).replace('{cap}', policies.peer_monthly_cap_pts) %>
     </p>
   </div>
 
   <form onsubmit="submitKudos(event)" novalidate class="rnr-card p-6 sm:p-7 space-y-5 text-sm">
     <div>
-      <label for="k-rec" class="block text-xs font-bold text-[#0F2544] uppercase tracking-wider mb-1.5">Select Colleague</label>
+      <label for="k-rec" class="block text-xs font-bold text-[#101010] uppercase tracking-wider mb-1.5"><%= t('select_colleague') %></label>
       <select id="k-rec" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-sm">
         <% employees.forEach(e => { %>
-          <option value="<%= e.id %>"><%= e.fullName %> (<%= e.empCode %>) <%= e.id === user.id ? '— (You)' : '' %></option>
+          <option value="<%= e.id %>"><%= e.fullName %> (<%= e.empCode %>) <%= e.id === user.id ? '— ' + t('you_tag') : '' %></option>
         <% }) %>
       </select>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div>
-        <label for="k-val" class="block text-xs font-bold text-[#0F2544] uppercase tracking-wider mb-1.5">Company Value</label>
+        <label for="k-val" class="block text-xs font-bold text-[#101010] uppercase tracking-wider mb-1.5"><%= t('company_value') %></label>
         <select id="k-val" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-sm">
-          <% values.forEach(v => { %><option value="<%= v.name %>"><%= v.name %></option><% }) %>
+          <% values.forEach(v => { %><option value="<%= v.name %>"><%= tVal(v.name) %></option><% }) %>
         </select>
       </div>
       <div>
-        <label for="k-pts" class="block text-xs font-bold text-[#0F2544] uppercase tracking-wider mb-1.5">Points (Optional)</label>
+        <label for="k-pts" class="block text-xs font-bold text-[#101010] uppercase tracking-wider mb-1.5"><%= t('points_optional') %></label>
         <input id="k-pts" type="number" min="0" value="50" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-sm tabular-nums" />
       </div>
     </div>
 
     <div>
       <div class="flex justify-between items-center mb-1.5">
-        <label for="k-msg" class="text-xs font-bold text-[#0F2544] uppercase tracking-wider">Appreciation Message</label>
-        <button type="button" onclick="aiPolish()" class="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-lg bg-[#FEF9EB] text-[#93680C] border border-[#F4DFA0] font-semibold hover:bg-[#FBF1D0] transition">
+        <label for="k-msg" class="text-xs font-bold text-[#101010] uppercase tracking-wider"><%= t('appreciation_msg') %></label>
+        <button type="button" onclick="aiPolish()" class="inline-flex items-center gap-1.5 text-xs px-3 py-1 rounded-lg bg-[#F2F6F3] text-[#2D4731] border border-[#C6D4C8] font-semibold hover:bg-[#E4ECE5] transition">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
-          AI Co-Writer
+          <%= t('ai_cowriter') %>
         </button>
       </div>
-      <textarea id="k-msg" rows="4" required placeholder="Share why this colleague deserves recognition today…" class="w-full border border-slate-300 rounded-xl p-3.5 bg-white text-sm"></textarea>
+      <textarea id="k-msg" rows="4" required placeholder="<%= t('kudos_new_ph') %>" class="w-full border border-slate-300 rounded-xl p-3.5 bg-white text-sm"></textarea>
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-      <a href="/feed" class="btn-secondary text-xs">Cancel</a>
-      <button type="submit" id="btn-kudos-submit" class="btn-gold">Send Kudos</button>
+      <a href="/feed" class="btn-secondary text-xs"><%= t('cancel') %></a>
+      <button type="submit" id="btn-kudos-submit" class="btn-gold"><%= t('send_kudos') %></button>
     </div>
   </form>
 </div>
@@ -53,7 +53,7 @@
     const msgEl = document.getElementById('k-msg');
     clearFieldError(msgEl);
     if (!msgEl.value.trim()) {
-      setFieldError(msgEl, 'Add a short note first before polishing with AI.');
+      setFieldError(msgEl, window.t('err_ai_short_note'));
       return;
     }
     try {
@@ -62,7 +62,7 @@
         body: JSON.stringify({ text: msgEl.value, valueTag: document.getElementById('k-val').value }),
       });
       msgEl.value = res.rewritten;
-      showToast('Message polished with AI Co-Writer.', 'info');
+      showToast(window.t('toast_ai_polished_msg'), 'info');
     } catch (err) { showToast(err.message, 'error'); }
   }
 
@@ -72,7 +72,7 @@
     const btn = document.getElementById('btn-kudos-submit');
     clearFieldError(msgEl);
     if (msgEl.value.trim().length < 5) {
-      setFieldError(msgEl, 'Please write a short appreciation message.');
+      setFieldError(msgEl, window.t('err_short_appreciation'));
       return;
     }
     btn.disabled = true;
@@ -86,7 +86,7 @@
           message: msgEl.value.trim(),
         }),
       });
-      flagCelebration('Kudos sent to the Wall of Fame!');
+      flagCelebration(window.t('toast_kudos_wall'));
       window.location.href = '/feed';
     } catch (err) {
       showToast(err.message, 'error');

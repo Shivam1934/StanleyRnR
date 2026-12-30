@@ -3,24 +3,24 @@
   <section class="lg:col-span-4 rnr-hero p-6">
     <div class="relative z-10">
       <div class="text-xs font-semibold uppercase tracking-wider text-slate-300">My Level &amp; Streak</div>
-      <div class="text-3xl font-extrabold text-[#FDE68A] mt-1"><%= level.name %></div>
+      <div class="text-3xl font-extrabold text-[#E4ECE5] mt-1"><%= level.name %></div>
       <div class="text-xs text-slate-300 mt-1 tabular-nums"><%= lifetimePts.toLocaleString('en-IN') %> / <%= level.next.toLocaleString('en-IN') %> lifetime pts</div>
       <div class="w-full bg-white/15 rounded-full h-2.5 mt-4 overflow-hidden">
-        <div class="bg-[#E2B13C] h-2.5 rounded-full rnr-bar-fill" data-bar-width="<%= level.pct %>%"></div>
+        <div class="bg-[#C6D4C8] h-2.5 rounded-full rnr-bar-fill" data-bar-width="<%= level.pct %>%"></div>
       </div>
       <div class="mt-5 p-3 rounded-xl bg-white/10 border border-white/15 text-xs text-white">
-        Active Recognition Streak: <strong class="text-[#FDE68A] tabular-nums">🔥 <%= user.streakCount %></strong>
+        Active Recognition Streak: <strong class="text-[#E4ECE5] tabular-nums">🔥 <%= user.streakCount %></strong>
       </div>
     </div>
   </section>
 
   <section class="lg:col-span-8 rnr-card p-6">
-    <h2 class="text-base font-bold text-[#0F2544] mb-4">Badges (Earned &amp; Locked)</h2>
+    <h2 class="text-base font-bold text-[#101010] mb-4">Badges (Earned &amp; Locked)</h2>
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
       <% badges.forEach(b => { const unlocked = earnedIds.has(b.id); %>
-        <div class="p-4 rounded-xl border <%= unlocked ? 'border-[#F4DFA0] bg-[#FEF9EB]' : 'border-slate-200 bg-slate-50/50 opacity-55' %> text-center">
+        <div class="p-4 rounded-xl border <%= unlocked ? 'border-[#C6D4C8] bg-[#F2F6F3]' : 'border-slate-200 bg-slate-50/50 opacity-55' %> text-center">
           <div class="text-2xl"><%= b.icon %></div>
-          <div class="font-bold text-xs text-[#0F2544] mt-1.5"><%= b.name %></div>
+          <div class="font-bold text-xs text-[#101010] mt-1.5"><%= b.name %></div>
           <div class="text-[11px] text-slate-500 mt-0.5"><%= b.criteria %></div>
           <% if (unlocked) { %><span class="rnr-badge rnr-badge-gold mt-2">Unlocked</span><% } %>
         </div>
@@ -31,30 +31,30 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
   <section class="rnr-card p-6">
-    <h2 class="text-base font-bold text-[#0F2544] mb-4">Open Challenges &amp; Quests</h2>
+    <h2 class="text-base font-bold text-[#101010] mb-4">Open Challenges &amp; Quests</h2>
     <div class="space-y-3">
       <% if (!challenges.length) { %><div class="text-xs text-slate-500">No active challenges right now.</div><% } %>
       <% challenges.forEach(c => { %>
-        <div class="p-4 rounded-xl border border-slate-200 hover:border-[#E2B13C] transition">
-          <div class="font-bold text-sm text-[#0F2544]"><%= c.title %></div>
+        <div class="p-4 rounded-xl border border-slate-200 hover:border-[#C6D4C8] transition">
+          <div class="font-bold text-sm text-[#101010]"><%= c.title %></div>
           <p class="text-xs text-slate-600 mt-1"><%= c.description %></p>
-          <div class="text-[11px] text-[#93680C] font-bold mt-2 tabular-nums">Goal: <%= c.targetPts.toLocaleString('en-IN') %> pts • Ends <%= c.endDate %></div>
+          <div class="text-[11px] text-[#2D4731] font-bold mt-2 tabular-nums">Goal: <%= c.targetPts.toLocaleString('en-IN') %> pts • Ends <%= c.endDate %></div>
         </div>
       <% }) %>
     </div>
   </section>
 
   <section class="rnr-card p-6">
-    <h2 class="text-base font-bold text-[#0F2544] mb-4">Company Leaderboard</h2>
+    <h2 class="text-base font-bold text-[#101010] mb-4">Company Leaderboard</h2>
     <div class="space-y-2.5 text-sm">
       <% leaderboard.forEach((e, i) => { %>
-        <div class="flex items-center justify-between p-3 rounded-xl <%= i === 0 ? 'bg-[#FEF9EB] border border-[#F4DFA0]' : 'bg-slate-50 border border-slate-100' %>">
+        <div class="flex items-center justify-between p-3 rounded-xl <%= i === 0 ? 'bg-[#F2F6F3] border border-[#C6D4C8]' : 'bg-slate-50 border border-slate-100' %>">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="font-extrabold text-xs <%= i === 0 ? 'text-[#93680C]' : 'text-slate-400' %> w-6 tabular-nums">#<%= i + 1 %></span>
-            <span class="font-semibold text-[#0F2544] truncate"><%= e.fullName %></span>
+            <span class="font-extrabold text-xs <%= i === 0 ? 'text-[#2D4731]' : 'text-slate-400' %> w-6 tabular-nums">#<%= i + 1 %></span>
+            <span class="font-semibold text-[#101010] truncate"><%= e.fullName %></span>
             <span class="text-xs text-slate-400 hidden sm:inline">(<%= e.department ? e.department.name : '' %>)</span>
           </div>
-          <span class="font-bold text-[#93680C] tabular-nums text-xs"><%= e.walletBalancePts.toLocaleString('en-IN') %> pts</span>
+          <span class="font-bold text-[#2D4731] tabular-nums text-xs"><%= e.walletBalancePts.toLocaleString('en-IN') %> pts</span>
         </div>
       <% }) %>
     </div>

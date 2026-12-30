@@ -1,63 +1,63 @@
 <%- include('../partials/header') %>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
   <div class="rnr-card p-5">
-    <h2 class="font-semibold text-slate-900 mb-3">Create Annual Program Budget (FY Apr–Mar)</h2>
+    <h2 class="font-semibold text-slate-900 mb-3"><%= t('create_annual_budget') %></h2>
     <form onsubmit="createAnnual(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-      <input id="pb-name" required placeholder="Budget Name" class="border rounded-lg px-3 py-1.5 sm:col-span-2" />
+      <input id="pb-name" required placeholder="<%= t('budget_name_ph') %>" class="border rounded-lg px-3 py-1.5 sm:col-span-2" />
       <input id="pb-fy" required value="FY26-27" class="border rounded-lg px-3 py-1.5" />
-      <input id="pb-pts" type="number" required placeholder="Total Points" class="border rounded-lg px-3 py-1.5" />
+      <input id="pb-pts" type="number" required placeholder="<%= t('total_points_ph') %>" class="border rounded-lg px-3 py-1.5" />
       <input id="pb-alert" type="number" value="80" class="border rounded-lg px-3 py-1.5" />
-      <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium">Create Pool</button>
+      <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium"><%= t('create_pool') %></button>
     </form>
   </div>
 
   <div class="rnr-card p-5">
-    <h2 class="font-semibold text-slate-900 mb-3">Allocate / Top-up Manager Budget</h2>
+    <h2 class="font-semibold text-slate-900 mb-3"><%= t('allocate_topup_mgr') %></h2>
     <form onsubmit="allocateBudget(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
       <select id="al-pb" class="border rounded-lg px-3 py-1.5">
-        <% programBudgets.forEach(pb => { %><option value="<%= pb.id %>"><%= pb.name %> (<%= pb.remainingUnallocatedPts %> unallocated)</option><% }) %>
+        <% programBudgets.forEach(pb => { %><option value="<%= pb.id %>"><%= tVal(pb.name) %> (<%= pb.remainingUnallocatedPts %> <%= t('unallocated') %>)</option><% }) %>
       </select>
       <select id="al-mgr" class="border rounded-lg px-3 py-1.5">
         <% managers.forEach(m => { %><option value="<%= m.id %>"><%= m.fullName %> (<%= m.empCode %>)</option><% }) %>
       </select>
-      <input id="al-pts" type="number" required placeholder="Points to allocate" class="border rounded-lg px-3 py-1.5" />
-      <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium">Allocate Points</button>
+      <input id="al-pts" type="number" required placeholder="<%= t('points_to_allocate_ph') %>" class="border rounded-lg px-3 py-1.5" />
+      <button type="submit" class="px-4 py-1.5 rounded-lg btn-primary font-medium"><%= t('allocate_points') %></button>
     </form>
   </div>
 </div>
 
 <div class="rnr-card overflow-x-auto">
   <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
-    <h2 class="font-semibold text-slate-900">Manager 4-Bucket Budget Allocations</h2>
-    <a href="/api/v1/reports/budget-statement" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50">Export XLSX</a>
+    <h2 class="font-semibold text-slate-900"><%= t('mgr_4bucket_allocations') %></h2>
+    <a href="/api/v1/reports/budget-statement" class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50"><%= t('export_xlsx') %></a>
   </div>
   <table class="w-full text-sm text-left">
     <thead class="text-xs uppercase text-slate-500 bg-slate-50 border-b border-slate-200 border-slate-200">
       <tr>
-        <th class="px-4 py-3">Manager</th>
+        <th class="px-4 py-3"><%= t('th_manager') %></th>
         <th class="px-4 py-3">FY</th>
-        <th class="px-4 py-3 text-right">Allocated</th>
-        <th class="px-4 py-3 text-right">Committed</th>
-        <th class="px-4 py-3 text-right">Debited</th>
-        <th class="px-4 py-3 text-right">Remaining</th>
-        <th class="px-4 py-3">Status</th>
-        <th class="px-4 py-3 text-right">Action</th>
+        <th class="px-4 py-3 text-right"><%= t('th_allocated') %></th>
+        <th class="px-4 py-3 text-right"><%= t('th_committed') %></th>
+        <th class="px-4 py-3 text-right"><%= t('th_debited') %></th>
+        <th class="px-4 py-3 text-right"><%= t('th_remaining') %></th>
+        <th class="px-4 py-3"><%= t('status') %></th>
+        <th class="px-4 py-3 text-right"><%= t('action') %></th>
       </tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
       <% managerBudgets.forEach(mb => { %>
         <tr>
-          <td class="px-4 py-2.5"><div class="font-medium"><%= mb.manager.fullName %></div><div class="text-xs text-slate-500"><%= mb.manager.department ? mb.manager.department.name : '' %></div></td>
+          <td class="px-4 py-2.5"><div class="font-medium"><%= mb.manager.fullName %></div><div class="text-xs text-slate-500"><%= mb.manager.department ? tVal(mb.manager.department.name) : '' %></div></td>
           <td class="px-4 py-2.5 text-xs"><%= mb.fiscalYear %></td>
           <td class="px-4 py-2.5 text-right"><%= mb.allocatedPts.toLocaleString('en-IN') %></td>
-          <td class="px-4 py-2.5 text-right text-[#93680C] font-medium"><%= mb.committedPts.toLocaleString('en-IN') %></td>
+          <td class="px-4 py-2.5 text-right text-[#2D4731] font-medium"><%= mb.committedPts.toLocaleString('en-IN') %></td>
           <td class="px-4 py-2.5 text-right text-slate-700"><%= mb.debitedPts.toLocaleString('en-IN') %></td>
           <td class="px-4 py-2.5 text-right font-bold text-emerald-700"><%= mb.remainingPts.toLocaleString('en-IN') %></td>
           <td class="px-4 py-2.5">
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= mb.isFrozen ? 'rnr-badge rnr-badge-rejected' : 'rnr-badge rnr-badge-approved' %>"><%= mb.isFrozen ? 'FROZEN' : 'ACTIVE' %></span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= mb.isFrozen ? 'rnr-badge rnr-badge-rejected' : 'rnr-badge rnr-badge-approved' %>"><%= mb.isFrozen ? tVal('FROZEN') : tVal('ACTIVE') %></span>
           </td>
           <td class="px-4 py-2.5 text-right">
-            <button onclick="toggleFreeze('<%= mb.id %>')" class="text-xs px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50"><%= mb.isFrozen ? 'Unfreeze' : 'Freeze' %></button>
+            <button onclick="toggleFreeze('<%= mb.id %>')" class="text-xs px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50"><%= mb.isFrozen ? t('unfreeze') : t('freeze') %></button>
           </td>
         </tr>
       <% }) %>
@@ -78,7 +78,7 @@
           alertThresholdPct: document.getElementById('pb-alert').value,
         }),
       });
-      showToast('Annual program budget created');
+      showToast(window.t('toast_annual_budget_created'));
       setTimeout(() => location.reload(), 500);
     } catch (err) { showToast(err.message, 'error'); }
   }
@@ -93,7 +93,7 @@
           amountPts: document.getElementById('al-pts').value,
         }),
       });
-      showToast('Points allocated via ledger');
+      showToast(window.t('toast_pts_allocated'));
       setTimeout(() => location.reload(), 500);
     } catch (err) { showToast(err.message, 'error'); }
   }

@@ -281,6 +281,50 @@
     if (e.key === 'Escape') window.toggleSidebar(false);
   });
 
+  /* ---------- Client-side i18n helper ---------- */
+  window.t = function (key, fallback) {
+    if (window.__I18N__ && Object.prototype.hasOwnProperty.call(window.__I18N__, key)) {
+      return window.__I18N__[key];
+    }
+    return fallback !== undefined ? fallback : key;
+  };
+
+  /* ---------- Language Selector (Unified API + Cookie + Reload Current Page) ---------- */
+  window.changeLanguage = async function (langCode) {
+    try {
+      const langMap = {
+        'en-US': 'en-US',
+        'en-GB': 'en-GB',
+        'hi': 'hi',
+        'hi-IN': 'hi',
+        'fr': 'fr',
+        'fr-FR': 'fr',
+        'es': 'es',
+        'es-ES': 'es',
+        'de': 'de',
+        'de-DE': 'de',
+      };
+      const selectedLang = langMap[langCode] || 'en-US';
+      try { localStorage.setItem('rnr_language', selectedLang); } catch {}
+      document.cookie = 'stanley_lang=' + encodeURIComponent(selectedLang) + '; path=/; max-age=31536000; SameSite=Lax';
+      document.cookie = 'lang=' + encodeURIComponent(selectedLang) + '; path=/; max-age=31536000; SameSite=Lax';
+      try {
+        await window.apiFetch('/api/v1/preferences/language', {
+          method: 'POST',
+          body: JSON.stringify({ lang: selectedLang }),
+        });
+      } catch (apiErr) {
+        // Fallback: cookie already set above, reload still applies language
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete('lang');
+      window.location.href = url.toString();
+    } catch (e) {
+      console.error('Failed to change language:', e);
+      if (typeof window.showToast === 'function') window.showToast(e.message || 'Language switch failed', 'error');
+    }
+  };
+
   /* ---------- Boot ---------- */
   document.addEventListener('DOMContentLoaded', () => {
     runCountUps();

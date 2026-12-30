@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<%
+  const translateLedgerDesc = (d) => {
+    if (!d) return '';
+    if (d === 'Opening demo wallet balance') return tVal(d);
+    let m;
+    if ((m = d.match(/^Refund for failed redemption \((.+?)\)$/))) return lang === 'hi' ? `विफल रिडेम्पशन का रिफंड (${m[1]})` : d;
+    if ((m = d.match(/^Reserved for (.+)$/))) return lang === 'hi' ? `${m[1]} के लिए आरक्षित` : d;
+    if ((m = d.match(/^Happy Birthday! Milestone reward \((.+?)\)$/))) return lang === 'hi' ? `जन्मदिन मुबारक! माइलस्टोन पुरस्कार (${m[1]})` : d;
+    return d;
+  };
+%>
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-[#101010] tracking-tight"><%= t('points_statement_title') %></h2>
+      <p class="text-sm text-[#73706D] mt-0.5"><%= fy %> (<%= t('fy_apr_mar_short') %>) • <%= t('pts_stmt_sub') %></p>
+    </div>
+    <a href="/engagement" class="px-4 py-2 rounded-lg bg-[#2D4731] hover:bg-[#243928] text-white text-xs font-semibold transition"><%= t('earn_more_btn') %></a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="rnr-card p-5">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#73706D]"><%= t('current_balance') %></div>
+      <div class="text-3xl font-bold text-[#2D4731] tabular-nums mt-1"><%= (user.walletBalancePts || 0).toLocaleString('en-IN') %> <%= t('pts_suffix') %></div>
+    </div>
+    <div class="rnr-card p-5">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#73706D]"><%= t('total_earned') %></div>
+      <div class="text-3xl font-bold text-[#101010] tabular-nums mt-1">+<%= (earned || 0).toLocaleString('en-IN') %> <%= t('pts_suffix') %></div>
+    </div>
+    <div class="rnr-card p-5">
+      <div class="text-xs font-semibold uppercase tracking-wider text-[#73706D]"><%= t('total_redeemed') %></div>
+      <div class="text-3xl font-bold text-[#73706D] tabular-nums mt-1">−<%= (spent || 0).toLocaleString('en-IN') %> <%= t('pts_suffix') %></div>
+    </div>
+  </div>
+
+  <div class="rnr-card overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-[#FAF8F7] border-b border-[#E8E4E1] text-xs uppercase tracking-wider text-[#73706D]">
+          <tr>
+            <th class="px-4 py-3"><%= t('date') %></th>
+            <th class="px-4 py-3"><%= t('th_type') %></th>
+            <th class="px-4 py-3"><%= t('description') %></th>
+            <th class="px-4 py-3 text-right"><%= t('points') %></th>
+            <th class="px-4 py-3 text-right"><%= t('th_balance_after') %></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#F3F0EE]">
+          <% if (!ledger || ledger.length === 0) { %>
+            <tr><td colspan="5" class="px-4 py-10 text-center text-sm text-[#73706D]"><%= t('no_txns_yet') %></td></tr>
+          <% } %>
+          <% (ledger || []).forEach((row) => { %>
+            <tr class="hover:bg-[#FAF8F7]">
+              <td class="px-4 py-3 text-xs text-[#73706D] whitespace-nowrap"><%= formatDate(row.createdAt) %></td>
+              <td class="px-4 py-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold <%= row.txType === 'QUIZ_REWARD' ? 'bg-blue-50 text-blue-700' : row.txType === 'SPIN_REWARD' ? 'bg-purple-50 text-purple-700' : row.ptsDelta > 0 ? 'bg-[#F2F6F3] text-[#2D4731]' : 'bg-[#FAF5F5] text-[#4D4D4D]' %>">
+                  <%= tVal(row.txType || 'TRANSACTION') %>
+                </span>
+              </td>
+              <td class="px-4 py-3 text-xs text-[#101010]"><%= translateLedgerDesc(row.description) %></td>
+              <td class="px-4 py-3 text-right font-bold tabular-nums <%= row.ptsDelta >= 0 ? 'text-[#2D4731]' : 'text-red-600' %>">
+                <%= row.ptsDelta >= 0 ? '+' : '' %><%= row.ptsDelta.toLocaleString('en-IN') %>
+              </td>
+              <td class="px-4 py-3 text-right text-xs font-semibold text-[#4D4D4D] tabular-nums"><%= (row.balanceAfter || 0).toLocaleString('en-IN') %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<%- include('../partials/footer') %>

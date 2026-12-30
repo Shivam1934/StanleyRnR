@@ -84,6 +84,10 @@ model Employee {
   feedReactions       FeedReaction[]
   feedComments        FeedComment[]
   wishlists           Wishlist[]
+  cartItems           CartItem[]
+  contestEntries      ContestEntry[]
+  quizAttempts        QuizAttempt[]
+  spinAttempts        SpinAttempt[]
   earnedBadges        EmployeeBadge[]
   surveyResponses     SurveyResponse[]
   notifications       Notification[]
@@ -281,6 +285,7 @@ model CatalogueItem {
   imageEmoji     String     @default("🎁") @map("image_emoji")
   createdAt      DateTime   @default(now()) @map("created_at")
   wishlists      Wishlist[]
+  cartItems      CartItem[]
 
   @@map("catalogue_items")
 }
@@ -306,6 +311,10 @@ model Redemption {
   brandName      String    @map("brand_name")
   itemTitle      String    @map("item_title")
   ptsDebited     Int       @map("pts_debited")
+  quantity       Int       @default(1)
+  cashPaidInr    Int       @default(0) @map("cash_paid_inr")
+  paymentMethod  String?   @map("payment_method")
+  paymentRef     String?   @map("payment_ref")
   lockedInrRate  Float     @map("locked_inr_rate")
   inrValue       Int       @map("inr_value")
   vendorId       String?   @map("vendor_id")
@@ -414,6 +423,7 @@ model FeedPost {
   nominatorId String?        @map("nominator_id")
   title       String
   body        String
+  imageUrl    String?        @map("image_url")
   valueTag    String?        @map("value_tag")
   pointsShown Int            @default(0) @map("points_shown")
   refId       String?        @unique @map("ref_id")
@@ -556,4 +566,91 @@ model BulkImportBatch {
   createdAt   DateTime @default(now()) @map("created_at")
 
   @@map("bulk_import_batches")
+}
+
+model CartItem {
+  id              String        @id @default(uuid())
+  employeeId      String        @map("employee_id")
+  catalogueItemId String        @map("catalogue_item_id")
+  quantity        Int           @default(1)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  employee        Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  catalogueItem   CatalogueItem @relation(fields: [catalogueItemId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, catalogueItemId])
+  @@map("cart_items")
+}
+
+model Contest {
+  id               String         @id @default(uuid())
+  title            String
+  description      String
+  bannerImageUrl   String?        @map("banner_image_url")
+  startDate        String         @map("start_date")
+  endDate          String         @map("end_date")
+  status           String         @default("ACTIVE") // ACTIVE, CLOSED
+  winnerEntryId    String?        @map("winner_entry_id")
+  winnerBannerText String?        @map("winner_banner_text")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  entries          ContestEntry[]
+
+  @@map("contests")
+}
+
+model ContestEntry {
+  id          String   @id @default(uuid())
+  contestId   String   @map("contest_id")
+  employeeId  String   @map("employee_id")
+  title       String
+  description String
+  imageUrl    String?  @map("image_url")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  contest     Contest  @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@map("contest_entries")
+}
+
+model QuizQuestion {
+  id           String   @id @default(uuid())
+  question     String
+  optionsJson  String   @map("options_json")
+  correctIndex Int      @map("correct_index")
+  category     String   @default("Culture")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("quiz_questions")
+}
+
+model QuizAttempt {
+  id            String   @id @default(uuid())
+  employeeId    String   @map("employee_id")
+  attemptDate   String   @map("attempt_date")
+  score         Int      @default(0)
+  totalQs       Int      @default(5) @map("total_qs")
+  pointsAwarded Int      @default(0) @map("points_awarded")
+  answersJson   String?  @map("answers_json")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, attemptDate])
+  @@map("quiz_attempts")
+}
+
+model SpinAttempt {
+  id            String   @id @default(uuid())
+  employeeId    String   @map("employee_id")
+  attemptDate   String   @map("attempt_date")
+  pointsAwarded Int      @default(0) @map("points_awarded")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, attemptDate])
+  @@map("spin_attempts")
 }

@@ -1,39 +1,39 @@
 <%- include('../partials/header') %>
 <div class="mb-5 flex flex-wrap justify-between items-center gap-3">
   <div>
-    <h2 class="text-lg font-extrabold text-[#0F2544]">Voucher Settlement &amp; FY Tax</h2>
-    <p class="text-xs text-slate-500">FY <strong><%= fy %></strong> read-only vendor settlement log &amp; taxable perquisite summary.</p>
+    <h2 class="text-lg font-extrabold text-[#101010]"><%= t('fin_settlements_heading') %></h2>
+    <p class="text-xs text-slate-500">FY <strong><%= fy %></strong> <%= t('fin_settlements_sub') %></p>
   </div>
   <div class="flex flex-wrap gap-2">
-    <a href="/api/v1/reports/redemptions" class="btn-secondary text-xs py-2">Export Settlements XLSX</a>
-    <a href="/api/v1/reports/tax-perquisite" class="btn-primary text-xs py-2">Export Payroll Tax XLSX</a>
+    <a href="/api/v1/reports/redemptions" class="btn-secondary text-xs py-2"><%= t('export_settlements_xlsx') %></a>
+    <a href="/api/v1/reports/tax-perquisite" class="btn-primary text-xs py-2"><%= t('export_payroll_tax_xlsx') %></a>
   </div>
 </div>
 
 <section class="rnr-card overflow-hidden mb-6">
   <div class="px-5 py-4 border-b border-slate-100">
-    <h3 class="text-base font-bold text-[#0F2544]">FY Employee Taxable Perquisite Summary</h3>
+    <h3 class="text-base font-bold text-[#101010]"><%= t('fy_tax_summary_heading') %></h3>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-xs text-left">
       <thead class="uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
         <tr>
-          <th class="px-5 py-3">Emp Code</th>
-          <th class="px-5 py-3">Employee</th>
-          <th class="px-5 py-3 text-right">Total Issued (₹)</th>
-          <th class="px-5 py-3 text-right">Taxable Value (₹)</th>
+          <th class="px-5 py-3"><%= t('th_emp_code') %></th>
+          <th class="px-5 py-3"><%= t('th_employee') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_total_issued_inr') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_taxable_val_inr') %></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
         <% if (!taxSummary.length) { %>
-          <tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">No issued redemptions yet.</td></tr>
+          <tr><td colspan="4" class="px-5 py-8 text-center text-slate-400"><%= t('no_issued_redemptions') %></td></tr>
         <% } %>
-        <% taxSummary.forEach(t => { %>
+        <% taxSummary.forEach(row => { %>
           <tr class="hover:bg-slate-50/70">
-            <td class="px-5 py-3 font-mono text-slate-600"><%= t.empCode %></td>
-            <td class="px-5 py-3 font-semibold text-[#0F2544]"><%= t.fullName %></td>
-            <td class="px-5 py-3 text-right tabular-nums">₹<%= t.totalInr.toLocaleString('en-IN') %></td>
-            <td class="px-5 py-3 text-right font-bold tabular-nums <%= t.taxableInr > 0 ? 'text-[#B91C1C]' : 'text-emerald-700' %>">₹<%= t.taxableInr.toLocaleString('en-IN') %></td>
+            <td class="px-5 py-3 font-mono text-slate-600"><%= row.empCode %></td>
+            <td class="px-5 py-3 font-semibold text-[#101010]"><%= row.fullName %></td>
+            <td class="px-5 py-3 text-right tabular-nums">₹<%= row.totalInr.toLocaleString('en-IN') %></td>
+            <td class="px-5 py-3 text-right font-bold tabular-nums <%= row.taxableInr > 0 ? 'text-[#B91C1C]' : 'text-emerald-700' %>">₹<%= row.taxableInr.toLocaleString('en-IN') %></td>
           </tr>
         <% }) %>
       </tbody>
@@ -43,34 +43,34 @@
 
 <section class="rnr-card overflow-hidden">
   <div class="px-5 py-4 border-b border-slate-100">
-    <h3 class="text-base font-bold text-[#0F2544]">Redemption Settlement Log</h3>
+    <h3 class="text-base font-bold text-[#101010]"><%= t('redemp_settlement_log') %></h3>
   </div>
   <div class="overflow-x-auto">
     <table class="w-full text-xs text-left">
       <thead class="uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
         <tr>
-          <th class="px-5 py-3">Date (IST)</th>
-          <th class="px-5 py-3">Employee</th>
-          <th class="px-5 py-3">Brand / Item</th>
-          <th class="px-5 py-3">Vendor</th>
-          <th class="px-5 py-3 text-right">INR Value</th>
-          <th class="px-5 py-3">Taxable</th>
-          <th class="px-5 py-3">Status</th>
+          <th class="px-5 py-3"><%= t('th_date_ist') %></th>
+          <th class="px-5 py-3"><%= t('th_employee') %></th>
+          <th class="px-5 py-3"><%= t('th_brand_item') %></th>
+          <th class="px-5 py-3"><%= t('th_vendor') %></th>
+          <th class="px-5 py-3 text-right"><%= t('th_inr_value') %></th>
+          <th class="px-5 py-3"><%= t('th_taxable') %></th>
+          <th class="px-5 py-3"><%= t('status') %></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100">
         <% if (!orders.length) { %>
-          <tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">No redemption transactions logged yet.</td></tr>
+          <tr><td colspan="7" class="px-5 py-8 text-center text-slate-400"><%= t('no_redemp_txns') %></td></tr>
         <% } %>
         <% orders.forEach(o => { %>
           <tr class="hover:bg-slate-50/70">
             <td class="px-5 py-3 whitespace-nowrap text-slate-500 tabular-nums"><%= new Date(o.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
-            <td class="px-5 py-3 font-medium text-[#0F2544]"><%= o.employee.fullName %> <span class="text-slate-400">(<%= o.employee.empCode %>)</span></td>
+            <td class="px-5 py-3 font-medium text-[#101010]"><%= o.employee.fullName %> <span class="text-slate-400">(<%= o.employee.empCode %>)</span></td>
             <td class="px-5 py-3"><%= o.brandName %> — <%= o.itemTitle %></td>
             <td class="px-5 py-3 text-slate-600"><%= o.vendor ? o.vendor.name : '—' %></td>
             <td class="px-5 py-3 text-right font-bold tabular-nums">₹<%= o.inrValue.toLocaleString('en-IN') %></td>
-            <td class="px-5 py-3"><%= o.isTaxable ? 'YES' : 'NO' %></td>
-            <td class="px-5 py-3"><span class="rnr-badge <%= o.status === 'ISSUED' ? 'rnr-badge-approved' : o.status === 'FAILED' || o.status === 'REFUNDED' ? 'rnr-badge-rejected' : 'rnr-badge-pending' %>"><%= o.status %></span></td>
+            <td class="px-5 py-3"><%= o.isTaxable ? t('yes') : t('no') %></td>
+            <td class="px-5 py-3"><span class="rnr-badge <%= o.status === 'ISSUED' ? 'rnr-badge-approved' : o.status === 'FAILED' || o.status === 'REFUNDED' ? 'rnr-badge-rejected' : 'rnr-badge-pending' %>"><%= tVal(o.status) %></span></td>
           </tr>
         <% }) %>
       </tbody>

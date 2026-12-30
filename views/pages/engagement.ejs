@@ -1,0 +1,198 @@
+<%- include('../partials/header') %>
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-[#101010] tracking-tight"><%= t('engagement_title') %></h2>
+      <p class="text-sm text-[#73706D] mt-0.5"><%= t('eng_sub_pre') %> <a href="/points-statement" class="text-[#2D4731] font-semibold hover:underline"><%= t('points_statement_title') %></a>.</p>
+    </div>
+    <a href="/points-statement" class="px-3.5 py-2 rounded-lg border border-[#C6D4C8] bg-[#F2F6F3] text-xs font-semibold text-[#2D4731] hover:bg-[#E4ECE5] transition"><%= t('view_pts_stmt') %> →</a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- DAILY QUIZ -->
+    <section class="rnr-card p-6 flex flex-col justify-between space-y-4">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#F2F6F3] text-[#2D4731] text-[11px] font-semibold"><%= t('once_a_day') %></span>
+          <span class="text-xs font-semibold text-[#73706D]"><%= t('quiz_meta') %></span>
+        </div>
+        <h3 class="text-lg font-bold text-[#101010]"><%= t('quiz_heading') %></h3>
+        <p class="text-xs text-[#73706D] mt-1"><%= t('quiz_sub') %></p>
+      </div>
+
+      <% if (quizAttempt) { %>
+        <div class="p-5 rounded-xl bg-[#F2F6F3] border border-[#C6D4C8] text-center space-y-1">
+          <div class="text-2xl">✅</div>
+          <div class="text-sm font-bold text-[#101010]"><%= t('quiz_done_title') %></div>
+          <div class="text-xs text-[#2D4731] font-semibold"><%= t('quiz_score_line').replace('{s}', quizAttempt.score).replace('{t}', quizAttempt.totalQs).replace('{p}', quizAttempt.pointsAwarded) %></div>
+          <div class="text-[11px] text-[#73706D] pt-1"><%= t('quiz_comeback') %></div>
+        </div>
+      <% } else { %>
+        <div id="quiz-start-box" class="py-6 text-center space-y-3">
+          <p class="text-xs text-[#4D4D4D]"><%= t('quiz_max_reward') %> <strong class="text-[#2D4731]"><%= t('quiz_50_pts') %></strong></p>
+          <button type="button" onclick="startQuiz()" class="px-6 py-2.5 rounded-xl bg-[#2D4731] hover:bg-[#243928] text-white text-sm font-semibold transition"><%= t('start_todays_quiz') %></button>
+        </div>
+
+        <div id="quiz-play-box" class="hidden space-y-4">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span id="quiz-progress" class="text-[#73706D]"><%= t('quiz_q_of').replace('{i}', 1).replace('{n}', 5) %></span>
+            <span id="quiz-timer" class="px-2.5 py-1 rounded-full bg-[#FAF5F5] border border-[#E8E4E1] text-[#2D4731] tabular-nums">30s</span>
+          </div>
+          <div id="quiz-question-text" class="text-sm font-bold text-[#101010] leading-snug"></div>
+          <div id="quiz-options" class="space-y-2"></div>
+        </div>
+
+        <div id="quiz-result-box" class="hidden p-5 rounded-xl bg-[#F2F6F3] border border-[#C6D4C8] text-center space-y-1.5"></div>
+      <% } %>
+    </section>
+
+    <!-- SPIN THE WHEEL -->
+    <section id="spin" class="rnr-card p-6 flex flex-col items-center justify-between space-y-4">
+      <div class="w-full">
+        <div class="flex items-center justify-between mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#FAF5F5] text-[#2D4731] border border-[#E8E4E1] text-[11px] font-semibold"><%= t('once_a_day') %></span>
+          <span class="text-xs font-semibold text-[#73706D]"><%= t('spin_meta') %></span>
+        </div>
+        <h3 class="text-lg font-bold text-[#101010]"><%= t('spin_heading') %></h3>
+        <p class="text-xs text-[#73706D] mt-1"><%= t('spin_sub') %></p>
+      </div>
+
+      <div class="relative w-56 h-56 flex items-center justify-center my-2">
+        <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-10 w-0 h-0 border-l-[10px] border-l-transparent border-r-[10px] border-r-transparent border-t-[16px] border-t-[#101010]"></div>
+        <div id="spin-wheel" class="w-52 h-52 rounded-full border-4 border-[#101010] shadow-lg transition-transform duration-[3200ms] ease-out relative overflow-hidden"
+          style="background: conic-gradient(#E8E4E1 0deg 72deg, #C6D4C8 72deg 144deg, #4A6E4F 144deg 216deg, #2D4731 216deg 288deg, #101010 288deg 360deg);">
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-12 h-12 rounded-full bg-white border-2 border-[#101010] flex items-center justify-center text-[10px] font-bold text-[#101010]"><%= t('spin_btn_lbl') %></div>
+          </div>
+          <span class="absolute top-5 left-1/2 -translate-x-1/2 rotate-12 text-[11px] font-bold text-[#101010]">0 <%= t('pts_suffix') %></span>
+          <span class="absolute top-1/3 right-3 text-[11px] font-bold text-[#101010]">10 <%= t('pts_suffix') %></span>
+          <span class="absolute bottom-7 right-8 text-[11px] font-bold text-white">20 <%= t('pts_suffix') %></span>
+          <span class="absolute bottom-7 left-7 text-[11px] font-bold text-white">50 <%= t('pts_suffix') %></span>
+          <span class="absolute top-1/3 left-2 text-[11px] font-bold text-white">100</span>
+        </div>
+      </div>
+
+      <% if (spinAttempt) { %>
+        <div class="w-full p-4 rounded-xl bg-[#FAF5F5] border border-[#E8E4E1] text-center">
+          <div class="text-sm font-bold text-[#101010]"><%= t('spin_done_title') %></div>
+          <div class="text-xs text-[#2D4731] font-semibold mt-0.5"><%= t('spin_won_today').replace('{p}', spinAttempt.pointsAwarded) %></div>
+        </div>
+      <% } else { %>
+        <button type="button" id="btn-spin" onclick="spinWheel()" class="w-full py-2.5 rounded-xl bg-[#101010] hover:bg-[#2D4731] text-white text-sm font-semibold transition">
+          <%= t('spin_now') %>
+        </button>
+        <div id="spin-result" class="hidden w-full p-3.5 rounded-xl bg-[#F2F6F3] border border-[#C6D4C8] text-center text-sm font-bold text-[#2D4731]"></div>
+      <% } %>
+    </section>
+  </div>
+</div>
+
+<script>
+  let quizQuestions = [];
+  let quizIndex = 0;
+  let quizAnswers = [];
+  let quizTimerHandle = null;
+  let quizSeconds = 30;
+
+  async function startQuiz() {
+    try {
+      const data = await apiFetch('/api/v1/quiz/today');
+      if (data.alreadyPlayed) {
+        window.location.reload();
+        return;
+      }
+      quizQuestions = data.questions || [];
+      if (!quizQuestions.length) {
+        showToast(window.t('quiz_no_qs'), 'error');
+        return;
+      }
+      quizIndex = 0;
+      quizAnswers = [];
+      document.getElementById('quiz-start-box').classList.add('hidden');
+      document.getElementById('quiz-play-box').classList.remove('hidden');
+      renderQuizQuestion();
+    } catch (e) {
+      showToast(e.message, 'error');
+    }
+  }
+
+  function renderQuizQuestion() {
+    if (quizTimerHandle) clearInterval(quizTimerHandle);
+    const q = quizQuestions[quizIndex];
+    quizSeconds = 30;
+    document.getElementById('quiz-progress').textContent = window.t('quiz_q_of').replace('{i}', quizIndex + 1).replace('{n}', quizQuestions.length);
+    document.getElementById('quiz-timer').textContent = `${quizSeconds}s`;
+    document.getElementById('quiz-question-text').textContent = q.question;
+    const opts = document.getElementById('quiz-options');
+    opts.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full text-left px-4 py-2.5 rounded-xl border border-[#D4CEC9] hover:border-[#2D4731] hover:bg-[#F2F6F3] text-xs font-medium text-[#101010] transition';
+      btn.textContent = opt;
+      btn.onclick = () => pickAnswer(i);
+      opts.appendChild(btn);
+    });
+    quizTimerHandle = setInterval(() => {
+      quizSeconds -= 1;
+      document.getElementById('quiz-timer').textContent = `${Math.max(0, quizSeconds)}s`;
+      if (quizSeconds <= 0) {
+        clearInterval(quizTimerHandle);
+        pickAnswer(-1);
+      }
+    }, 1000);
+  }
+
+  async function pickAnswer(selectedIndex) {
+    if (quizTimerHandle) clearInterval(quizTimerHandle);
+    const q = quizQuestions[quizIndex];
+    quizAnswers.push({ questionId: q.id, selectedIndex });
+    quizIndex += 1;
+    if (quizIndex < quizQuestions.length) {
+      renderQuizQuestion();
+    } else {
+      document.getElementById('quiz-play-box').classList.add('hidden');
+      const box = document.getElementById('quiz-result-box');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="text-xs text-[#73706D]">${window.t('quiz_submitting')}</div>`;
+      try {
+        const res = await apiFetch('/api/v1/quiz/submit', {
+          method: 'POST',
+          body: JSON.stringify({ answers: quizAnswers }),
+        });
+        box.innerHTML = `<div class="text-2xl">🎉</div><div class="text-sm font-bold text-[#101010]">${window.t('quiz_scored_tpl').replace('{s}', res.score)}</div><div class="text-xs font-semibold text-[#2D4731]">${window.t('quiz_added_tpl').replace('{p}', res.pointsAwarded)}</div>`;
+        showToast(window.t('toast_quiz_done').replace('{p}', res.pointsAwarded), 'success');
+      } catch (e) {
+        box.innerHTML = `<div class="text-xs text-red-600">${e.message}</div>`;
+      }
+    }
+  }
+
+  let currentRotation = 0;
+  async function spinWheel() {
+    const btn = document.getElementById('btn-spin');
+    btn.disabled = true;
+    btn.textContent = window.t('spinning_lbl');
+    try {
+      const res = await apiFetch('/api/v1/spin', { method: 'POST' });
+      const idx = res.prize.index;
+      const targetAngle = 360 - (idx * 72 + 36);
+      currentRotation += 1440 + targetAngle;
+      const wheel = document.getElementById('spin-wheel');
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+      setTimeout(() => {
+        const resultEl = document.getElementById('spin-result');
+        resultEl.classList.remove('hidden');
+        resultEl.textContent = res.prize.points > 0
+          ? window.t('spin_won_tpl').replace('{p}', res.prize.points)
+          : window.t('spin_better_luck');
+        btn.classList.add('hidden');
+      }, 3300);
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = window.t('spin_now');
+      showToast(e.message, 'error');
+    }
+  }
+</script>
+<%- include('../partials/footer') %>

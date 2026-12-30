@@ -1,8 +1,9 @@
 <%- include('../partials/header') %>
+<% const translate = typeof t === 'function' ? t : (k) => k; %>
 <div class="max-w-lg mx-auto mt-16 rnr-card p-10 text-center">
   <div class="text-5xl font-extrabold text-[#B91C1C] tabular-nums mb-2"><%= statusCode %></div>
-  <h2 class="text-xl font-bold text-[#0F2544] mb-2"><%= title %></h2>
-  <p class="text-slate-600 text-sm mb-6"><%= message %></p>
-  <a href="/" class="btn-primary">Return Home</a>
+  <h2 class="text-xl font-bold text-[#101010] mb-2"><%= statusCode === 404 ? translate('error_404_title') : title %></h2>
+  <p class="text-slate-600 text-sm mb-6"><%= statusCode === 404 ? translate('error_404_msg') : message %></p>
+  <a href="/" class="btn-primary"><%= translate('return_home') %></a>
 </div>
 <%- include('../partials/footer') %>

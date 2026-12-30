@@ -2,28 +2,28 @@
 <div class="max-w-3xl mx-auto">
   <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
     <div>
-      <h2 class="text-xl font-extrabold text-[#0F2544]">Nominate an Employee or Team</h2>
-      <p class="text-xs text-slate-500 mt-0.5">Recognise outstanding impact aligned to Stanley values.</p>
+      <h2 class="text-xl font-extrabold text-[#101010]"><%= t('nom_heading') %></h2>
+      <p class="text-xs text-slate-500 mt-0.5"><%= t('nom_sub') %></p>
     </div>
-    <div class="px-4 py-2 rounded-xl bg-[#FEF9EB] border border-[#F4DFA0] text-xs">
-      <span class="text-[#714E09]">Available Budget (<%= fy %>):</span>
-      <strong class="text-[#0F2544] tabular-nums ml-1"><%= budget ? budget.remainingPts.toLocaleString('en-IN') : 0 %> pts</strong>
-      <% if (budget && budget.isFrozen) { %><span class="rnr-badge rnr-badge-rejected ml-1">FROZEN</span><% } %>
+    <div class="px-4 py-2 rounded-xl bg-[#F2F6F3] border border-[#C6D4C8] text-xs">
+      <span class="text-[#1E3021]"><%= t('avail_budget_lbl') %> (<%= fy %>):</span>
+      <strong class="text-[#101010] tabular-nums ml-1"><%= budget ? budget.remainingPts.toLocaleString('en-IN') : 0 %> <%= t('pts_suffix') %></strong>
+      <% if (budget && budget.isFrozen) { %><span class="rnr-badge rnr-badge-rejected ml-1"><%= tVal('FROZEN') %></span><% } %>
     </div>
   </div>
 
   <form onsubmit="submitNomination(event)" novalidate class="rnr-card p-6 sm:p-7 space-y-5 text-sm">
     <div>
-      <label for="nom-award" class="block text-xs font-bold text-[#0F2544] uppercase tracking-wider mb-1.5">Select Award</label>
+      <label for="nom-award" class="block text-xs font-bold text-[#101010] uppercase tracking-wider mb-1.5"><%= t('select_award') %></label>
       <div class="flex flex-col sm:flex-row sm:items-center gap-3">
         <% const firstAward = awards[0]; %>
-        <div class="w-full sm:w-20 h-20 rounded-xl bg-gradient-to-br from-[#FEF9EB] to-[#F4DFA0] border border-[#E2B13C]/35 flex items-center justify-center p-2 flex-shrink-0 overflow-hidden">
-          <img id="nom-award-img" src="<%= resolveAwardImage(firstAward) %>" alt="<%= firstAward ? firstAward.title + ' illustration' : 'Award illustration' %>" class="w-14 h-14 object-contain transition-transform duration-300 hover:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
+        <div class="w-full sm:w-20 h-20 rounded-xl bg-gradient-to-br from-[#F2F6F3] to-[#C6D4C8] border border-[#C6D4C8]/35 flex items-center justify-center p-2 flex-shrink-0 overflow-hidden">
+          <img id="nom-award-img" src="<%= resolveAwardImage(firstAward) %>" alt="<%= firstAward ? tVal(firstAward.title) : t('recognition') %>" class="w-14 h-14 object-contain transition-transform duration-300 hover:scale-110 motion-reduce:transform-none motion-reduce:transition-none" loading="lazy" />
         </div>
         <select id="nom-award" required onchange="updatePreview()" class="flex-1 w-full border border-slate-300 rounded-xl px-3.5 py-2.5 bg-white text-sm">
           <% awards.forEach(a => { %>
-            <option value="<%= a.id %>" data-pts="<%= a.pointsValue %>" data-appr="<%= a.approvalRequired %>" data-val="<%= a.valueTag || 'Excellence' %>" data-img="<%= resolveAwardImage(a) %>" data-title="<%= a.title %>">
-              <%= a.title %> — <%= a.pointsValue.toLocaleString('en-IN') %> pts (<%= a.approvalRequired ? 'Approval Required' : 'Auto-Approved' %>) [<%= a.scope %>]
+            <option value="<%= a.id %>" data-pts="<%= a.pointsValue %>" data-appr="<%= a.approvalRequired %>" data-val="<%= a.valueTag || 'Excellence' %>" data-img="<%= resolveAwardImage(a) %>" data-title="<%= tVal(a.title) %>">
+              <%= tVal(a.title) %> — <%= a.pointsValue.toLocaleString('en-IN') %> <%= t('pts_suffix') %> (<%= a.approvalRequired ? t('approval_required') : t('auto_approved') %>) [<%= tVal(a.scope) %>]
             </option>
           <% }) %>
         </select>
@@ -31,34 +31,34 @@
     </div>
 
     <div>
-      <label for="nom-recipients" class="block text-xs font-bold text-[#0F2544] uppercase tracking-wider mb-1.5">Select Recipient(s) <span class="text-slate-400 font-normal normal-case">(Ctrl/Cmd + click for multiple)</span></label>
+      <label for="nom-recipients" class="block text-xs font-bold text-[#101010] uppercase tracking-wider mb-1.5"><%= t('select_recipients') %> <span class="text-slate-400 font-normal normal-case"><%= t('multi_select_hint') %></span></label>
       <select id="nom-recipients" multiple required size="6" onchange="updatePreview()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white text-sm">
         <% employees.forEach(e => { %>
-          <option value="<%= e.id %>" class="py-1"><%= e.fullName %> (<%= e.empCode %>) — <%= e.department ? e.department.name : 'General' %></option>
+          <option value="<%= e.id %>" class="py-1"><%= e.fullName %> (<%= e.empCode %>) — <%= e.department ? tVal(e.department.name) : t('general_dept') %></option>
         <% }) %>
       </select>
     </div>
 
     <div>
       <div class="flex items-center justify-between gap-2 mb-1.5">
-        <label for="nom-citation" class="text-xs font-bold text-[#0F2544] uppercase tracking-wider">Citation Note</label>
-        <button type="button" onclick="polishWithAi()" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[#FEF9EB] text-[#93680C] border border-[#F4DFA0] font-semibold hover:bg-[#FBF1D0] transition">
+        <label for="nom-citation" class="text-xs font-bold text-[#101010] uppercase tracking-wider"><%= t('citation_note') %></label>
+        <button type="button" onclick="polishWithAi()" class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-[#F2F6F3] text-[#2D4731] border border-[#C6D4C8] font-semibold hover:bg-[#E4ECE5] transition">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
-          Polish with AI Co-Writer
+          <%= t('polish_ai') %>
         </button>
       </div>
-      <textarea id="nom-citation" rows="4" required placeholder="Describe the specific achievement, impact, and how it lived our values…" class="w-full border border-slate-300 rounded-xl p-3.5 text-sm bg-white"></textarea>
+      <textarea id="nom-citation" rows="4" required placeholder="<%= t('citation_ph') %>" class="w-full border border-slate-300 rounded-xl p-3.5 text-sm bg-white"></textarea>
       <input type="hidden" id="nom-ai" value="false" />
-      <p id="ai-note" class="hidden text-xs text-[#1B3B6F] font-medium mt-1.5">AI draft applied — please review and personalise before submitting.</p>
+      <p id="ai-note" class="hidden text-xs text-[#2D4731] font-medium mt-1.5"><%= t('ai_draft_note') %></p>
     </div>
 
     <div id="budget-preview" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
-      Select one or more recipients to preview the budget impact.
+      <%= t('preview_prompt') %>
     </div>
 
     <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-      <a href="/manager/dashboard" class="btn-secondary text-xs">Cancel</a>
-      <button type="submit" id="btn-nom-submit" class="btn-gold">Submit Nomination</button>
+      <a href="/manager/dashboard" class="btn-secondary text-xs"><%= t('cancel') %></a>
+      <button type="submit" id="btn-nom-submit" class="btn-gold"><%= t('submit_nomination') %></button>
     </div>
   </form>
 </div>
@@ -71,7 +71,7 @@
     const imgEl = document.getElementById('nom-award-img');
     if (imgEl && awd.dataset.img) {
       imgEl.src = awd.dataset.img;
-      imgEl.alt = (awd.dataset.title || 'Award') + ' illustration';
+      imgEl.alt = awd.dataset.title || '';
     }
     const count = document.getElementById('nom-recipients').selectedOptions.length;
     const ptsEach = Number(awd.dataset.pts || 0);
@@ -80,15 +80,16 @@
     const el = document.getElementById('budget-preview');
     const enough = total <= availablePts;
     if (!count) {
-      el.innerHTML = 'Select one or more recipients to preview the budget impact.';
+      el.textContent = window.t('preview_prompt');
       return;
     }
+    const ptsLbl = window.t('pts_suffix');
     el.innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span>Recipients: <strong>${count}</strong> × <strong class="tabular-nums">${ptsEach.toLocaleString('en-IN')} pts</strong> = <strong class="tabular-nums ${enough ? 'text-emerald-700' : 'text-[#B91C1C]'}">${total.toLocaleString('en-IN')} pts</strong></span>
-        <span class="rnr-badge ${needsAppr ? 'rnr-badge-pending' : 'rnr-badge-approved'}">${needsAppr ? 'COMMITTED (Pending Approval)' : 'AUTO-APPROVED (Instant Credit)'}</span>
+        <span>${window.t('recipients_lbl')}: <strong>${count}</strong> × <strong class="tabular-nums">${ptsEach.toLocaleString('en-IN')} ${ptsLbl}</strong> = <strong class="tabular-nums ${enough ? 'text-emerald-700' : 'text-[#B91C1C]'}">${total.toLocaleString('en-IN')} ${ptsLbl}</strong></span>
+        <span class="rnr-badge ${needsAppr ? 'rnr-badge-pending' : 'rnr-badge-approved'}">${needsAppr ? window.t('committed_pending_appr') : window.t('auto_approved_instant')}</span>
       </div>
-      ${!enough ? '<div class="text-[#B91C1C] font-semibold mt-1.5">Insufficient remaining budget for this nomination.</div>' : ''}
+      ${!enough ? `<div class="text-[#B91C1C] font-semibold mt-1.5">${window.t('err_insufficient_budget')}</div>` : ''}
     `;
   }
 
@@ -96,7 +97,7 @@
     const citation = document.getElementById('nom-citation');
     clearFieldError(citation);
     if (!citation.value.trim()) {
-      setFieldError(citation, 'Add a brief bullet or draft first so the AI Co-Writer can polish it.');
+      setFieldError(citation, window.t('err_ai_draft_first'));
       return;
     }
     const awd = document.getElementById('nom-award').selectedOptions[0];
@@ -108,7 +109,7 @@
       citation.value = res.rewritten;
       document.getElementById('nom-ai').value = 'true';
       document.getElementById('ai-note').classList.remove('hidden');
-      showToast('Citation polished — please review before submitting.', 'info');
+      showToast(window.t('toast_citation_polished'), 'info');
     } catch (err) { showToast(err.message, 'error'); }
   }
 
@@ -123,11 +124,11 @@
     const recipientIds = [...recEl.selectedOptions].map(o => o.value);
     const citationText = citEl.value.trim();
     if (!recipientIds.length) {
-      setFieldError(recEl, 'Please select at least one recipient.');
+      setFieldError(recEl, window.t('err_select_recipient'));
       return;
     }
     if (citationText.length < 10) {
-      setFieldError(citEl, 'Please write a citation of at least 10 characters.');
+      setFieldError(citEl, window.t('err_citation_len'));
       return;
     }
 
@@ -142,7 +143,7 @@
           aiAssisted: document.getElementById('nom-ai').value === 'true',
         }),
       });
-      flagCelebration(`Nomination submitted! Status: ${res.data.status.replace('_', ' ')}`);
+      flagCelebration(window.t('toast_nom_submitted').replace('{status}', window.tVal(res.data.status)));
       window.location.href = '/manager/team';
     } catch (err) {
       showToast(err.message, 'error');

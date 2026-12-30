@@ -1,35 +1,35 @@
 <%- include('../partials/header') %>
 <div class="mb-5 flex flex-wrap justify-between items-center gap-3">
   <form method="GET" action="/finance/audit-logs" class="flex gap-2">
-    <select name="module" aria-label="Filter by module" class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs bg-white font-medium">
-      <option value="">All Modules</option>
+    <select name="module" aria-label="<%= t('filter_by_module_aria') %>" class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs bg-white font-medium">
+      <option value=""><%= t('all_modules') %></option>
       <% modules.forEach(m => { %><option value="<%= m %>" <%= moduleFilter === m ? 'selected' : '' %>><%= m %></option><% }) %>
     </select>
-    <button type="submit" class="btn-primary text-xs py-2">Apply Filter</button>
+    <button type="submit" class="btn-primary text-xs py-2"><%= t('apply_filter') %></button>
   </form>
-  <span class="rnr-badge rnr-badge-navy">APPEND-ONLY • READ-ONLY</span>
+  <span class="rnr-badge rnr-badge-navy"><%= t('append_only_badge') %></span>
 </div>
 
 <div class="rnr-card overflow-x-auto">
   <table class="w-full text-xs text-left">
     <thead class="uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
       <tr>
-        <th class="px-4 py-3">Timestamp (IST)</th>
-        <th class="px-4 py-3">Actor</th>
+        <th class="px-4 py-3"><%= t('th_timestamp_ist') %></th>
+        <th class="px-4 py-3"><%= t('th_actor') %></th>
         <th class="px-4 py-3">IP</th>
-        <th class="px-4 py-3">Module / Action</th>
-        <th class="px-4 py-3">Before</th>
-        <th class="px-4 py-3">After</th>
+        <th class="px-4 py-3"><%= t('th_module_action') %></th>
+        <th class="px-4 py-3"><%= t('th_before') %></th>
+        <th class="px-4 py-3"><%= t('th_after') %></th>
       </tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
       <% if (!auditLogs.length) { %>
-        <tr><td colspan="6" class="px-4 py-10 text-center text-slate-400">No audit entries match this filter.</td></tr>
+        <tr><td colspan="6" class="px-4 py-10 text-center text-slate-400"><%= t('no_audit_match') %></td></tr>
       <% } %>
       <% auditLogs.forEach(l => { %>
         <tr class="hover:bg-slate-50/70">
           <td class="px-4 py-3 whitespace-nowrap text-slate-500 tabular-nums"><%= new Date(l.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
-          <td class="px-4 py-3 font-medium text-[#0F2544]"><%= l.actor ? `${l.actor.fullName} (${l.actorRole})` : l.actorRole || 'SYSTEM' %></td>
+          <td class="px-4 py-3 font-medium text-[#101010]"><%= l.actor ? `${l.actor.fullName} (${tVal(l.actorRole)})` : tVal(l.actorRole || 'SYSTEM') %></td>
           <td class="px-4 py-3 font-mono text-slate-500"><%= l.ipAddress || '-' %></td>
           <td class="px-4 py-3"><span class="rnr-badge rnr-badge-navy mr-1"><%= l.module %></span><span class="font-semibold text-slate-800"><%= l.action %></span></td>
           <td class="px-4 py-3 font-mono text-[10px] max-w-xs truncate text-slate-500"><%= l.oldValueJson || '-' %></td>

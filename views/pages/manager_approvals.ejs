@@ -2,16 +2,16 @@
 <%
   const ageLabel = (d) => {
     const hrs = Math.max(1, Math.floor((Date.now() - new Date(d).getTime()) / 3600000));
-    if (hrs < 24) return `${hrs}h waiting`;
-    return `${Math.floor(hrs / 24)}d waiting`;
+    if (hrs < 24) return t('waiting_h').replace('{n}', hrs);
+    return t('waiting_d').replace('{n}', Math.floor(hrs / 24));
   };
 %>
 <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
   <div>
-    <h2 class="text-xl font-extrabold text-[#0F2544]">Approvals Queue</h2>
-    <p class="text-xs text-slate-500 mt-0.5">Review pending nominations awaiting your decision. Rejection requires a reason.</p>
+    <h2 class="text-xl font-extrabold text-[#101010]"><%= t('manager_approvals_title') %></h2>
+    <p class="text-xs text-slate-500 mt-0.5"><%= t('appr_sub') %></p>
   </div>
-  <span class="rnr-badge <%= queue.length > 0 ? 'rnr-badge-pending' : 'rnr-badge-approved' %> tabular-nums"><%= queue.length %> pending</span>
+  <span class="rnr-badge <%= queue.length > 0 ? 'rnr-badge-pending' : 'rnr-badge-approved' %> tabular-nums"><%= t('pending_count').replace('{n}', queue.length) %></span>
 </div>
 
 <div class="space-y-4">
@@ -20,8 +20,8 @@
       <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 mx-auto flex items-center justify-center mb-3">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
       </div>
-      <div class="text-sm font-bold text-[#0F2544]">All caught up!</div>
-      <p class="text-xs text-slate-500 mt-1">No pending nominations are awaiting your approval right now.</p>
+      <div class="text-sm font-bold text-[#101010]"><%= t('all_caught_up') %></div>
+      <p class="text-xs text-slate-500 mt-1"><%= t('no_pending_noms') %></p>
     </div>
   <% } %>
 
@@ -30,15 +30,15 @@
       <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-5">
         <div class="flex-1 min-w-0 space-y-3">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="rnr-badge rnr-badge-pending">PENDING APPROVAL</span>
-            <span class="rnr-badge rnr-badge-gold tabular-nums"><%= n.totalPts.toLocaleString('en-IN') %> pts committed</span>
+            <span class="rnr-badge rnr-badge-pending"><%= tVal('PENDING_APPROVAL') %></span>
+            <span class="rnr-badge rnr-badge-gold tabular-nums"><%= n.totalPts.toLocaleString('en-IN') %> <%= t('pts_committed') %></span>
             <span class="text-xs font-semibold text-[#B45309]"><%= ageLabel(n.createdAt) %></span>
           </div>
           <div>
-            <h3 class="text-base font-bold text-[#0F2544]"><%= n.award.title %></h3>
+            <h3 class="text-base font-bold text-[#101010]"><%= tVal(n.award.title) %></h3>
             <p class="text-xs text-slate-500 mt-0.5">
-              Nominated by <strong class="text-slate-800"><%= n.nominator.fullName %></strong>
-              for <strong class="text-slate-800"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong>
+              <%= t('nominated_by') %> <strong class="text-slate-800"><%= n.nominator.fullName %></strong>
+              <%= t('for_recipient') %> <strong class="text-slate-800"><%= n.recipients.map(r => r.employee.fullName).join(', ') %></strong>
             </p>
           </div>
           <p class="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3.5 leading-relaxed">“<%= n.citationText %>”</p>
@@ -46,21 +46,21 @@
           <!-- Status Timeline -->
           <div class="pt-1 max-w-md">
             <div class="rnr-timeline">
-              <div class="rnr-timeline-step is-done"><span class="rnr-timeline-dot">✓</span><span>Submitted</span></div>
+              <div class="rnr-timeline-step is-done"><span class="rnr-timeline-dot">✓</span><span><%= t('tl_submitted') %></span></div>
               <div class="rnr-timeline-line"></div>
-              <div class="rnr-timeline-step is-current"><span class="rnr-timeline-dot">•</span><span>Review</span></div>
+              <div class="rnr-timeline-step is-current"><span class="rnr-timeline-dot">•</span><span><%= t('tl_review') %></span></div>
               <div class="rnr-timeline-line"></div>
-              <div class="rnr-timeline-step"><span class="rnr-timeline-dot"></span><span>Approved</span></div>
+              <div class="rnr-timeline-step"><span class="rnr-timeline-dot"></span><span><%= t('tl_approved') %></span></div>
             </div>
           </div>
         </div>
 
         <div class="w-full lg:w-72 flex-shrink-0 space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-          <label for="cmt-<%= n.id %>" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Reviewer Comment</label>
-          <textarea id="cmt-<%= n.id %>" rows="2" placeholder="Optional for approve, mandatory for reject…" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white"></textarea>
+          <label for="cmt-<%= n.id %>" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500"><%= t('reviewer_comment') %></label>
+          <textarea id="cmt-<%= n.id %>" rows="2" placeholder="<%= t('reviewer_comment_ph') %>" class="w-full border border-slate-300 rounded-lg p-2.5 text-xs bg-white"></textarea>
           <div class="flex gap-2">
-            <button type="button" onclick="decide('<%= n.id %>', 'APPROVE')" class="flex-1 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition">Approve &amp; Credit</button>
-            <button type="button" onclick="decide('<%= n.id %>', 'REJECT')" class="flex-1 py-2 rounded-lg bg-[#B91C1C] text-white text-xs font-bold hover:bg-red-800 transition">Reject</button>
+            <button type="button" onclick="decide('<%= n.id %>', 'APPROVE')" class="flex-1 py-2 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 transition"><%= t('approve_credit') %></button>
+            <button type="button" onclick="decide('<%= n.id %>', 'REJECT')" class="flex-1 py-2 rounded-lg bg-[#B91C1C] text-white text-xs font-bold hover:bg-red-800 transition"><%= t('reject') %></button>
           </div>
         </div>
       </div>
@@ -74,7 +74,7 @@
     const comment = input.value.trim();
     clearFieldError(input);
     if (decision === 'REJECT' && !comment) {
-      setFieldError(input, 'A comment is required when rejecting a nomination.');
+      setFieldError(input, window.t('err_reject_reason'));
       input.focus();
       return;
     }
@@ -84,9 +84,9 @@
         body: JSON.stringify({ decision, comment }),
       });
       if (decision === 'APPROVE') {
-        flagCelebration('Award approved and points credited!');
+        flagCelebration(window.t('toast_award_approved'));
       } else {
-        showToast('Nomination rejected and committed points released.', 'info');
+        showToast(window.t('toast_nom_rejected'), 'info');
       }
       window.location.reload();
     } catch (err) { showToast(err.message, 'error'); }

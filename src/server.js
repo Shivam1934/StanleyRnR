@@ -8,10 +8,13 @@ const { applySqlCheckConstraints } = require('./utils/errors');
 const { attachUser } = require('./middleware/auth');
 const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 const apiRoutes = require('./routes/api');
+const extrasApiRoutes = require('./routes/extrasApi');
 const webRoutes = require('./routes/web');
+const extrasWebRoutes = require('./routes/extrasWeb');
 const { runDailyMilestoneJob } = require('./services/cronService');
 const { getIstDateString } = require('./utils/dates');
 const { resolveAwardImage, getAwardImageInfo } = require('./utils/awardImages');
+const { seedExtras } = require('./services/seedExtras');
 
 function startDailyMilestoneScheduler() {
   if (process.env.NODE_ENV === 'test') return;
@@ -44,8 +47,8 @@ function createApp() {
     })
   );
   app.use(cors({ origin: true, credentials: true }));
-  app.use(express.json({ limit: '2mb' }));
-  app.use(express.urlencoded({ extended: true }));
+  app.use(express.json({ limit: '8mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '8mb' }));
   app.use(cookieParser());
   app.use(express.static(path.join(__dirname, '..', 'public')));
 
@@ -60,7 +63,9 @@ function createApp() {
     res.json({ status: 'ok', app: 'Stanley RnR', timezone: config.timezone });
   });
 
+  app.use('/api/v1', extrasApiRoutes);
   app.use('/api/v1', apiRoutes);
+  app.use('/', extrasWebRoutes);
   app.use('/', webRoutes);
 
   app.use(notFoundHandler);
@@ -71,6 +76,7 @@ function createApp() {
 
 if (require.main === module) {
   applySqlCheckConstraints()
+    .then(() => seedExtras().catch((err) => console.error('[SEED EXTRAS]', err.message)))
     .then(() => {
       const app = createApp();
       app.listen(config.port, () => {

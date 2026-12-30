@@ -1,0 +1,196 @@
+<%- include('../partials/header') %>
+<%
+  const hasItems = items && items.length > 0;
+  const shortfallPts = Math.max(0, totalPts - maxUsablePts);
+  const shortfallInr = Math.round(shortfallPts * ptValueInr);
+%>
+<div class="max-w-5xl mx-auto space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h2 class="text-2xl font-bold text-[#101010] tracking-tight"><%= t('cart_heading') %></h2>
+      <p class="text-sm text-[#73706D] mt-0.5"><%= t('cart_sub_pre') %> <strong><%= t('points_plus_cash') %></strong> <%= t('cart_sub_post') %></p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="/rewards" class="px-3.5 py-2 rounded-lg border border-[#D4CEC9] bg-white hover:bg-[#FAF5F5] text-xs font-semibold text-[#101010] transition"><%= t('continue_shopping') %></a>
+      <% if (hasItems) { %>
+        <button type="button" onclick="clearCart()" class="px-3.5 py-2 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-700 transition"><%= t('clear_cart') %></button>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (!hasItems) { %>
+    <div class="rnr-card p-12 text-center">
+      <div class="text-4xl mb-3">🛒</div>
+      <div class="text-base font-bold text-[#101010]"><%= t('cart_empty') %></div>
+      <p class="text-sm text-[#73706D] mt-1 mb-5"><%= t('cart_empty_sub') %></p>
+      <a href="/rewards" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#2D4731] hover:bg-[#243928] text-white text-sm font-semibold transition"><%= t('explore_rewards_store') %></a>
+    </div>
+  <% } else { %>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Cart Items -->
+      <section class="lg:col-span-7 space-y-3">
+        <% items.forEach((it) => { %>
+          <div class="rnr-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-[#FAF5F5] border border-[#E8E4E1] flex items-center justify-center text-2xl flex-shrink-0">
+                <%= it.catalogueItem.imageEmoji || '🎁' %>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#2D4731]"><%= it.catalogueItem.brandName %></div>
+                <div class="text-sm font-bold text-[#101010] truncate"><%= it.catalogueItem.title %></div>
+                <div class="text-xs text-[#73706D] tabular-nums mt-0.5">
+                  <%= it.catalogueItem.pointsRequired.toLocaleString('en-IN') %> <%= t('pts_suffix') %> (₹<%= it.catalogueItem.denominationInr.toLocaleString('en-IN') %>) <%= t('each_lbl') %>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-3 flex-shrink-0">
+              <div class="inline-flex items-center rounded-lg border border-[#D4CEC9] bg-white overflow-hidden">
+                <button type="button" onclick="updateQty('<%= it.id %>', <%= it.quantity - 1 %>)" class="w-8 h-8 hover:bg-[#FAF5F5] text-sm font-bold text-[#101010]">−</button>
+                <span class="w-9 text-center text-xs font-bold tabular-nums"><%= it.quantity %></span>
+                <button type="button" onclick="updateQty('<%= it.id %>', <%= it.quantity + 1 %>)" class="w-8 h-8 hover:bg-[#FAF5F5] text-sm font-bold text-[#101010]">+</button>
+              </div>
+              <div class="text-right min-w-[82px]">
+                <div class="text-sm font-bold text-[#101010] tabular-nums"><%= (it.catalogueItem.pointsRequired * it.quantity).toLocaleString('en-IN') %> <%= t('pts_suffix') %></div>
+                <div class="text-[11px] text-[#73706D] tabular-nums">₹<%= (it.catalogueItem.denominationInr * it.quantity).toLocaleString('en-IN') %></div>
+              </div>
+              <button type="button" onclick="removeItem('<%= it.id %>')" title="<%= t('remove_item_title') %>" class="w-8 h-8 rounded-lg hover:bg-red-50 text-[#73706D] hover:text-red-600 flex items-center justify-center transition">✕</button>
+            </div>
+          </div>
+        <% }) %>
+      </section>
+
+      <!-- Points + Cash Summary & Dummy Payment Screen -->
+      <aside class="lg:col-span-5">
+        <div class="rnr-card p-5 space-y-4 sticky top-32">
+          <h3 class="text-sm font-bold text-[#101010]"><%= t('checkout_summary') %></h3>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between"><span class="text-[#73706D]"><%= t('cart_total') %></span><span class="font-bold text-[#101010] tabular-nums"><%= totalPts.toLocaleString('en-IN') %> <%= t('pts_suffix') %> (₹<%= totalInr.toLocaleString('en-IN') %>)</span></div>
+            <div class="flex justify-between"><span class="text-[#73706D]"><%= t('your_wallet_balance') %></span><span class="font-semibold text-[#2D4731] tabular-nums"><%= walletPts.toLocaleString('en-IN') %> <%= t('pts_suffix') %></span></div>
+            <div class="flex justify-between"><span class="text-[#73706D]"><%= t('point_conv_rate') %></span><span class="font-medium tabular-nums">1 <%= t('pts_suffix') %> = ₹<%= ptValueInr %></span></div>
+          </div>
+
+          <hr class="border-[#E8E4E1]" />
+
+          <!-- Points + Cash Slider -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label for="pts-to-use" class="font-semibold text-[#101010]"><%= t('pts_to_apply') %></label>
+              <span id="pts-applied-label" class="font-bold text-[#2D4731] tabular-nums"><%= maxUsablePts.toLocaleString('en-IN') %> <%= t('pts_suffix') %></span>
+            </div>
+            <input id="pts-to-use" type="range" min="0" max="<%= maxUsablePts %>" value="<%= maxUsablePts %>" oninput="recalcSplit()"
+              class="w-full accent-[#2D4731]" />
+            <div class="flex items-center justify-between text-[11px] text-[#73706D]">
+              <span><%= t('all_cash_0') %></span>
+              <span><%= t('max_pts_lbl').replace('{n}', maxUsablePts.toLocaleString('en-IN')) %></span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#F2F6F3] border border-[#C6D4C8] flex items-center justify-between">
+            <span class="text-xs font-semibold text-[#101010]"><%= t('cash_payable') %></span>
+            <span id="cash-payable-label" class="text-lg font-bold text-[#2D4731] tabular-nums">₹<%= shortfallInr.toLocaleString('en-IN') %></span>
+          </div>
+
+          <!-- Dummy Payment Methods (NO real card/bank/UPI data collected) -->
+          <div id="payment-methods-box" class="<%= shortfallInr > 0 ? '' : 'hidden' %> space-y-2.5">
+            <div class="text-xs font-bold text-[#101010]"><%= t('select_demo_pay') %></div>
+            <p class="text-[11px] text-[#73706D] bg-[#FAF5F5] border border-[#E8E4E1] rounded-lg px-2.5 py-1.5">
+              <%= t('demo_pay_warn') %>
+            </p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="cursor-pointer border border-[#D4CEC9] rounded-xl p-2.5 flex items-center gap-2 hover:border-[#2D4731] has-[:checked]:border-[#2D4731] has-[:checked]:bg-[#F2F6F3]">
+                <input type="radio" name="payMethod" value="CREDIT_CARD" checked class="accent-[#2D4731]" />
+                <span class="font-medium"><%= t('pay_credit_card') %></span>
+              </label>
+              <label class="cursor-pointer border border-[#D4CEC9] rounded-xl p-2.5 flex items-center gap-2 hover:border-[#2D4731] has-[:checked]:border-[#2D4731] has-[:checked]:bg-[#F2F6F3]">
+                <input type="radio" name="payMethod" value="DEBIT_CARD" class="accent-[#2D4731]" />
+                <span class="font-medium"><%= t('pay_debit_card') %></span>
+              </label>
+              <label class="cursor-pointer border border-[#D4CEC9] rounded-xl p-2.5 flex items-center gap-2 hover:border-[#2D4731] has-[:checked]:border-[#2D4731] has-[:checked]:bg-[#F2F6F3]">
+                <input type="radio" name="payMethod" value="NET_BANKING" class="accent-[#2D4731]" />
+                <span class="font-medium"><%= t('pay_net_banking') %></span>
+              </label>
+              <label class="cursor-pointer border border-[#D4CEC9] rounded-xl p-2.5 flex items-center gap-2 hover:border-[#2D4731] has-[:checked]:border-[#2D4731] has-[:checked]:bg-[#F2F6F3]">
+                <input type="radio" name="payMethod" value="UPI" class="accent-[#2D4731]" />
+                <span class="font-medium"><%= t('pay_upi') %></span>
+              </label>
+            </div>
+            <div id="dummy-pay-note" class="text-[11px] text-[#4D4D4D] italic">
+              <%= t('mock_auth_note') %>
+            </div>
+          </div>
+
+          <button type="button" id="btn-checkout" onclick="submitCheckout()" class="w-full py-3 rounded-xl bg-[#2D4731] hover:bg-[#243928] text-white text-sm font-semibold transition shadow-sm">
+            <%= t('complete_order') %>
+          </button>
+        </div>
+      </aside>
+    </div>
+  <% } %>
+</div>
+
+<script>
+  const TOTAL_PTS = <%= totalPts %>;
+  const PT_VALUE_INR = <%= ptValueInr %>;
+
+  function recalcSplit() {
+    const slider = document.getElementById('pts-to-use');
+    if (!slider) return;
+    const pts = parseInt(slider.value || '0', 10);
+    const remPts = Math.max(0, TOTAL_PTS - pts);
+    const cashInr = Math.round(remPts * PT_VALUE_INR);
+    document.getElementById('pts-applied-label').textContent = pts.toLocaleString('en-IN') + ' ' + window.t('pts_suffix');
+    document.getElementById('cash-payable-label').textContent = '₹' + cashInr.toLocaleString('en-IN');
+    document.getElementById('payment-methods-box').classList.toggle('hidden', cashInr <= 0);
+  }
+
+  async function updateQty(id, qty) {
+    try {
+      await apiFetch(`/api/v1/cart/items/${id}`, { method: 'PATCH', body: JSON.stringify({ quantity: qty }) });
+      window.location.reload();
+    } catch (e) {
+      showToast(e.message, 'error');
+    }
+  }
+  async function removeItem(id) {
+    try {
+      await apiFetch(`/api/v1/cart/items/${id}`, { method: 'DELETE' });
+      window.location.reload();
+    } catch (e) {
+      showToast(e.message, 'error');
+    }
+  }
+  async function clearCart() {
+    if (!confirm(window.t('confirm_clear_cart'))) return;
+    try {
+      await apiFetch('/api/v1/cart', { method: 'DELETE' });
+      window.location.reload();
+    } catch (e) {
+      showToast(e.message, 'error');
+    }
+  }
+  async function submitCheckout() {
+    const slider = document.getElementById('pts-to-use');
+    const pointsToUse = slider ? parseInt(slider.value || '0', 10) : 0;
+    const remPts = Math.max(0, TOTAL_PTS - pointsToUse);
+    const cashInr = Math.round(remPts * PT_VALUE_INR);
+    const selectedMethod = document.querySelector('input[name="payMethod"]:checked');
+    const paymentMethod = cashInr > 0 ? (selectedMethod ? selectedMethod.value : 'UPI') : 'POINTS_ONLY';
+
+    const btn = document.getElementById('btn-checkout');
+    btn.disabled = true;
+    btn.textContent = window.t('processing_demo_order');
+    try {
+      const res = await apiFetch('/api/v1/cart/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ pointsToUse, paymentMethod }),
+      });
+      showToast(`${window.t('toast_order_confirmed')}${res.paymentRef ? ' Ref: ' + res.paymentRef : ''}`, 'success');
+      setTimeout(() => { window.location.href = '/rewards/orders'; }, 600);
+    } catch (e) {
+      btn.disabled = false;
+      btn.textContent = window.t('complete_order');
+      showToast(e.message, 'error');
+    }
+  }
+</script>
+<%- include('../partials/footer') %>

@@ -1,30 +1,32 @@
 <%- include('../partials/header') %>
-<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+<!-- Quick Actions Tab Bar -->
+<%- include('../partials/quick-actions-tab-bar', { currentPath: typeof currentPath !== 'undefined' ? currentPath : '' }) %>
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3 mt-4">
   <div>
-    <h2 class="text-lg font-extrabold text-[#0F2544]">My Vouchers &amp; Orders</h2>
-    <p class="text-xs text-slate-500">Voucher codes and PINs are encrypted at rest and revealed securely on demand.</p>
+    <h2 class="text-lg font-extrabold text-[#101010]"><%= t('my_vouchers_orders') %></h2>
+    <p class="text-xs text-slate-500"><%= t('orders_sub') %></p>
   </div>
-  <a href="/rewards" class="btn-gold text-xs py-2">Browse Rewards Store →</a>
+  <a href="/rewards" class="btn-gold text-xs py-2"><%= t('browse_rewards_store') %> →</a>
 </div>
 
 <div class="rnr-card overflow-x-auto">
   <table class="w-full text-sm text-left">
     <thead class="text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200">
       <tr>
-        <th class="px-5 py-3">Date (IST)</th>
-        <th class="px-5 py-3">Reward</th>
-        <th class="px-5 py-3">Vendor</th>
-        <th class="px-5 py-3 text-right">Pts / INR</th>
-        <th class="px-5 py-3">Tax</th>
-        <th class="px-5 py-3">Status</th>
-        <th class="px-5 py-3 text-right">Actions</th>
+        <th class="px-5 py-3"><%= t('th_date_ist') %></th>
+        <th class="px-5 py-3"><%= t('th_reward') %></th>
+        <th class="px-5 py-3"><%= t('th_vendor') %></th>
+        <th class="px-5 py-3 text-right"><%= t('th_pts_inr') %></th>
+        <th class="px-5 py-3"><%= t('th_tax') %></th>
+        <th class="px-5 py-3"><%= t('status') %></th>
+        <th class="px-5 py-3 text-right"><%= t('actions') %></th>
       </tr>
     </thead>
     <tbody class="divide-y divide-slate-100">
       <% if (!orders.length) { %>
         <tr>
           <td colspan="7" class="px-5 py-12 text-center text-sm text-slate-500">
-            No orders yet. Visit the <a href="/rewards" class="text-[#1B3B6F] font-semibold underline">Rewards Store</a> to redeem your points.
+            <%= t('no_orders_yet') %> <a href="/rewards" class="text-[#2D4731] font-semibold underline"><%= t('rewards_store_link') %></a> <%= t('to_redeem_pts') %>
           </td>
         </tr>
       <% } %>
@@ -32,28 +34,28 @@
         <tr class="hover:bg-slate-50/70">
           <td class="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap tabular-nums"><%= new Date(o.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) %></td>
           <td class="px-5 py-3.5">
-            <div class="font-bold text-[#0F2544]"><%= o.brandName %></div>
+            <div class="font-bold text-[#101010]"><%= o.brandName %></div>
             <div class="text-xs text-slate-500"><%= o.itemTitle %></div>
           </td>
           <td class="px-5 py-3.5 text-xs text-slate-600"><%= o.vendor ? o.vendor.name : '—' %></td>
           <td class="px-5 py-3.5 text-right tabular-nums">
-            <strong class="text-[#93680C]"><%= o.ptsDebited.toLocaleString('en-IN') %> pts</strong>
+            <strong class="text-[#2D4731]"><%= o.ptsDebited.toLocaleString('en-IN') %> <%= t('pts_suffix') %></strong>
             <div class="text-[11px] text-slate-500">₹<%= o.inrValue.toLocaleString('en-IN') %> (@₹<%= o.lockedInrRate %>)</div>
           </td>
-          <td class="px-5 py-3.5 text-xs"><%= o.isTaxable ? 'Taxable' : 'Exempt' %></td>
+          <td class="px-5 py-3.5 text-xs"><%= o.isTaxable ? t('taxable_lbl') : t('exempt_lbl') %></td>
           <td class="px-5 py-3.5">
-            <span class="rnr-badge <%= o.status === 'ISSUED' ? 'rnr-badge-approved' : o.status === 'PENDING' || o.status === 'RESERVED' ? 'rnr-badge-pending' : 'rnr-badge-rejected' %>"><%= o.status %></span>
+            <span class="rnr-badge <%= o.status === 'ISSUED' ? 'rnr-badge-approved' : o.status === 'PENDING' || o.status === 'RESERVED' ? 'rnr-badge-pending' : 'rnr-badge-rejected' %>"><%= tVal(o.status) %></span>
             <% if (o.failureReason) { %><div class="text-[10px] text-[#B91C1C] mt-1 max-w-xs"><%= o.failureReason %></div><% } %>
           </td>
           <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
             <% if (o.status === 'ISSUED') { %>
-              <button type="button" onclick="revealCode('<%= o.id %>')" class="btn-primary text-xs py-1.5 px-3">Reveal Code</button>
-              <button type="button" onclick="resendOrder('<%= o.id %>')" class="btn-secondary text-xs py-1.5 px-3">Resend</button>
+              <button type="button" onclick="revealCode('<%= o.id %>')" class="btn-primary text-xs py-1.5 px-3"><%= t('reveal_code') %></button>
+              <button type="button" onclick="resendOrder('<%= o.id %>')" class="btn-secondary text-xs py-1.5 px-3"><%= t('resend') %></button>
             <% } %>
           </td>
         </tr>
-        <tr id="row-code-<%= o.id %>" class="hidden bg-[#FEF9EB]">
-          <td colspan="7" class="px-5 py-3 text-xs font-mono text-[#0F2544]" id="val-code-<%= o.id %>"></td>
+        <tr id="row-code-<%= o.id %>" class="hidden bg-[#F2F6F3]">
+          <td colspan="7" class="px-5 py-3 text-xs font-mono text-[#101010]" id="val-code-<%= o.id %>"></td>
         </tr>
       <% }) %>
     </tbody>
@@ -64,9 +66,9 @@
   async function copyText(val, label) {
     try {
       await navigator.clipboard.writeText(val);
-      showToast(`${label} copied to clipboard.`, 'info');
+      showToast(window.t('toast_copied').replace('{label}', label), 'info');
     } catch {
-      showToast(`Select and copy manually: ${val}`, 'warning');
+      showToast(window.t('toast_copy_manual').replace('{val}', val), 'warning');
     }
   }
   async function revealCode(id) {
@@ -74,13 +76,16 @@
       const res = await apiFetch(`/api/v1/redemptions/${id}/reveal`, { method: 'POST' });
       document.getElementById(`row-code-${id}`).classList.remove('hidden');
       const target = document.getElementById(`val-code-${id}`);
+      const vcLbl = window.t('voucher_code_lbl');
+      const pinLbl = window.t('pin_lbl');
+      const copyLbl = window.t('copy_lbl');
       target.innerHTML = `
         <div class="flex flex-wrap items-center gap-4">
-          <span>Code: <strong class="text-[#0F2544]">${res.voucherCode}</strong>
-            <button type="button" onclick="copyText('${res.voucherCode}', 'Voucher code')" class="ml-1 underline font-sans text-[#1B3B6F] font-semibold">Copy</button>
+          <span>${window.t('code_lbl')}: <strong class="text-[#101010]">${res.voucherCode}</strong>
+            <button type="button" onclick="copyText('${res.voucherCode}', '${vcLbl}')" class="ml-1 underline font-sans text-[#2D4731] font-semibold">${copyLbl}</button>
           </span>
-          <span>PIN: <strong class="text-[#0F2544]">${res.voucherPin}</strong>
-            <button type="button" onclick="copyText('${res.voucherPin}', 'PIN')" class="ml-1 underline font-sans text-[#1B3B6F] font-semibold">Copy</button>
+          <span>${pinLbl}: <strong class="text-[#101010]">${res.voucherPin}</strong>
+            <button type="button" onclick="copyText('${res.voucherPin}', '${pinLbl}')" class="ml-1 underline font-sans text-[#2D4731] font-semibold">${copyLbl}</button>
           </span>
         </div>
       `;
@@ -89,7 +94,7 @@
   async function resendOrder(id) {
     try {
       await apiFetch(`/api/v1/redemptions/${id}/resend`, { method: 'POST' });
-      showToast('Voucher details resent to your email.', 'success');
+      showToast(window.t('toast_voucher_resent'), 'success');
     } catch (err) { showToast(err.message, 'error'); }
   }
 </script>

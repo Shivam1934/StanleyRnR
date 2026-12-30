@@ -1,13 +1,48 @@
   <% if (user) { %>
-        </main>
-        <footer class="px-6 py-4 text-xs text-slate-400 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
-          <span>Stanley RnR • Dedicated Rewards &amp; Recognition Platform</span>
-          <span>FY Apr–Mar (IST)</span>
-        </footer>
-      </div>
+      </main>
+      <footer class="px-6 py-4 text-xs text-[#73706D] border-t border-[#E8E4E1] bg-white flex flex-wrap items-center justify-between gap-2">
+        <span><%= typeof t === 'function' ? t('footer_brand') : 'Stanley — Makers Of Beautiful • Rewards & Recognition' %></span>
+        <span><%= typeof t === 'function' ? t('footer_fy') : 'FY Apr–Mar (IST)' %></span>
+      </footer>
     </div>
   <% } %>
 
+  <script>
+    window.__LANG__ = <%- JSON.stringify(typeof lang !== 'undefined' ? lang : 'en-US') %>;
+    window.__I18N__ = <%- JSON.stringify(typeof translations !== 'undefined' ? translations : {}) %>;
+    window.__I18N_VALS__ = <%- JSON.stringify(typeof i18nValues !== 'undefined' ? i18nValues : {}) %>;
+    window.t = function (k) { return (window.__I18N__ && Object.prototype.hasOwnProperty.call(window.__I18N__, k)) ? window.__I18N__[k] : k; };
+    window.tVal = function (v) {
+      if (v === null || v === undefined) return '';
+      var s = String(v);
+      var m = window.__I18N_VALS__ || {};
+      if (Object.prototype.hasOwnProperty.call(m, s)) return m[s];
+      var tr = s.trim();
+      if (Object.prototype.hasOwnProperty.call(m, tr)) return m[tr];
+      var up = tr.toUpperCase();
+      if (Object.prototype.hasOwnProperty.call(m, up)) return m[up];
+      return s;
+    };
+  </script>
   <script src="/js/ui-enhancements.js"></script>
+  <script>
+    async function switchViewMode(mode) {
+      try {
+        const res = await apiFetch('/api/v1/preferences/view-mode', {
+          method: 'POST',
+          body: JSON.stringify({ mode }),
+        });
+        window.location.href = res.redirect || (mode === 'EMPLOYEE' ? '/feed' : '/admin/dashboard');
+      } catch (e) {
+        if (typeof showToast === 'function') showToast(e.message, 'error');
+      }
+    }
+    function updateNavCartBadge(count) {
+      const badge = document.getElementById('nav-cart-badge');
+      if (!badge) return;
+      badge.textContent = count;
+      badge.classList.toggle('hidden', !count || count <= 0);
+    }
+  </script>
 </body>
 </html>

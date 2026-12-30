@@ -3,6 +3,9 @@ const { prisma } = require('../config/db');
 const { config } = require('../config/env');
 const { AppError } = require('../utils/errors');
 
+const { getTranslator } = require('../utils/i18n');
+const { HI_VALUES, translateValue } = require('../utils/i18nValues');
+
 function extractAccessToken(req) {
   const authHeader = req.headers.authorization;
   if (authHeader && authHeader.startsWith('Bearer ')) {
@@ -38,13 +41,38 @@ async function attachUser(req, res, next) {
   res.locals.enableDemoSwitcher = config.enableDemoSwitcher;
   res.locals.currentPath = req.path;
 
+  // Language switcher (Point #13) — persist query param & support both cookie names
+  const langQuery = req.query.lang;
+  const langCookie = (req.cookies && req.cookies.stanley_lang) || (req.cookies && req.cookies.lang) || 'en-US';
+  const finalLang = langQuery || langCookie;
+  const i18n = getTranslator(finalLang);
+  if (langQuery) {
+    res.cookie('stanley_lang', i18n.lang, { maxAge: 365 * 24 * 60 * 60 * 1000, sameSite: 'lax' });
+    res.cookie('lang', i18n.lang, { maxAge: 365 * 24 * 60 * 60 * 1000, sameSite: 'lax' });
+  }
+  res.locals.lang = i18n.lang;
+  res.locals.t = i18n.t;
+  res.locals.tVal = (v) => translateValue(v, i18n.lang);
+  res.locals.i18nValues = i18n.lang === 'hi' ? HI_VALUES : {};
+  res.locals.translations = i18n.dict;
+  res.locals.formatDate = i18n.formatDate;
+  res.locals.languages = i18n.languages;
+
+  // HR Admin View Switcher (Point #27): ADMIN vs EMPLOYEE
+  const viewModeCookie = req.cookies && req.cookies.stanley_view_mode;
+  const isHrAdmin = user && user.role && user.role.roleCode === 'HR_ADMIN';
+  res.locals.viewMode = isHrAdmin ? (viewModeCookie === 'EMPLOYEE' ? 'EMPLOYEE' : 'ADMIN') : 'EMPLOYEE';
+
   if (user) {
-    const unreadCount = await prisma.notification.count({
-      where: { employeeId: user.id, isRead: false },
-    });
+    const [unreadCount, cartAgg] = await Promise.all([
+      prisma.notification.count({ where: { employeeId: user.id, isRead: false } }),
+      prisma.cartItem.aggregate({ where: { employeeId: user.id }, _sum: { quantity: true } }).catch(() => ({ _sum: { quantity: 0 } })),
+    ]);
     res.locals.unreadNotifications = unreadCount;
+    res.locals.cartCount = (cartAgg && cartAgg._sum && cartAgg._sum.quantity) || 0;
   } else {
     res.locals.unreadNotifications = 0;
+    res.locals.cartCount = 0;
   }
   next();
 }
@@ -104,7 +132,7 @@ function homePathForRole(roleCode) {
     case 'MANAGER':
       return '/manager/dashboard';
     case 'FINANCE_AUDITOR':
-      return '/finance/budgets';
+      return '/admin/dashboard';
     default:
       return '/feed';
   }
