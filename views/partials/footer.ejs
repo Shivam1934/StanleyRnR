@@ -1,6 +1,6 @@
-  <% if (user) { %>
+  <% if (typeof user !== 'undefined' && user) { %>
       </main>
-      <footer class="px-6 py-4 text-xs text-[#73706D] border-t border-[#E8E4E1] bg-white flex flex-wrap items-center justify-between gap-2">
+      <footer class="px-4 lg:px-6 py-4 text-xs text-[#73706D] border-t border-[#E8E4E1] bg-white flex flex-wrap items-center justify-between gap-2">
         <span><%= typeof t === 'function' ? t('footer_brand') : 'Stanley — Makers Of Beautiful • Rewards & Recognition' %></span>
         <span><%= typeof t === 'function' ? t('footer_fy') : 'FY Apr–Mar (IST)' %></span>
       </footer>

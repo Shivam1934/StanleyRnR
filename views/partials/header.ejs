@@ -1,12 +1,16 @@
 <!DOCTYPE html>
 <html lang="<%= typeof lang !== 'undefined' ? lang : 'en-US' %>">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title><%= typeof title !== 'undefined' ? title : 'Stanley Lifestyles RnR' %></title>
+  <title>
+    <%= typeof title !=='undefined' ? title : 'Stanley Lifestyles RnR' %>
+  </title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -17,7 +21,7 @@
           },
           colors: {
             brand: {
-              50:  '#F2F6F3',
+              50: '#F2F6F3',
               100: '#E4ECE5',
               200: '#C6D4C8',
               300: '#9CB4A0',
@@ -30,7 +34,7 @@
               950: '#000000',
             },
             cream: {
-              50:  '#FFFFFF',
+              50: '#FFFFFF',
               100: '#FAF8F7',
               200: '#FAF5F5',
               300: '#F3F0EE',
@@ -44,192 +48,508 @@
   </script>
   <link rel="stylesheet" href="/css/design-system.css" />
 </head>
-<body class="bg-[#FAF8F7] text-[#101010] antialiased font-sans">
-  <a href="#main-content" class="skip-link"><%= typeof t === 'function' ? t('skip_to_main') : 'Skip to main content' %></a>
-  <div id="toast-container" aria-live="polite" class="fixed top-4 right-4 z-[60] space-y-2 max-w-sm w-[calc(100vw-2rem)]"></div>
 
-  <% if (user) { %>
+<body class="bg-[#FAF8F7] text-[#101010] antialiased font-sans">
+  <a href="#main-content" class="skip-link">
+    <%= typeof t === 'function' ? t('skip_to_main') : 'Skip to main content' %>
+  </a>
+  <div id="toast-container" aria-live="polite"
+    class="fixed top-4 right-4 z-[60] space-y-2 max-w-sm w-[calc(100vw-2rem)]"></div>
+
+  <% if (typeof user !== 'undefined' && user) { %>
     <%
       const role = user.role ? user.role.roleCode : 'EMPLOYEE';
       const activeViewMode = typeof viewMode !== 'undefined' ? viewMode : (role === 'HR_ADMIN' ? 'ADMIN' : 'EMPLOYEE');
       const isHrAdmin = role === 'HR_ADMIN';
       const isManager = role === 'MANAGER';
-      const initials = (user.fullName || 'S').split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+      const safePath = typeof currentPath === 'string' ? currentPath : '';
+      const initials = (user.fullName || 'S').split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
       const homeHref = (isHrAdmin && activeViewMode === 'ADMIN') ? '/admin/dashboard' : (isManager ? '/manager/dashboard' : '/feed');
       const translate = typeof t === 'function' ? t : (k) => k;
-      const roleLabel = isHrAdmin ? (activeViewMode === 'ADMIN' ? translate('role_hr_admin') : translate('role_hr_emp_view')) : isManager ? translate('role_manager') : translate('role_employee');
-      const topLinkClass = (path) => {
-        const active = currentPath === path || (path !== '/' && currentPath.startsWith(path) && !(path === '/rewards' && currentPath.startsWith('/rewards/orders')));
-        return active
-          ? 'whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-[13px] font-semibold text-[#2D4731] border-b-2 border-[#2D4731] transition'
-          : 'whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-[13px] font-medium text-[#4D4D4D] hover:text-[#101010] border-b-2 border-transparent hover:border-[#C6D4C8] transition';
-      };
+      const roleLabel = isHrAdmin
+        ? (activeViewMode === 'ADMIN' ? translate('role_hr_admin') : translate('role_hr_emp_view'))
+        : isManager
+          ? translate('role_manager')
+          : translate('role_employee');
       const curLang = typeof lang !== 'undefined' ? lang : 'en-US';
-      const langList = typeof languages !== 'undefined' ? languages : [{ code: 'en-US', label: 'English (US)' }];
+      const langList = typeof languages !== 'undefined' && Array.isArray(languages) && languages.length
+        ? languages
+        : [{ code: 'en-US', label: 'English (US)', flag: '🇺🇸' }];
+      const activeLangObj = langList.find((l) => l.code === curLang) || langList[0];
       const cartBadge = typeof cartCount !== 'undefined' ? cartCount : 0;
+      const notifCount = typeof unreadNotifications !== 'undefined' ? unreadNotifications : 0;
+
+      const isActivePath = (path) => {
+        if (!path) return false;
+        return safePath === path || (path !== '/' && safePath.startsWith(path) && !(path === '/rewards' && safePath.startsWith('/rewards/orders')));
+      };
+
+      const topLinkClass = (path) => isActivePath(path)
+        ? 'whitespace-nowrap inline-flex items-center h-10 text-[13px] font-semibold text-[#101010] border-b-2 border-[#101010] transition'
+        : 'whitespace-nowrap inline-flex items-center h-10 text-[13px] font-medium text-[#4D4D4D] hover:text-[#101010] border-b-2 border-transparent hover:border-[#C6D4C8] transition';
+
+      const drawerLinkClass = (path) => isActivePath(path)
+        ? 'flex items-center h-10 px-3 rounded-lg text-sm font-semibold bg-[#F2F6F3] text-[#2D4731] transition'
+        : 'flex items-center h-10 px-3 rounded-lg text-sm font-medium text-[#101010] hover:bg-[#FAF8F7] transition';
+
+      let primaryLinks = [];
+      let moreLinks = [];
+
+      if (isHrAdmin && activeViewMode === 'ADMIN') {
+        primaryLinks = [
+          { href: '/admin/dashboard', label: translate('nav_overview') },
+          { href: '/admin/employees', label: translate('nav_employees') },
+          { href: '/admin/budgets', label: translate('nav_budgets') },
+          { href: '/admin/awards', label: translate('nav_awards') },
+          { href: '/admin/catalogue', label: translate('nav_catalogue') },
+          { href: '/admin/reports', label: translate('nav_reports') },
+        ];
+        moreLinks = [
+          { href: '/admin/policies', label: translate('nav_policies') },
+          { href: '/admin/cron', label: translate('nav_milestones') },
+          { href: '/admin/security', label: translate('nav_roles_audit') },
+          { href: '/finance/budgets', label: translate('nav_finance_spend') },
+          { href: '/finance/settlements', label: translate('nav_settlements_tax') },
+          { href: '/contests', label: translate('nav_contests') },
+          { href: '/manager/approvals', label: translate('nav_approvals') },
+        ];
+      } else if (isManager) {
+        primaryLinks = [
+          { href: '/feed', label: translate('nav_home') },
+          { href: '/rewards', label: translate('nav_rewards') },
+          { href: '/rewards/orders', label: translate('nav_redemptions') },
+          { href: '/contests', label: translate('nav_contests') },
+          { href: '/manager/dashboard', label: translate('nav_manager') },
+          { href: '/manager/nominate', label: translate('nav_nominate') },
+        ];
+        moreLinks = [
+          { href: '/manager/approvals', label: translate('nav_approvals_queue') },
+          { href: '/manager/team', label: translate('nav_team_history') },
+          { href: '/engagement', label: translate('nav_quiz_spin') },
+          { href: '/points-statement', label: translate('nav_points_statement') },
+          { href: '/surveys', label: translate('nav_surveys') },
+        ];
+      } else {
+        primaryLinks = [
+          { href: '/feed', label: translate('nav_home') },
+          { href: '/rewards', label: translate('nav_rewards') },
+          { href: '/rewards/orders', label: translate('nav_redemptions') },
+          { href: '/contests', label: translate('nav_contests') },
+          { href: '/engagement', label: translate('nav_quiz_spin') },
+          { href: '/points-statement', label: translate('nav_points_statement') },
+          { href: '/surveys', label: translate('nav_surveys') },
+        ];
+        moreLinks = [];
+      }
+
+      const isMoreActive = moreLinks.some((item) => isActivePath(item.href));
+      const allDrawerLinks = primaryLinks.concat(moreLinks);
     %>
+
     <div class="min-h-screen flex flex-col bg-[#FAF8F7]">
-      <!-- Sticky Horizontal Top Header (No Left Sidebar — Feedback #3, #4) -->
-      <header class="sticky top-0 z-40 bg-white border-b border-[#E8E4E1] shadow-[0_1px_2px_rgba(16,16,16,0.03)]">
-        <!-- Row 1: Official Stanley Logo + Right Utilities -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
-          <!-- Left: Official Stanley Logo (Left-Aligned) -->
-          <div class="flex items-center gap-3 min-w-0 flex-shrink-0 flex-1">
-            <a href="<%= homeHref %>" class="inline-flex items-center gap-2.5 hover:opacity-90 transition">
-              <img
-                src="/assets/stanley-logo.png"
-                alt="Stanley - Makers Of Beautiful"
-                class="h-7 sm:h-8 w-auto object-contain"
-              />
-            </a>
-          </div>
-
-          <!-- Right: Utilities -->
-          <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-            <span class="hidden md:inline-block text-xs font-medium uppercase tracking-[0.16em] text-[#73706D] truncate"><%= translate('brand_subtitle') %></span>
-          </div>
-
-          <!-- Right: Points Statement, Cart, Language, HR View Switch, Alerts, Persona, User, Sign Out -->
-          <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-            <!-- Clickable Points Statement Pill (Feedback #7) -->
-            <a href="/points-statement" title="<%= translate('nav_points_statement') %>" class="whitespace-nowrap inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#F2F6F3] border border-[#C6D4C8] text-[#2D4731] text-xs font-semibold tabular-nums hover:bg-[#E4ECE5] transition">
-              <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z"/></svg>
-              <span><%= (user.walletBalancePts || 0).toLocaleString('en-IN') %> <%= translate('pts_suffix') %></span>
-            </a>
-
-            <!-- Cart Icon with Badge (Feedback #22) -->
-            <a href="/cart" aria-label="<%= translate('cart') %>" title="<%= translate('cart') %>" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E8E4E1] text-[#101010] hover:bg-[#FAF5F5] hover:border-[#C6D4C8] transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-              <span id="nav-cart-badge" class="<%= cartBadge > 0 ? '' : 'hidden' %> absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2D4731] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"><%= cartBadge %></span>
-            </a>
-
-            <!-- Language Selector (Feedback #13) -->
-            <select aria-label="<%= translate('language') %>" onchange="changeLanguage(this.value)" class="hidden sm:block text-xs border border-[#E8E4E1] bg-white text-[#101010] rounded-md px-2 py-1.5 font-medium cursor-pointer hover:border-[#C6D4C8]">
-              <% langList.forEach((l) => { %>
-                <option value="<%= l.code %>" <%= curLang === l.code ? 'selected' : '' %>><%= l.flag %> <%= l.label %></option>
-              <% }) %>
-            </select>
-
-            <!-- HR Admin View Switcher (Feedback #27) -->
-            <% if (isHrAdmin) { %>
-              <div class="hidden md:inline-flex items-center rounded-full border border-[#C6D4C8] bg-[#F2F6F3] p-0.5 text-[11px] font-semibold">
-                <button type="button" onclick="switchViewMode('EMPLOYEE')" class="px-2.5 py-1 rounded-full transition <%= activeViewMode === 'EMPLOYEE' ? 'bg-[#2D4731] text-white shadow-xs' : 'text-[#2D4731] hover:bg-white/60' %>"><%= translate('employee_view') %></button>
-                <button type="button" onclick="switchViewMode('ADMIN')" class="px-2.5 py-1 rounded-full transition <%= activeViewMode === 'ADMIN' ? 'bg-[#101010] text-white shadow-xs' : 'text-[#101010] hover:bg-white/60' %>"><%= translate('admin_view') %></button>
-              </div>
-            <% } %>
-
-            <!-- Notifications Bell -->
-            <a href="/notifications" aria-label="<%= translate('notifications') %>" title="<%= translate('notifications') %>" class="relative flex-shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#E8E4E1] text-[#4D4D4D] hover:text-[#101010] hover:bg-[#FAF5F5] transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-              <% if (typeof unreadNotifications !== 'undefined' && unreadNotifications > 0) { %>
-                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2D4731] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums"><%= unreadNotifications > 9 ? '9+' : unreadNotifications %></span>
-              <% } %>
-            </a>
-
-            <!-- Demo Persona Switcher (Finance removed — Feedback #23) -->
-            <% if (typeof enableDemoSwitcher !== 'undefined' && enableDemoSwitcher) { %>
-              <select id="demo-role-switch" aria-label="<%= translate('switch_role') %>" onchange="switchDemoRole(this.value)" class="hidden xl:block text-xs border border-[#D4CEC9] bg-[#FAF8F7] text-[#101010] rounded-md px-2 py-1.5 font-medium cursor-pointer">
-                <option value=""><%= translate('switch_role') %></option>
-                <option value="HR_ADMIN"><%= translate('demo_hr') %></option>
-                <option value="APPROVER"><%= translate('demo_approver') %></option>
-                <option value="MANAGER"><%= translate('demo_manager') %></option>
-                <option value="EMPLOYEE"><%= translate('demo_employee') %></option>
-              </select>
-            <% } %>
-
-            <!-- User Chip -->
-            <a href="/profile" class="hidden lg:flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full hover:bg-[#FAF5F5] border border-transparent hover:border-[#E8E4E1] transition">
-              <span class="rnr-avatar w-8 h-8 text-xs"><%= initials %></span>
-              <span class="leading-tight text-left">
-                <span class="block text-xs font-semibold text-[#101010]"><%= user.fullName %></span>
-                <span class="block text-[10px] font-medium text-[#73706D]"><%= roleLabel %></span>
+      <!-- Sticky Horizontal Top Header -->
+      <header class="sticky top-0 z-40 bg-white">
+        <!-- Row 1: Logo | Rewards & Recognition | Utilities (full width, aligned edges) -->
+        <div class="border-b border-[#E8E4E1]">
+          <div class="w-full px-4 lg:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Left: Stanley Logo (44px) + Divider + Rewards & Recognition -->
+            <div class="flex items-center gap-3 min-w-0 flex-shrink-0">
+              <a href="<%= homeHref %>" class="inline-flex items-center hover:opacity-90 transition flex-shrink-0">
+                <img src="/assets/stanley-logo.png" alt="Stanley - Makers Of Beautiful"
+                  class="h-[44px] w-auto object-contain" />
+              </a>
+              <span class="hidden sm:block w-px h-7 bg-[#E8E4E1] flex-shrink-0" aria-hidden="true"></span>
+              <span class="hidden sm:inline-block text-[14px] font-bold text-[#101010] whitespace-nowrap tracking-[-0.01em]">
+                <%= translate('brand_subtitle') %>
               </span>
-            </a>
+            </div>
 
-            <button type="button" onclick="logoutUser()" aria-label="<%= translate('sign_out') %>" title="<%= translate('sign_out') %>" class="whitespace-nowrap flex-shrink-0 inline-flex items-center justify-center gap-1 h-9 px-2.5 sm:px-3 rounded-md border border-[#D4CEC9] text-[#4D4D4D] hover:text-[#101010] hover:bg-[#FAF5F5] text-xs font-medium transition">
-              <svg class="w-4 h-4 sm:hidden" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1"/></svg>
-              <span class="hidden sm:inline"><%= translate('sign_out') %></span>
-            </button>
+            <!-- Right (Desktop >= 1024px): Points, Cart, Notifications, Language, Avatar -->
+            <div class="hidden lg:flex items-center gap-2 flex-shrink-0">
+              <!-- 1. Points Pill with Star -->
+              <a href="/points-statement" title="<%= translate('nav_points_statement') %>"
+                class="whitespace-nowrap inline-flex items-center gap-1.5 h-9 px-3 rounded-lg bg-[#F2F6F3] border border-[#C6D4C8] text-[#2D4731] text-xs font-semibold tabular-nums hover:bg-[#E4ECE5] transition">
+                <svg class="w-3.5 h-3.5 flex-shrink-0 text-[#2D4731]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z" />
+                </svg>
+                <span><%= (user.walletBalancePts || 0).toLocaleString('en-IN') %> <%= translate('pts_suffix') %></span>
+              </a>
+
+              <!-- 2. Cart Icon -->
+              <a href="/cart" aria-label="<%= translate('cart') %>" title="<%= translate('cart') %>"
+                class="relative inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#E8E4E1] bg-white text-[#101010] hover:bg-[#FAF8F7] hover:border-[#C6D4C8] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                </svg>
+                <span id="nav-cart-badge"
+                  class="<%= cartBadge > 0 ? '' : 'hidden' %> absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2D4731] text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
+                  <%= cartBadge %>
+                </span>
+              </a>
+
+              <!-- 3. Notification Bell -->
+              <a href="/notifications" aria-label="<%= translate('notifications') %>" title="<%= translate('notifications') %>"
+                class="relative inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#E8E4E1] bg-white text-[#4D4D4D] hover:text-[#101010] hover:bg-[#FAF8F7] hover:border-[#C6D4C8] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                </svg>
+                <% if (notifCount > 0) { %>
+                  <span
+                    class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2D4731] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                    <%= notifCount > 9 ? '9+' : notifCount %>
+                  </span>
+                <% } %>
+              </a>
+
+              <!-- 4. Language Button with Globe Icon -->
+              <div class="relative" id="lang-menu-wrap">
+                <button id="lang-btn" type="button" aria-label="<%= translate('language') %>" aria-haspopup="listbox" aria-expanded="false"
+                  onclick="toggleHeaderMenu('lang-dropdown', 'lang-btn', event)"
+                  class="inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-[#E8E4E1] bg-white text-[#101010] text-xs font-medium hover:bg-[#FAF8F7] hover:border-[#C6D4C8] transition whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#2D4731]/30">
+                  <svg class="w-3.5 h-3.5 text-[#4D4D4D] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M12 21a9 9 0 100-18 9 9 0 000 18zm0 0c2.2 0 4-4.03 4-9s-1.8-9-4-9-4 4.03-4 9 1.8 9 4 9zM3.5 9h17M3.5 15h17" />
+                  </svg>
+                  <span id="lang-text" class="truncate max-w-[110px]"><%= activeLangObj.label %></span>
+                  <svg class="w-3 h-3 text-[#73706D] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="lang-dropdown" role="listbox"
+                  class="hidden absolute right-0 top-full mt-2 w-[210px] rounded-lg bg-white border border-[#E8E4E1] py-1 z-50 shadow-[0_8px_24px_rgba(16,16,16,0.08)]">
+                  <% langList.forEach((l) => { %>
+                    <button type="button" role="option" aria-selected="<%= curLang === l.code ? 'true' : 'false' %>" data-lang="<%= l.code %>"
+                      onclick="selectLanguage('<%= l.code %>')"
+                      class="w-full h-10 flex items-center justify-between gap-2 px-3 text-left text-xs transition focus:outline-none focus:bg-[#FAF8F7] <%= curLang === l.code ? 'bg-[#F2F6F3] text-[#2D4731] font-semibold' : 'text-[#101010] font-medium hover:bg-[#FAF8F7]' %>">
+                      <span class="truncate"><%= l.label %></span>
+                      <% if (curLang === l.code) { %>
+                        <svg class="w-3.5 h-3.5 text-[#2D4731] flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      <% } %>
+                    </button>
+                  <% }) %>
+                </div>
+              </div>
+
+              <!-- 5. Round Dark-Green Avatar Dropdown (Name, Role, Switch Role, View Mode, Profile, Sign out) -->
+              <div class="relative" id="profile-menu-wrap">
+                <button id="profile-btn" type="button" aria-label="<%= user.fullName %>" aria-haspopup="menu" aria-expanded="false" aria-controls="profile-dropdown"
+                  onclick="toggleHeaderMenu('profile-dropdown', 'profile-btn', event)"
+                  class="w-9 h-9 rounded-full bg-[#2D4731] text-white text-xs font-semibold flex items-center justify-center hover:bg-[#243928] transition focus:outline-none focus:ring-2 focus:ring-[#2D4731]/30 focus:ring-offset-1">
+                  <%= initials %>
+                </button>
+                <div id="profile-dropdown" role="menu" aria-labelledby="profile-btn"
+                  class="hidden absolute right-0 top-full mt-2 w-[260px] rounded-xl bg-white border border-[#E8E4E1] py-1.5 z-50 shadow-[0_12px_32px_rgba(16,16,16,0.10)]">
+                  <!-- Name & Role -->
+                  <div class="px-4 py-2.5 border-b border-[#E8E4E1]">
+                    <div class="text-xs font-semibold text-[#101010] truncate"><%= user.fullName %></div>
+                    <div class="text-[11px] text-[#73706D] truncate mt-0.5"><%= roleLabel %></div>
+                  </div>
+
+                  <!-- View Switcher (HR Admin) -->
+                  <% if (isHrAdmin) { %>
+                    <div class="px-3.5 py-2.5 border-b border-[#E8E4E1]">
+                      <div class="text-[10px] font-semibold uppercase tracking-wider text-[#73706D] mb-1.5">
+                        <%= translate('admin_view') %> / <%= translate('employee_view') %>
+                      </div>
+                      <div class="flex items-center h-8 rounded-full border border-[#E8E4E1] bg-[#FAF8F7] p-0.5 text-[11px] font-semibold">
+                        <button type="button" role="menuitemradio" aria-checked="<%= activeViewMode === 'EMPLOYEE' ? 'true' : 'false' %>"
+                          onclick="switchViewMode('EMPLOYEE')"
+                          class="flex-1 h-full rounded-full whitespace-nowrap transition focus:outline-none focus:ring-2 focus:ring-[#2D4731]/30 <%= activeViewMode === 'EMPLOYEE' ? 'bg-[#2D4731] text-white' : 'text-[#4D4D4D] hover:text-[#101010]' %>">
+                          <%= translate('employee_view') %>
+                        </button>
+                        <button type="button" role="menuitemradio" aria-checked="<%= activeViewMode === 'ADMIN' ? 'true' : 'false' %>"
+                          onclick="switchViewMode('ADMIN')"
+                          class="flex-1 h-full rounded-full whitespace-nowrap transition focus:outline-none focus:ring-2 focus:ring-[#2D4731]/30 <%= activeViewMode === 'ADMIN' ? 'bg-[#2D4731] text-white' : 'text-[#4D4D4D] hover:text-[#101010]' %>">
+                          <%= translate('admin_view') %>
+                        </button>
+                      </div>
+                    </div>
+                  <% } %>
+
+                  <!-- Switch Role (Demo Switcher) -->
+                  <% if (typeof enableDemoSwitcher !== 'undefined' && enableDemoSwitcher) { %>
+                    <div class="px-3.5 py-2.5 border-b border-[#E8E4E1]">
+                      <label for="demo-role-switch" class="block text-[10px] font-semibold uppercase tracking-wider text-[#73706D] mb-1.5">
+                        <%= translate('switch_role') %>
+                      </label>
+                      <select id="demo-role-switch" aria-label="<%= translate('switch_role') %>"
+                        onchange="switchDemoRole(this.value)"
+                        class="w-full h-9 text-xs border border-[#E8E4E1] bg-[#FAF8F7] text-[#101010] rounded-lg px-2.5 font-medium cursor-pointer hover:border-[#C6D4C8] transition focus:outline-none focus:ring-2 focus:ring-[#2D4731]/20">
+                        <option value=""><%= translate('switch_role') %></option>
+                        <option value="HR_ADMIN"><%= translate('demo_hr') %></option>
+                        <option value="APPROVER"><%= translate('demo_approver') %></option>
+                        <option value="MANAGER"><%= translate('demo_manager') %></option>
+                        <option value="EMPLOYEE"><%= translate('demo_employee') %></option>
+                      </select>
+                    </div>
+                  <% } %>
+
+                  <!-- Profile Link -->
+                  <a href="/profile" role="menuitem"
+                    class="flex items-center h-10 px-4 text-xs font-medium text-[#101010] hover:bg-[#FAF8F7] focus:outline-none focus:bg-[#FAF8F7] transition">
+                    <%= translate('profile') !== 'profile' ? translate('profile') : 'Profile' %>
+                  </a>
+
+                  <!-- Sign out -->
+                  <button type="button" role="menuitem" onclick="logoutUser()"
+                    class="w-full flex items-center gap-2 h-10 px-4 text-left text-xs font-medium text-[#B91C1C] hover:bg-[#FAF5F5] focus:outline-none focus:bg-[#FAF5F5] border-t border-[#E8E4E1] transition">
+                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+                    </svg>
+                    <span><%= translate('sign_out') %></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right (Mobile/Tablet < 1024px): Compact Points + Hamburger -->
+            <div class="flex lg:hidden items-center gap-2 flex-shrink-0">
+              <a href="/points-statement" title="<%= translate('nav_points_statement') %>"
+                class="whitespace-nowrap inline-flex items-center gap-1 h-8 px-2.5 rounded-lg bg-[#F2F6F3] border border-[#C6D4C8] text-[#2D4731] text-xs font-semibold tabular-nums">
+                <svg class="w-3 h-3 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2l2.4 5.2L20 8l-4 4 1 5.6L12 15l-5 2.6L8 12 4 8l5.6-.8L12 2z" />
+                </svg>
+                <span><%= (user.walletBalancePts || 0).toLocaleString('en-IN') %></span>
+              </a>
+              <button id="mobile-drawer-btn" type="button" aria-label="Open menu" aria-controls="mobile-nav-drawer" aria-expanded="false"
+                onclick="toggleMobileDrawer(true)"
+                class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#E8E4E1] bg-white text-[#101010] hover:bg-[#FAF8F7] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Row 2: Horizontal Navigation Menu (Swipeable on mobile) -->
-        <nav aria-label="<%= translate('nav_main_aria') %>" class="bg-[#FAF8F7] border-t border-[#E8E4E1]/80">
-          <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <% if (isHrAdmin && activeViewMode === 'ADMIN') { %>
-              <!-- HR Admin Full Control Menu (includes Finance — Feedback #23, #27) -->
-              <a href="/admin/dashboard" class="<%= topLinkClass('/admin/dashboard') %>"><%= translate('nav_overview') %></a>
-              <a href="/admin/employees" class="<%= topLinkClass('/admin/employees') %>"><%= translate('nav_employees') %></a>
-              <a href="/admin/budgets" class="<%= topLinkClass('/admin/budgets') %>"><%= translate('nav_budgets') %></a>
-              <a href="/admin/awards" class="<%= topLinkClass('/admin/awards') %>"><%= translate('nav_awards') %></a>
-              <a href="/admin/catalogue" class="<%= topLinkClass('/admin/catalogue') %>"><%= translate('nav_catalogue') %></a>
-              <a href="/admin/policies" class="<%= topLinkClass('/admin/policies') %>"><%= translate('nav_policies') %></a>
-              <a href="/admin/cron" class="<%= topLinkClass('/admin/cron') %>"><%= translate('nav_milestones') %></a>
-              <a href="/admin/security" class="<%= topLinkClass('/admin/security') %>"><%= translate('nav_roles_audit') %></a>
-              <a href="/admin/reports" class="<%= topLinkClass('/admin/reports') %>"><%= translate('nav_reports') %></a>
-              <a href="/finance/budgets" class="<%= topLinkClass('/finance/budgets') %>"><%= translate('nav_finance_spend') %></a>
-              <a href="/finance/settlements" class="<%= topLinkClass('/finance/settlements') %>"><%= translate('nav_settlements_tax') %></a>
-              <a href="/contests" class="<%= topLinkClass('/contests') %>"><%= translate('nav_contests') %></a>
-              <a href="/manager/approvals" class="<%= topLinkClass('/manager/approvals') %>"><%= translate('nav_approvals') %></a>
-            <% } else { %>
-              <!-- Employee Navigation (also shown to Managers & HR in Employee View — Feedback #24, #25, #27) -->
-              <a href="/feed" class="<%= topLinkClass('/feed') %>">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                <span><%= translate('nav_home') %></span>
+        <!-- Row 2: Desktop Menu Bar (>= 1024px) -->
+        <nav aria-label="<%= translate('nav_main_aria') %>" class="hidden lg:block bg-white border-b border-[#E8E4E1]">
+          <div class="w-full px-4 lg:px-6 flex items-center gap-6">
+            <% primaryLinks.forEach((item) => { %>
+              <a href="<%= item.href %>" class="<%= topLinkClass(item.href) %>">
+                <%= item.label %>
               </a>
-              <a href="/rewards" class="<%= topLinkClass('/rewards') %>">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/></svg>
-                <span><%= translate('nav_rewards') %></span>
-              </a>
-              <a href="/rewards/orders" class="<%= topLinkClass('/rewards/orders') %>">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
-                <span><%= translate('nav_redemptions') %></span>
-              </a>
-              <a href="/contests" class="<%= topLinkClass('/contests') %>">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                <span><%= translate('nav_contests') %></span>
-              </a>
-              <a href="/engagement" class="<%= topLinkClass('/engagement') %>">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span><%= translate('nav_quiz_spin') %></span>
-              </a>
-              <a href="/points-statement" class="<%= topLinkClass('/points-statement') %>">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                <span><%= translate('nav_points_statement') %></span>
-              </a>
-              <a href="/surveys" class="<%= topLinkClass('/surveys') %>">
-                <span><%= translate('nav_surveys') %></span>
-              </a>
+            <% }) %>
 
-              <% if (isManager) { %>
-                <span class="h-4 w-px bg-[#D4CEC9] mx-1 flex-shrink-0"></span>
-                <a href="/manager/dashboard" class="<%= topLinkClass('/manager/dashboard') %>">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#2D4731]"></span>
-                  <span><%= translate('nav_manager') %></span>
-                </a>
-                <a href="/manager/nominate" class="<%= topLinkClass('/manager/nominate') %>"><%= translate('nav_nominate') %></a>
-                <a href="/manager/approvals" class="<%= topLinkClass('/manager/approvals') %>"><%= translate('nav_approvals_queue') %></a>
-                <a href="/manager/team" class="<%= topLinkClass('/manager/team') %>"><%= translate('nav_team_history') %></a>
-              <% } %>
+            <% if (moreLinks.length > 0) { %>
+              <div class="relative" id="more-menu-wrap">
+                <button id="more-btn" type="button" aria-haspopup="menu" aria-expanded="false"
+                  onclick="toggleHeaderMenu('more-dropdown', 'more-btn', event)"
+                  class="<%= isMoreActive
+                    ? 'whitespace-nowrap inline-flex items-center gap-1 h-10 text-[13px] font-semibold text-[#101010] border-b-2 border-[#101010] transition'
+                    : 'whitespace-nowrap inline-flex items-center gap-1 h-10 text-[13px] font-medium text-[#4D4D4D] hover:text-[#101010] border-b-2 border-transparent hover:border-[#C6D4C8] transition' %>">
+                  <span><%= translate('more') !== 'more' ? translate('more') : 'More' %></span>
+                  <svg class="w-3.5 h-3.5 text-[#73706D]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div id="more-dropdown" role="menu"
+                  class="hidden absolute left-0 top-full mt-1 w-[240px] rounded-lg bg-white border border-[#E8E4E1] py-1 z-50 shadow-[0_8px_24px_rgba(16,16,16,0.08)]">
+                  <% moreLinks.forEach((item) => { %>
+                    <a href="<%= item.href %>" role="menuitem"
+                      class="flex items-center h-10 px-4 text-[13px] transition <%= isActivePath(item.href) ? 'bg-[#F2F6F3] text-[#2D4731] font-semibold' : 'text-[#101010] font-medium hover:bg-[#FAF8F7]' %>">
+                      <%= item.label %>
+                    </a>
+                  <% }) %>
+                </div>
+              </div>
             <% } %>
           </div>
         </nav>
-
-        <!-- Mobile utility strip for HR view mode & Language -->
-        <div class="flex sm:hidden items-center justify-between gap-2 px-4 py-1.5 bg-white border-t border-[#E8E4E1]/70">
-          <select aria-label="<%= translate('language') %>" onchange="changeLanguage(this.value)" class="text-[11px] border border-[#E8E4E1] bg-white text-[#101010] rounded px-1.5 py-1 font-medium">
-            <% langList.forEach((l) => { %>
-              <option value="<%= l.code %>" <%= curLang === l.code ? 'selected' : '' %>><%= l.flag %> <%= l.label %></option>
-            <% }) %>
-          </select>
-          <% if (isHrAdmin) { %>
-            <div class="inline-flex items-center rounded-full border border-[#C6D4C8] bg-[#F2F6F3] p-0.5 text-[10px] font-semibold">
-              <button type="button" onclick="switchViewMode('EMPLOYEE')" class="px-2 py-0.5 rounded-full <%= activeViewMode === 'EMPLOYEE' ? 'bg-[#2D4731] text-white' : 'text-[#2D4731]' %>"><%= translate('role_employee') %></button>
-              <button type="button" onclick="switchViewMode('ADMIN')" class="px-2 py-0.5 rounded-full <%= activeViewMode === 'ADMIN' ? 'bg-[#101010] text-white' : 'text-[#101010]' %>"><%= translate('nav_admin') %></button>
-            </div>
-          <% } %>
-        </div>
       </header>
 
-      <main id="main-content" class="flex-1 px-4 py-6 sm:px-6 lg:px-8 sm:py-8 max-w-7xl w-full mx-auto rnr-enter">
+      <!-- Mobile/Tablet Navigation Drawer (< 1024px) -->
+      <div id="mobile-nav-overlay" class="hidden fixed inset-0 z-50 lg:hidden" aria-hidden="true">
+        <div class="absolute inset-0 bg-[#101010]/30" onclick="toggleMobileDrawer(false)"></div>
+        <aside id="mobile-nav-drawer" role="dialog" aria-modal="true" aria-label="<%= translate('nav_main_aria') %>"
+          class="absolute right-0 top-0 bottom-0 w-[300px] max-w-[85vw] bg-white shadow-xl flex flex-col">
+          <!-- Drawer Header -->
+          <div class="h-14 px-4 border-b border-[#E8E4E1] flex items-center justify-between gap-2 flex-shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-8 h-8 rounded-full bg-[#2D4731] text-white text-xs font-semibold flex items-center justify-center flex-shrink-0">
+                <%= initials %>
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[#101010] truncate"><%= user.fullName %></div>
+                <div class="text-[11px] text-[#73706D] truncate"><%= roleLabel %></div>
+              </div>
+            </div>
+            <button type="button" aria-label="Close menu" onclick="toggleMobileDrawer(false)"
+              class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#E8E4E1] text-[#4D4D4D] hover:text-[#101010] hover:bg-[#FAF8F7] transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Drawer Body -->
+          <div class="flex-1 overflow-y-auto px-3 py-3 space-y-4">
+            <!-- Quick Links -->
+            <div class="space-y-1">
+              <% allDrawerLinks.forEach((item) => { %>
+                <a href="<%= item.href %>" class="<%= drawerLinkClass(item.href) %>">
+                  <%= item.label %>
+                </a>
+              <% }) %>
+            </div>
+
+            <!-- Utility Links -->
+            <div class="pt-3 border-t border-[#E8E4E1] space-y-1">
+              <a href="/cart" class="<%= drawerLinkClass('/cart') %> justify-between">
+                <span><%= translate('cart') %></span>
+                <% if (cartBadge > 0) { %>
+                  <span class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#2D4731] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"><%= cartBadge %></span>
+                <% } %>
+              </a>
+              <a href="/notifications" class="<%= drawerLinkClass('/notifications') %> justify-between">
+                <span><%= translate('notifications') %></span>
+                <% if (notifCount > 0) { %>
+                  <span class="min-w-[20px] h-5 px-1.5 rounded-full bg-[#2D4731] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"><%= notifCount > 9 ? '9+' : notifCount %></span>
+                <% } %>
+              </a>
+              <a href="/profile" class="<%= drawerLinkClass('/profile') %>">
+                <%= translate('profile') !== 'profile' ? translate('profile') : 'Profile' %>
+              </a>
+            </div>
+
+            <!-- Controls -->
+            <div class="pt-3 border-t border-[#E8E4E1] space-y-3 px-1">
+              <div>
+                <label for="mobile-lang-select" class="block text-[11px] font-semibold text-[#73706D] mb-1">
+                  <%= translate('language') %>
+                </label>
+                <select id="mobile-lang-select" aria-label="<%= translate('language') %>"
+                  onchange="changeLanguage(this.value)"
+                  class="w-full h-9 text-xs border border-[#E8E4E1] bg-white text-[#101010] rounded-lg px-2.5 font-medium">
+                  <% langList.forEach((l) => { %>
+                    <option value="<%= l.code %>" <%= curLang === l.code ? 'selected' : '' %>><%= l.label %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <% if (typeof enableDemoSwitcher !== 'undefined' && enableDemoSwitcher) { %>
+                <div>
+                  <label for="mobile-role-switch" class="block text-[11px] font-semibold text-[#73706D] mb-1">
+                    <%= translate('switch_role') %>
+                  </label>
+                  <select id="mobile-role-switch" aria-label="<%= translate('switch_role') %>"
+                    onchange="switchDemoRole(this.value)"
+                    class="w-full h-9 text-xs border border-[#E8E4E1] bg-[#FAF8F7] text-[#101010] rounded-lg px-2.5 font-medium">
+                    <option value=""><%= translate('switch_role') %></option>
+                    <option value="HR_ADMIN"><%= translate('demo_hr') %></option>
+                    <option value="APPROVER"><%= translate('demo_approver') %></option>
+                    <option value="MANAGER"><%= translate('demo_manager') %></option>
+                    <option value="EMPLOYEE"><%= translate('demo_employee') %></option>
+                  </select>
+                </div>
+              <% } %>
+
+              <% if (isHrAdmin) { %>
+                <div class="flex items-center h-9 rounded-full border border-[#E8E4E1] bg-white p-0.5 text-[11px] font-semibold">
+                  <button type="button" onclick="switchViewMode('EMPLOYEE')"
+                    class="flex-1 h-full rounded-full transition <%= activeViewMode === 'EMPLOYEE' ? 'bg-[#2D4731] text-white' : 'text-[#4D4D4D]' %>">
+                    <%= translate('employee_view') %>
+                  </button>
+                  <button type="button" onclick="switchViewMode('ADMIN')"
+                    class="flex-1 h-full rounded-full transition <%= activeViewMode === 'ADMIN' ? 'bg-[#2D4731] text-white' : 'text-[#4D4D4D]' %>">
+                    <%= translate('admin_view') %>
+                  </button>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Drawer Footer: Sign Out -->
+          <div class="p-3 border-t border-[#E8E4E1] flex-shrink-0">
+            <button type="button" onclick="logoutUser()"
+              class="w-full h-10 inline-flex items-center justify-center gap-2 rounded-lg border border-[#E8E4E1] text-xs font-semibold text-[#B91C1C] hover:bg-[#FAF5F5] transition">
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2h5a2 2 0 012 2v1" />
+              </svg>
+              <span><%= translate('sign_out') %></span>
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      <script>
+        (function () {
+          var menus = [
+            { menuId: 'lang-dropdown', btnId: 'lang-btn', wrapId: 'lang-menu-wrap' },
+            { menuId: 'profile-dropdown', btnId: 'profile-btn', wrapId: 'profile-menu-wrap' },
+            { menuId: 'more-dropdown', btnId: 'more-btn', wrapId: 'more-menu-wrap' },
+          ];
+
+          function closeAllHeaderMenus(exceptMenuId) {
+            menus.forEach(function (m) {
+              if (m.menuId === exceptMenuId) return;
+              var el = document.getElementById(m.menuId);
+              var btn = document.getElementById(m.btnId);
+              if (el) el.classList.add('hidden');
+              if (btn) btn.setAttribute('aria-expanded', 'false');
+            });
+          }
+
+          window.toggleHeaderMenu = function (menuId, btnId, e) {
+            if (e) e.stopPropagation();
+            var el = document.getElementById(menuId);
+            var btn = document.getElementById(btnId);
+            if (!el) return;
+            var willOpen = el.classList.contains('hidden');
+            closeAllHeaderMenus(willOpen ? menuId : null);
+            el.classList.toggle('hidden', !willOpen);
+            if (btn) btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          };
+
+          window.selectLanguage = function (code) {
+            closeAllHeaderMenus(null);
+            if (typeof window.changeLanguage === 'function') window.changeLanguage(code);
+          };
+
+          window.toggleMobileDrawer = function (open) {
+            var overlay = document.getElementById('mobile-nav-overlay');
+            var btn = document.getElementById('mobile-drawer-btn');
+            if (!overlay) return;
+            overlay.classList.toggle('hidden', !open);
+            overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+            if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            document.body.style.overflow = open ? 'hidden' : '';
+          };
+
+          document.addEventListener('click', function (e) {
+            menus.forEach(function (m) {
+              var wrap = document.getElementById(m.wrapId);
+              var el = document.getElementById(m.menuId);
+              var btn = document.getElementById(m.btnId);
+              if (wrap && el && !wrap.contains(e.target)) {
+                el.classList.add('hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+              }
+            });
+          });
+
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+              var openMenuBtn = null;
+              menus.forEach(function (m) {
+                var el = document.getElementById(m.menuId);
+                if (el && !el.classList.contains('hidden')) {
+                  openMenuBtn = document.getElementById(m.btnId);
+                }
+              });
+              closeAllHeaderMenus(null);
+              window.toggleMobileDrawer(false);
+              if (openMenuBtn) openMenuBtn.focus();
+            }
+          });
+        })();
+      </script>
+
+      <main id="main-content" class="flex-1 w-full px-4 lg:px-6 py-6 sm:py-8 rnr-enter">
   <% } %>
